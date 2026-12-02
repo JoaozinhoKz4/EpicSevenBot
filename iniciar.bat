@@ -1,9 +1,11 @@
 @echo off
 cd /d "%~dp0"
-if not exist .venv (
-  echo Criando ambiente Python...
-  python -m venv .venv
-  .venv\Scripts\python -m pip install -q -r requirements.txt
+if not exist node_modules (
+  echo Instalando dependencias...
+  call npm install
 )
-.venv\Scripts\python -m e7bot.server
+echo Gerando o frontend...
+call npm run build
+start "" http://localhost:8777
+call npm start
 pause
