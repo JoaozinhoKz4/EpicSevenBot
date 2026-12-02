@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot de Builds E7</title>
+<style>
+:root{
+  --bg:#14161b;--panel:#1c1f26;--panel2:#232731;--line:#2e3340;--text:#e7e9ee;--muted:#9aa1b1;
+  --accent:#6aa8ff;--good:#4fd18b;--warn:#f2c14e;--bad:#ff6b6b;--radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}
+header .sub{color:var(--muted);font-size:13px}
+main{max-width:1200px;margin:0 auto;padding:20px 16px 80px;display:grid;gap:16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 .n{background:var(--accent);color:#0b1020;border-radius:50%;width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;font-weight:700}
+button,select,input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#0b1020;border-color:var(--accent);font-weight:600;padding:9px 18px}
+button.primary:disabled{opacity:.5;cursor:wait}
+button.icon{padding:4px 8px}
+input[type=number]{width:80px}
+.drop{border:2px dashed var(--line);border-radius:var(--radius);padding:22px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--muted)}
+.chip b{color:var(--text);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.hero{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel2);margin-top:10px}
+.hero-head{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.hero-head img{width:36px;height:36px;border-radius:50%;background:#000}
+.hero-head .name{font-weight:600}
+.badge{font-size:11px;border-radius:6px;padding:1px 6px;border:1px solid var(--line);color:var(--muted)}
+.badge.ref{color:var(--good);border-color:#2f6b4c}
+.badge.man{color:var(--warn);border-color:#6b5a2f}
+.hero-head .sp{flex:1}
+.hero-body{border-top:1px solid var(--line);padding:12px;display:none;gap:14px}
+.hero.open .hero-body{display:grid}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+.box h4{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:600}
+table{border-collapse:collapse;width:100%}
+th,td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500;font-size:12px}
+.pct.good{color:var(--good)}.pct.mid{color:var(--warn)}.pct.bad{color:var(--bad)}
+.results{display:grid;gap:16px}
+.res-hero{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.res-hero h3{margin:0 0 4px;font-size:16px}
+.warn{color:var(--warn);font-size:13px;margin:6px 0}
+.err{color:var(--bad)}
+.build{border:1px solid var(--line);border-radius:8px;margin-top:10px;background:var(--panel2)}
+.build-head{display:flex;gap:12px;align-items:center;padding:8px 10px;cursor:pointer;flex-wrap:wrap}
+.score{font-weight:700;font-size:15px;min-width:64px}
+.build-body{display:none;padding:10px;border-top:1px solid var(--line);gap:12px}
+.build.open .build-body{display:grid}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px}
+.item .slot{font-weight:600;font-size:13px}
+.item .set{color:var(--accent)}
+.item .main{margin:4px 0;color:var(--text);font-weight:600}
+.item .eq{color:var(--warn);margin-top:4px}
+.item ul{margin:0;padding-left:16px;color:var(--muted)}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--muted);border-top-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (max-width:600px){header{padding:14px 16px}th,td{padding:3px 4px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bot de Builds · Epic Seven</h1>
+  <span class="sub">Envie seu gear, escolha os heróis e gere builds a partir das builds de referência do Samuh.</span>
+</header>
+<main>
+  <section>
+    <h2><span class="n">1</span>Arquivo de gear</h2>
+    <div id="drop" class="drop">Arraste aqui o <b>gear.txt</b> do Fribbels/scanner ou clique para escolher<input id="file" type="file" accept=".txt,.json" hidden></div>
+    <div id="gearInfo" class="chips"></div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>Heróis para buildar</h2>
+    <div class="row">
+      <input id="heroSearch" list="heroOptions" placeholder="Digite o nome do herói (em inglês)" style="flex:1;min-width:220px">
+      <datalist id="heroOptions"></datalist>
+      <button id="addHero">Adicionar</button>
+    </div>
+    <p class="muted small">A ordem é a prioridade: o primeiro herói escolhe os itens primeiro e os itens usados não se repetem. Heróis com ★ têm build de referência do Samuh; ✓ são os que estão na sua conta.</p>
+    <div id="heroes"></div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>Opções</h2>
+    <div class="row">
+      <label>Itens a partir de <select id="minEnh"><option value="15">+15</option><option value="12">+12</option><option value="0">qualquer</option></select></label>
+      <label><input type="checkbox" id="forceSets" checked> Usar os sets da referência</label>
+      <label>Builds por herói <select id="topN"><option>3</option><option selected>5</option><option>10</option></select></label>
+      <span class="sp" style="flex:1"></span>
+      <button class="primary" id="run">Gerar builds</button>
+    </div>
+    <p class="muted small" id="runInfo"></p>
+  </section>
+
+  <div id="results" class="results"></div>
+</main>
+
+<script>
+const STATS=["atk","hp","def","spd","chc","chd","eff","efr"];
+const STAT_PT={atk:"Ataque",hp:"Vida",def:"Defesa",spd:"Velocidade",chc:"Chance crít.",chd:"Dano crít.",eff:"Eficácia",efr:"Resistência",
+  atk_pct:"Ataque %",hp_pct:"Vida %",def_pct:"Defesa %"};
+const PCT_STATS=new Set(["chc","chd","eff","efr","atk_pct","hp_pct","def_pct"]);
+const SLOT_PT={weapon:"Arma",helmet:"Elmo",armor:"Armadura",necklace:"Colar",ring:"Anel",boots:"Botas"};
+const SET_PT={health:"Vida",defense:"Defesa",attack:"Ataque",speed:"Velocidade",critical:"Crítico",hit:"Eficácia",destruction:"Destruição",
+  lifesteal:"Vampirismo",counter:"Contra-ataque",resist:"Resistência",unity:"União",rage:"Fúria",immunity:"Imunidade",penetration:"Penetração",
+  revenge:"Vingança",injury:"Ferimento",protection:"Proteção",torrent:"Torrente",reversal:"Reversão",riposte:"Retaliação",warfare:"Guerra",
+  pursuit:"Perseguição",weakening:"Enfraquecimento",fervor:"Fervor"};
+const FOUR=new Set(["attack","speed","destruction","lifesteal","counter","rage","revenge","injury","protection","reversal","riposte","warfare","weakening"]);
+const MAIN_OPTS={necklace:["atk","atk_pct","hp","hp_pct","def","def_pct","chc","chd"],
+  ring:["atk","atk_pct","hp","hp_pct","def","def_pct","eff","efr"],boots:["atk","atk_pct","hp","hp_pct","def","def_pct","spd"]};
+const BONUS_KEYS=["atk","hp","def","spd","chc","chd","eff","efr","atk_pct","hp_pct","def_pct"];
+const $=id=>document.getElementById(id);
+let HEROES=[],BYNAME={},TARGETS=[],OWNED=new Set();
+
+const fmt=(k,v)=>v==null?"–":(PCT_STATS.has(k)?Math.round(v)+"%":Math.round(v).toLocaleString("pt-BR"));
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function save(){try{localStorage.setItem("e7targets",JSON.stringify(TARGETS))}catch(e){}}
+async function api(path,opts){const r=await fetch(path,opts);const j=await r.json();if(!r.ok)throw new Error(j.error||r.statusText);return j}
+
+// ---------- gear ----------
+function showGear(g){
+  OWNED=new Set(g?.owned||[]);fillHeroOptions();renderHeroes();
+  if(!g||!g.total){$("gearInfo").innerHTML='<span class="muted small">Nenhum arquivo carregado.</span>';return}
+  const sets=Object.entries(g.by_set).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([s,n])=>`<span class="chip">${SET_PT[s]||s} <b>${n}</b></span>`).join("");
+  $("gearInfo").innerHTML=`<span class="chip">Arquivo <b>${esc(g.file)}</b></span><span class="chip">Itens <b>${g.total}</b></span><span class="chip">+15 <b>${g.plus15}</b></span><span class="chip">Equipados <b>${g.equipped}</b></span>${OWNED.size?`<span class="chip">Heróis na conta <b>${OWNED.size}</b></span>`:""}`+
+    Object.entries(g.by_slot).map(([s,n])=>`<span class="chip">${SLOT_PT[s]} <b>${n}</b></span>`).join("")+sets;
+}
+async function upload(file){
+  $("gearInfo").innerHTML='<span class="spinner"></span> Lendo arquivo...';
+  try{const g=await api("/api/gear",{method:"POST",body:await file.arrayBuffer(),headers:{"X-File-Name":encodeURIComponent(file.name)}});g.file=file.name;showGear(g)}
+  catch(e){$("gearInfo").innerHTML=`<span class="err">Não consegui ler o arquivo: ${esc(e.message)}</span>`}
+}
+const drop=$("drop");
+drop.onclick=()=>$("file").click();
+$("file").onchange=e=>e.target.files[0]&&upload(e.target.files[0]);
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};
+drop.ondragleave=()=>drop.classList.remove("over");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");e.dataTransfer.files[0]&&upload(e.dataTransfer.files[0])};
+
+// ---------- heróis ----------
+async function addHero(){
+  const h=BYNAME[$("heroSearch").value.replace(/^[★✓ ]+/,"").trim().toLowerCase()];
+  if(!h){$("heroSearch").focus();return}
+  if(TARGETS.some(t=>t.code===h.code))return;
+  const t=await api("/api/target?code="+encodeURIComponent(h.code));
+  t.icon=h.icon;TARGETS.push(t);$("heroSearch").value="";save();renderHeroes();
+}
+$("addHero").onclick=addHero;
+$("heroSearch").onkeydown=e=>{if(e.key==="Enter")addHero()};
+
+function setsText(t){return (t.sets||[]).map(s=>`${SET_PT[s.set]||s.set} ${s.pieces}`).join(" + ")||"sets livres"}
+function mainsText(t){return ["necklace","ring","boots"].map(s=>`${SLOT_PT[s]}: ${(t.mains?.[s]||[]).map(m=>STAT_PT[m]).join("/")||"qualquer"}`).join(" · ")}
+
+function renderHeroes(){
+  const el=$("heroes");
+  if(!TARGETS.length){el.innerHTML='<p class="muted small">Nenhum herói selecionado.</p>';return}
+  el.innerHTML=TARGETS.map((t,i)=>`
+  <div class="hero" data-i="${i}">
+    <div class="hero-head">
+      <span class="muted">${i+1}.</span>
+      ${t.icon?`<img src="${esc(t.icon)}" alt="">`:""}
+      <div><div class="name">${esc(t.name)}</div><div class="muted small">${esc(setsText(t))} · ${esc(mainsText(t))}</div></div>
+      ${OWNED.has(t.code)?'<span class="badge">na sua conta</span>':""}
+      <span class="badge ${t.source==="samuh"?"ref":"man"}">${t.source==="samuh"?"Build do Samuh":"Alvo manual"}</span>
+      <span class="sp"></span>
+      <button class="icon" data-act="edit" title="Ajustar alvo">Ajustar</button>
+      <button class="icon" data-act="up" title="Subir">▲</button>
+      <button class="icon" data-act="down" title="Descer">▼</button>
+      <button class="icon" data-act="del" title="Remover">✕</button>
+    </div>
+    <div class="hero-body">${heroEditor(t,i)}</div>
+  </div>`).join("");
+}
+
+function heroEditor(t,i){
+  const setRows=[0,1,2].map(r=>{const s=t.sets?.[r]||{};return `<div class="row" style="margin-bottom:6px">
+    <select data-f="set" data-r="${r}"><option value="">—</option>${Object.keys(SET_PT).map(k=>`<option value="${k}" ${s.set===k?"selected":""}>${SET_PT[k]}</option>`).join("")}</select>
+    <select data-f="pieces" data-r="${r}">${[2,4,6].map(p=>`<option ${s.pieces==p?"selected":""}>${p}</option>`).join("")}</select> peças</div>`}).join("");
+  const mains=["necklace","ring","boots"].map(sl=>{const cur=t.mains?.[sl]||[];return `<div class="row" style="margin-bottom:6px"><span style="width:56px">${SLOT_PT[sl]}</span>
+    <select data-f="main" data-s="${sl}"><option value="">qualquer</option>${MAIN_OPTS[sl].map(m=>`<option value="${m}" ${cur[0]===m?"selected":""}>${STAT_PT[m]}</option>`).join("")}</select></div>`}).join("");
+  const statRows=STATS.map(s=>`<tr><td>${STAT_PT[s]}</td><td>${fmt(s,t.base?.[s])}</td><td>${t.ref?fmt(s,t.ref[s]):`<input type="number" step="0.1" data-f="w" data-k="${s}" value="${t.weights?.[s]??""}" placeholder="peso">`}</td>
+    <td><input type="number" data-f="min" data-k="${s}" value="${t.min?.[s]??""}"></td><td><input type="number" data-f="max" data-k="${s}" value="${t.max?.[s]??""}"></td></tr>`).join("");
+  const bonus=BONUS_KEYS.map(k=>`<label class="small" style="display:inline-flex;gap:4px;align-items:center;margin:0 10px 6px 0">${STAT_PT[k]} <input type="number" data-f="bonus" data-k="${k}" value="${t.bonus?.[k]??""}"></label>`).join("");
+  return `<div class="grid2">
+    <div class="box"><h4>Sets exigidos</h4>${setRows}<h4 style="margin-top:10px">Status principal</h4>${mains}</div>
+    <div class="box"><h4>Status (base · ${t.ref?"referência":"peso"} · mínimo · máximo)</h4>
+      <table><tr><th>Status</th><th>Base</th><th>${t.ref?"Ref.":"Peso"}</th><th>Mín.</th><th>Máx.</th></tr>${statRows}</table></div>
+  </div>
+  <div class="box"><h4>Bônus fora do gear (artefato, imprint, EE)${t.artifact?` · referência usa ${esc(t.artifact)}`:""}</h4>${bonus}
+    <p class="muted small" style="margin:4px 0 0">Valores iniciais copiados da build do Samuh. Troque pelo seu artefato/imprint se forem diferentes.</p></div>`;
+}
+
+$("heroes").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-act]");if(!b)return;
+  const card=b.closest(".hero"),i=+card.dataset.i,act=b.dataset.act;
+  if(act==="edit"){card.classList.toggle("open");return}
+  if(act==="del")TARGETS.splice(i,1);
+  if(act==="up"&&i>0)[TARGETS[i-1],TARGETS[i]]=[TARGETS[i],TARGETS[i-1]];
+  if(act==="down"&&i<TARGETS.length-1)[TARGETS[i+1],TARGETS[i]]=[TARGETS[i],TARGETS[i+1]];
+  save();renderHeroes();
+});
+$("heroes").addEventListener("change",e=>{
+  const f=e.target.dataset.f;if(!f)return;
+  const card=e.target.closest(".hero"),t=TARGETS[+card.dataset.i],v=e.target.value;
+  const num=v===""?null:Number(v);
+  if(f==="set"||f==="pieces"){
+    const sets=[0,1,2].map(r=>({set:card.querySelector(`[data-f=set][data-r="${r}"]`).value,pieces:+card.querySelector(`[data-f=pieces][data-r="${r}"]`).value})).filter(s=>s.set);
+    t.sets=sets;
+  }else if(f==="main"){t.mains=t.mains||{};t.mains[e.target.dataset.s]=v?[v]:[]}
+  else{const k=e.target.dataset.k,key={w:"weights",min:"min",max:"max",bonus:"bonus"}[f];t[key]=t[key]||{};if(num==null)delete t[key][k];else t[key][k]=num}
+  save();
+  card.querySelector(".hero-head .muted.small").textContent=setsText(t)+" · "+mainsText(t);
+});
+
+// ---------- otimização ----------
+$("run").onclick=async()=>{
+  if(!TARGETS.length){$("runInfo").textContent="Adicione pelo menos um herói.";return}
+  $("run").disabled=true;
+  $("runInfo").innerHTML=`<span class="spinner"></span> Calculando ${TARGETS.length} herói(s)... cerca de 3 s por herói.`;
+  try{
+    const body={targets:TARGETS,options:{min_enhance:+$("minEnh").value,force_sets:$("forceSets").checked,top:+$("topN").value}};
+    const j=await api("/api/optimize",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    renderResults(j.results);$("runInfo").textContent="";
+  }catch(e){$("runInfo").innerHTML=`<span class="err">${esc(e.message)}</span>`}
+  finally{$("run").disabled=false}
+};
+
+function pctClass(p){return p==null?"":p>=98?"good":p>=88?"mid":"bad"}
+function statTable(b,ref){
+  return `<table><tr><th>Status</th><th>Build</th>${ref?"<th>Referência</th><th>%</th>":""}</tr>`+
+    STATS.map(s=>{const p=b.pct_of_ref?.[s];return `<tr><td>${STAT_PT[s]}</td><td>${fmt(s,b.stats[s])}</td>${ref?`<td class="muted">${fmt(s,ref[s])}</td><td class="pct ${pctClass(p)}">${p==null?"–":Math.round(p)+"%"}</td>`:""}</tr>`}).join("")+
+    `<tr><td>EHP</td><td>${b.derived.ehp.toLocaleString("pt-BR")}</td>${ref?"<td></td><td></td>":""}</tr>
+     <tr><td>Dano médio</td><td>${b.derived.dmg.toLocaleString("pt-BR")}</td>${ref?"<td></td><td></td>":""}</tr></table>`;
+}
+function itemCard(it){
+  const val=(k,v)=>PCT_STATS.has(k)?Math.round(v)+"%":Math.round(v);
+  return `<div class="item"><div class="slot">${SLOT_PT[it.slot]} <span class="muted small">+${it.enhance} · nv ${it.level}</span></div>
+    <div class="set">${SET_PT[it.set]||it.set}</div>
+    <div class="main">${STAT_PT[it.main.type]} ${val(it.main.type,it.main.value)}</div>
+    <ul>${it.subs.map(s=>`<li>${STAT_PT[s.type]} ${val(s.type,s.value)}</li>`).join("")}</ul>
+    ${it.equipped_by?`<div class="eq">Equipado em: ${esc(it.equipped_by)}</div>`:""}</div>`;
+}
+function renderResults(res){
+  $("results").innerHTML=res.map(h=>`
+  <div class="res-hero">
+    <h3>${esc(h.name)}</h3>
+    <div class="muted small">Alvo: ${esc(setsText(h.target||{}))} · ${esc(mainsText(h.target||{}))}${h.combos?` · ${h.combos.toLocaleString("pt-BR")} combinações em ${h.seconds}s`:""}</div>
+    ${(h.warnings||[]).map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join("")}
+    ${h.error&&!h.builds?.length?`<div class="err">${esc(h.error)}</div>`:""}
+    ${(h.builds||[]).map((b,i)=>`
+      <div class="build ${i===0?"open":""}">
+        <div class="build-head" onclick="this.parentElement.classList.toggle('open')">
+          <span class="score">${b.score}${h.target?.ref?"%":""}</span>
+          <span>${b.sets.map(s=>SET_PT[s.set]+(s.count>1?" ×"+s.count:"")).join(" + ")||"sem set completo"}</span>
+          <span class="muted small">VEL ${Math.round(b.stats.spd)} · ATQ ${Math.round(b.stats.atk)} · VIDA ${Math.round(b.stats.hp)} · DEF ${Math.round(b.stats.def)} · CC ${Math.round(b.stats.chc)}% · DC ${Math.round(b.stats.chd)}% · EFI ${Math.round(b.stats.eff)}% · RES ${Math.round(b.stats.efr)}%</span>
+          ${i===0?'<span class="badge ref">Recomendada</span>':""}
+        </div>
+        <div class="build-body"><div class="grid2"><div class="box">${statTable(b,h.target?.ref)}</div></div><div class="items">${b.items.map(itemCard).join("")}</div></div>
+      </div>`).join("")}
+  </div>`).join("");
+  $("results").scrollIntoView({behavior:"smooth"});
+}
+
+function fillHeroOptions(){
+  const list=[...HEROES].sort((a,b)=>(OWNED.has(b.code)-OWNED.has(a.code))||(b.has_ref-a.has_ref)||a.name.localeCompare(b.name));
+  $("heroOptions").innerHTML=list.map(h=>`<option value="${OWNED.has(h.code)?"✓ ":""}${h.has_ref?"★ ":""}${esc(h.name)}">`).join("");
+}
+// ---------- início ----------
+(async()=>{
+  try{TARGETS=JSON.parse(localStorage.getItem("e7targets")||"[]")}catch(e){TARGETS=[]}
+  HEROES=await api("/api/heroes");
+  for(const h of HEROES)BYNAME[h.name.toLowerCase()]=h;
+  fillHeroOptions();renderHeroes();
+  showGear(await api("/api/gear"));
+})();
+</script>
+</body>
+</html>
