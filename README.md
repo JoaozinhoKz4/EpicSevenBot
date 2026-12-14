@@ -48,7 +48,7 @@ O `.env` não vai para o Git. Variáveis principais:
   memória; as regras do bot leem dela e cada mudança vira gravação no banco antes da resposta. Use um backend só
   (o cache é do processo).
 - `server/src/domain/`: as regras do bot (leitura do gear, status, otimizador, draft, prioridades, GvG, Arena,
-  histórico). Elas leem os dados da conta da requisição por `domain/context.js`.
+  histórico). Elas leem os dados da conta da requisição por `domain/context.ts`.
 - Caches baixados da internet (herodata, builds do Samuh, RTA, PVE, GvG, ícones, animações) são iguais para todos e
   ficam em arquivos (`DATA_DIR`, volume `cache` no Docker).
 
@@ -76,7 +76,9 @@ Precisa do Docker Desktop (ou do Node 22 e de um PostgreSQL).
 - Uso normal: dê dois cliques em `iniciar.bat`. Ele cria o `.env` na primeira vez, sobe tudo no Docker e abre o site.
 - Desenvolvimento: com o Postgres no ar (`docker compose up -d db`) e o `.env` preenchido, `npm install` e depois
   `npm run dev`. O backend sobe na porta 8777 e o React (com recarga automática) em http://localhost:5173.
-- Testes: `npm test` (regras do bot em `server/src/domain`, sem banco).
+- Testes: `npm test` (regras do bot em `server/src/domain`, sem banco, rodando os `.ts` com o tsx).
+- Tipos: `npm run typecheck` confere o backend (código, scripts e testes) e o frontend. O projeto todo é
+  TypeScript (`.ts` no backend, `.tsx` nos componentes React); o build do frontend também roda o `tsc`.
 
 Na página: arraste o `gear.txt`, clique nos heróis (✓ = está na sua conta, ★ = tem build do Samuh),
 ajuste o alvo se quiser e clique em **Gerar builds**. A ordem dos heróis é a prioridade: o primeiro
@@ -84,13 +86,13 @@ escolhe os itens primeiro e os itens não se repetem.
 
 ## Estrutura das regras (server/src/domain)
 
-- `gear.js`: lê o export (nomes do Fribbels ou nomes crus do jogo).
-- `stats.js`: status finais com a mesma conta do Fribbels (base + bônus + itens + sets).
+- `gear.ts`: lê o export (nomes do Fribbels ou nomes crus do jogo).
+- `stats.ts`: status finais com a mesma conta do Fribbels (base + bônus + itens + sets).
   O teste confere com os status de referência do Samuh em todas as builds completas dele.
-- `data.js`: status base dos heróis (dados do Fribbels) e builds do Samuh viram o alvo de
+- `data.ts`: status base dos heróis (dados do Fribbels) e builds do Samuh viram o alvo de
   cada herói: sets, status principal de colar/anel/botas, status finais e bônus de artefato/imprint/EE.
   Os dados são baixados para `DATA_DIR` na primeira execução.
-- `optimizer.js`: escolhe os melhores itens de cada slot, combina as metades,
+- `optimizer.ts`: escolhe os melhores itens de cada slot, combina as metades,
   respeita sets e mínimos e dá nota = % da build de referência (100 = igual ao Samuh).
   Se o inventário não fecha os sets da referência, tenta com sets livres e avisa.
 - `client/`: frontend React.
@@ -118,8 +120,8 @@ pós-ban, parceiros e confrontos de cada herói).
   que você pickou (pós-banido não conta) e contra cada herói do oponente, com filtro de mínimo de partidas e de
   temporada, e compara a chance prevista pelo simulador com o resultado real.
   API: `GET/POST /api/rta/drafts`, `PATCH/DELETE /api/rta/drafts/:id`.
-- Código: `server/src/domain/rta/scrape.js` (leitura do site), `store.js` (cache e download), `model.js`
-  (modelo e recomendações), `drafts.js` (histórico), `client/src/components/draft/`. API: `/api/rta/status`, `/api/rta/update`,
+- Código: `server/src/domain/rta/scrape.ts` (leitura do site), `store.ts` (cache e download), `model.ts`
+  (modelo e recomendações), `drafts.ts` (histórico), `client/src/components/draft/`. API: `/api/rta/status`, `/api/rta/update`,
   `/api/rta/heroes`, `/api/rta/recommend`, `/api/icon/:code` (ícones com cache em `data/icons/`).
 
 ## Aba Prioridades
@@ -132,7 +134,7 @@ Separa os heróis da conta (do `gear.txt` enviado na aba Builds) em **Buildar**,
 - PVE: % das vitórias que usaram o herói em cada estágio de Expedição, Caçadas e Abismo (média de todos os
   estágios + 1/4 do maior uso num estágio). Expedição pesa mais, depois Caçadas, depois Abismo.
 - Provação das Constelações não tem estatística pública: usa os times recomendados em guias da comunidade
-  para cada um dos 5 chefes (`server/src/domain/pve/constellation.js`; peça-chave = 100, titular = 60 a 80,
+  para cada um dos 5 chefes (`server/src/domain/pve/constellation.ts`; peça-chave = 100, titular = 60 a 80,
   alternativa = 35, +10 por chefe extra). Atualize essa lista quando os chefes mudarem.
   Salão das Provações e Advento ainda não têm dados.
 - Nota final = 1 - (1 - RTA)(1 - PVE): ser forte em um dos dois já basta. Buildar a partir de 55,
@@ -141,7 +143,7 @@ Separa os heróis da conta (do `gear.txt` enviado na aba Builds) em **Buildar**,
   tem 4 ou mais itens equipados.
 - As estatísticas de PVE ficam em `data/pve/pve.json` e atualizam sozinhas a cada 3 dias (ou no botão
   **Atualizar PVE**). Sem rede, usa o retrato em `server/src/domain/pve/snapshot.json`.
-- Código: `server/src/domain/priority.js`, `server/src/domain/pve/`, `server/src/modules/priority.ts`, `client/src/components/priority/`.
+- Código: `server/src/domain/priority.ts`, `server/src/domain/pve/`, `server/src/modules/priority.ts`, `client/src/components/priority/`.
   API: `/api/priority`, `/api/pve/update`.
 
 ## Bônus fora do gear (artefato, imprint, EE)
@@ -158,7 +160,7 @@ O gear.txt não traz artefato, imprint nem EE. Em **Builds** (botão Ajustar do 
 A escolha fica salva por herói na conta (tabela `hero_extras`) e entra nos status atuais de Prioridades e
 no otimizador de Builds (vale mais que o bônus da build do Samuh). Lista de artefatos:
 `data/artifactdata.json` (baixado do Fribbels; sem rede usa `server/src/domain/extras/artifacts-snapshot.json`).
-Código: `server/src/domain/extras.js`, `client/src/components/ExtrasEditor.jsx`. API: `/api/artifacts`,
+Código: `server/src/domain/extras.ts`, `client/src/components/ExtrasEditor.tsx`. API: `/api/artifacts`,
 `/api/extras/:code` (GET e PUT).
 
 ## Personagens animados
@@ -188,13 +190,13 @@ relatos do EpicSevenBuilds (epicseven.takinhaflix.com/gvg).
 - **Quem countera quem**: em cada ataque (placar, dicas, relatos e "Adicionar meu ataque"), a leitura do kit
   dos heróis: o que seu time countera, o que a defesa countera em você, quem matar primeiro, o que fazer e o
   que evitar. O kit vem das skills no EpicSevenBuilds (`/api/heroi/<nome>`): o Sync baixa em `data/gvg/kits.json`;
-  sem isso vale `server/src/domain/gvg/kits-snapshot.json`. Regras em `client/src/components/gvg/matchup.js`.
+  sem isso vale `server/src/domain/gvg/kits-snapshot.json`. Regras em `client/src/components/gvg/matchup.ts`.
 - **📒 Meu histórico**: seus ataques (com as notas acima) e as suas defesas de guerra: time, artefatos, quem
   atacou e se segurou ou caiu, com o resumo de cada time de defesa (tabela `gvg_defenses`).
 - **Minha defesa** e **Atacantes**: o que você monta com a conta e os heróis que mais vencem.
 
-Código: `server/src/domain/gvg/` (`parse.js` lê o HTML do E7GW, `sync.js` baixa, `kit.js` lê o kit, `index.js` junta tudo),
-`client/src/components/gvg/GvgTab.jsx`, `client/src/gvg.css`.
+Código: `server/src/domain/gvg/` (`parse.ts` lê o HTML do E7GW, `sync.ts` baixa, `kit.ts` lê o kit, `index.ts` junta tudo),
+`client/src/components/gvg/GvgTab.tsx`, `client/src/gvg.css`.
 API: `/api/gvg`, `/api/gvg/sync` (GET/POST), `/api/gvg/lookup`, `/api/gvg/notes`, `/api/gvg/defenses`, `/api/artifact-icon/:code`.
 
 ## Aba Arena
@@ -208,8 +210,8 @@ Melhores ataques para cada defesa de Arena (4 heróis contra a IA).
   dentro da defesa (com sugestão do 4º herói pela leitura dos kits) e a análise "quem countera quem".
 - Ranking: limite inferior de Wilson da taxa de vitória (muitas lutas valem mais que poucas); cada luta
   sua vale 3 lutas do guia; o saldo de kit (counters menos ameaças) soma até ±5 pontos.
-- Dados na conta (tabelas `arena_defenses` e `arena_records`). Código: `server/src/domain/arena/index.js`,
-  `client/src/components/arena/` (`arenaRank.js` tem o ranking). API: `GET /api/arena`,
+- Dados na conta (tabelas `arena_defenses` e `arena_records`). Código: `server/src/domain/arena/index.ts`,
+  `client/src/components/arena/` (`arenaRank.ts` tem o ranking). API: `GET /api/arena`,
   `POST/DELETE /api/arena/defenses`, `POST/DELETE /api/arena/records`.
 
 ## Login e histórico de builds
@@ -220,12 +222,12 @@ Melhores ataques para cada defesa de Arena (4 heróis contra a IA).
 - Aba **Histórico**: menu de heróis e, para cada um, as builds ao longo do tempo. Em cada build antiga, cada peça
   mostra onde está hoje (já está nele, em outro herói, solta no inventário ou não existe mais) e quantas trocas faltam.
 - Exports antigos do Fribbels podem entrar com a data escolhida em "Adicionar um gear.txt antigo".
-- Código: `server/src/modules/auth.ts`, `server/src/domain/history.js`, `client/src/components/history/`.
+- Código: `server/src/modules/auth.ts`, `server/src/domain/history.ts`, `client/src/components/history/`.
 
 ## Heróis novos e tipos (elementos)
 
 O herodata do Fribbels demora alguns dias para trazer heróis novos. Por isso o bot tem um catálogo extra
-(`server/src/domain/heroes.js`):
+(`server/src/domain/heroes.ts`):
 
 - **EpicSevenBuilds** (`/api/herois`): lista todos os heróis no dia do lançamento, com código, elemento, classe e raridade.
 - **E7GW** (`/hero/<nome>`): status base (Lv.60 ★6 desperto) dos heróis que o Fribbels ainda não tem.
@@ -266,4 +268,4 @@ Importar carrega a build no editor sem salvar; peça igual a uma do seu gear.txt
 - "Ajustar peça" (na build atual da aba Histórico) corrige set, nível, aprimoramento, principal e substatus. O ajuste fica em
   conta (tabela `item_fixes`) pelo id da peça e vale nos próximos gear.txt e também nas fotos antigas do histórico.
 - Salvar ajuste de peça ou gear manual cria um registro "✎ Ajuste manual" no histórico, com a data.
-- Código: `server/src/domain/itemFixes.js`, `client/src/components/history/PieceFix.jsx`.
+- Código: `server/src/domain/itemFixes.ts`, `client/src/components/history/PieceFix.tsx`.

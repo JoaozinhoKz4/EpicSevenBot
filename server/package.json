@@ -3,14 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "build": "tsc -p tsconfig.json && tsx scripts/copy-assets.ts",
     "start": "node --env-file-if-exists=../.env dist/main.js",
-    "dev": "tsc -p tsconfig.json && node scripts/copy-assets.mjs && node --env-file-if-exists=../.env dist/main.js",
-    "test": "node --test test/*.test.js",
+    "dev": "npm run build && node --env-file-if-exists=../.env dist/main.js",
+    "test": "tsx --test test/*.test.ts",
     "typeorm": "typeorm -d dist/database/cli.js",
     "migration:generate": "npm run build && typeorm -d dist/database/cli.js migration:generate",
     "migration:run": "typeorm -d dist/database/cli.js migration:run",
-    "legacy:import": "node --env-file-if-exists=../.env dist/scripts/import-legacy.js"
+    "legacy:import": "node --env-file-if-exists=../.env dist/scripts/import-legacy.js",
+    "typecheck": "tsc -p tsconfig.test.json"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.12",
@@ -29,6 +30,7 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   }
 }
