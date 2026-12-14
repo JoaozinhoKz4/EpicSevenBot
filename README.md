@@ -111,9 +111,13 @@ pós-ban, parceiros e confrontos de cada herói).
   nos confrontos, e converte em chance de vitória. A nota de pick também considera negar um herói bom ao
   oponente, presença no meta e risco de pós-ban. Com o gear.txt enviado na aba Builds dá para sugerir
   só heróis da sua conta.
-- **Meus drafts**: quando o draft chega ao resultado, ele é salvo na conta (tabela `rta_drafts`) com os picks,
-  bans, pós-ban e a chance de vitória prevista. Marque venci/perdi e uma nota; o painel mostra seu win rate
-  e os heróis que você mais picka. API: `GET/PATCH/DELETE /api/rta/drafts`.
+- **Minhas partidas** (embaixo do simulador): quando o draft chega ao resultado, ele é salvo na conta (tabela
+  `rta_drafts`) com os picks, bans, pós-ban e a chance de vitória prevista. Partidas jogadas fora do simulador
+  entram por **+ Registrar partida** (times, pós-bans, 1º pick, resultado e nota). Venci/perdi pode ser marcado
+  na hora ou depois (filtro "Sem resultado"). **Win rate por herói** mostra o seu aproveitamento com cada herói
+  que você pickou (pós-banido não conta) e contra cada herói do oponente, com filtro de mínimo de partidas e de
+  temporada, e compara a chance prevista pelo simulador com o resultado real.
+  API: `GET/POST /api/rta/drafts`, `PATCH/DELETE /api/rta/drafts/:id`.
 - Código: `server/src/domain/rta/scrape.js` (leitura do site), `store.js` (cache e download), `model.js`
   (modelo e recomendações), `drafts.js` (histórico), `client/src/components/draft/`. API: `/api/rta/status`, `/api/rta/update`,
   `/api/rta/heroes`, `/api/rta/recommend`, `/api/icon/:code` (ícones com cache em `data/icons/`).

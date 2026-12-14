@@ -97,3 +97,34 @@ main.draft { max-width: 1320px; }
 .dh-actions { display: flex; gap: 4px; justify-content: flex-end; }
 .dh-actions button { padding: 2px 8px; }
 @media (max-width: 760px) { .dh-row { grid-template-columns: 1fr; } }
+.dh .row { flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.dh .seg { display: inline-flex; gap: 4px; margin: 6px 0; }
+.dh .seg button.on { border-color: var(--accent); color: var(--accent); }
+.dh .good { color: var(--good); }
+.dh .bad { color: var(--bad); }
+.dh label.small { display: inline-flex; align-items: center; gap: 6px; }
+.dh-pending { margin: 6px 0; padding: 6px 10px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; }
+.dh-row.pending { border-left: 3px dashed var(--line); }
+.dh-note { grid-column: 1 / -1; }
+.dh-ico.click { cursor: pointer; }
+.dh-form { margin: 8px 0 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.dh-form-teams { display: grid; grid-template-columns: 1fr 24px 1fr; gap: 8px; align-items: center; }
+.dh-form-team { padding: 8px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; min-height: 56px; }
+.dh-form-team.active { border-color: var(--accent); }
+.dh-form-team .dh-team { margin-top: 4px; flex-wrap: wrap; }
+.dh-slot { position: relative; display: inline-flex; }
+.dh-slot .dh-ico { width: 38px; height: 38px; }
+.dh-x { position: absolute; top: -6px; right: -6px; padding: 0 4px; font-size: 11px; line-height: 14px; border-radius: 50%; }
+.dh-search { position: relative; margin: 8px 0 4px; }
+.dh-search input { width: 100%; }
+.dh-suggest { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.dh-suggest button { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; }
+.dh-suggest .dh-ico { width: 24px; height: 24px; }
+.dh-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.dh-table th, .dh-table td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.dh-table th { font-weight: 600; font-size: 12px; color: var(--muted, #9aa); }
+.dh-bar { display: inline-block; width: 70px; height: 6px; margin-right: 6px; border-radius: 3px; background: var(--line); vertical-align: middle; overflow: hidden; }
+.dh-bar > span { display: block; height: 100%; }
+.dh-bar > span.good { background: var(--good); }
+.dh-bar > span.bad { background: var(--bad); }
+@media (max-width: 760px) { .dh-form-teams { grid-template-columns: 1fr; } }

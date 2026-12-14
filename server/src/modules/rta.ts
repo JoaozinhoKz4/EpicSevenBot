@@ -3,11 +3,11 @@ import { BadRequestException, Body, Controller, Delete, Get, Injectable, NotFoun
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 import { buildModel, heroCatalog, recommend } from "../domain/rta/model.js";
-import { draftStats, draftSummary } from "../domain/rta/drafts.js";
+import { draftStats, draftSummary, manualDraft } from "../domain/rta/drafts.js";
 import { loadSeason, startUpdate, status as rtaStatus } from "../domain/rta/store.js";
 import { RtaDraft } from "../database/entities.js";
 import { Public, State } from "../common/auth.js";
-import { ApiError } from "../common/errors.js";
+import { ApiError, rule } from "../common/errors.js";
 import { heroName, type UserState } from "../common/user-state.service.js";
 import { GearService } from "./gear.js";
 import { MetricsService } from "./metrics.js";
@@ -93,13 +93,29 @@ export class RtaController {
 
   // ---------- Histórico de drafts da conta ----------
   @Get("drafts")
-  async list(@State() s: UserState, @Query("limit") limit?: string) {
-    const rows = await this.drafts.find({ where: { userId: s.user.id }, order: { createdAt: "DESC" }, take: Math.min(500, Number(limit) || 200) });
-    const stats = draftStats(rows);
+  async list(@State() s: UserState, @Query("limit") limit?: string, @Query("season") season?: string) {
+    const where: any = { userId: s.user.id };
+    if (season) where.season = season;
+    const all = await this.drafts.find({ where, order: { createdAt: "DESC" } });
+    const stats = draftStats(all);
+    const named = (list: any[]) => list.map((h: any) => ({ ...h, name: heroName(h.code) }));
+    const seasons = await this.drafts.createQueryBuilder("d").select("DISTINCT d.season", "season")
+      .where("d.userId = :u", { u: s.user.id }).andWhere("d.season IS NOT NULL").getRawMany();
     return {
-      drafts: rows.map(view),
-      stats: { ...stats, heroes: stats.heroes.slice(0, 30).map((h: any) => ({ ...h, name: heroName(h.code) })) },
+      drafts: all.slice(0, Math.min(1000, Number(limit) || 300)).map(view),
+      seasons: seasons.map((r: any) => r.season).sort().reverse(),
+      stats: { ...stats, heroes: named(stats.heroes), against: named(stats.against) },
     };
+  }
+
+  /** Registra uma partida jogada sem passar pelo simulador. */
+  @Post("drafts")
+  async create(@Body() body: any, @State() s: UserState) {
+    const d: any = rule(() => manualDraft(body));
+    if (!d.season) d.season = this.rta.model(null)?.data?.season || null;
+    const saved = await this.drafts.save(this.drafts.create({ ...d, userId: s.user.id }));
+    this.metrics.track(s.user.id, "pick", d.picks.me);
+    return { draft: view(saved as any) };
   }
 
   /** Marca o resultado (win/loss) e/ou escreve uma nota no draft. */

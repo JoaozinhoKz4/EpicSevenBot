@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { checkInput, checkPassword, envAdmins, hashPassword, newSalt } from "../src/domain/accounts.js";
-import { draftKey, draftSummary } from "../src/domain/rta/drafts.js";
+import { draftKey, draftStats, draftSummary, manualDraft } from "../src/domain/rta/drafts.js";
 
 test("senha com scrypt confere só com a senha certa", () => {
   const salt = newSalt();
@@ -34,4 +34,25 @@ test("draft concluído: resumo e chave iguais para o mesmo draft", () => {
   assert.deepEqual(s.oppFinal, ["c21", "c22", "c23", "c24"]);
   assert.equal(draftKey(rec.state), draftKey(structuredClone(rec.state)));
   assert.equal(draftSummary({ ...rec, phase: "pick" }, "s1"), null);
+});
+
+test("partida registrada à mão e win rate por herói", () => {
+  assert.throws(() => manualDraft({ picks: { me: ["a"], opp: [] } }), /dois times/);
+  const d1 = manualDraft({ picks: { me: ["a", "b", "c"], opp: ["x", "y", "z"] }, postban: { me: "x", opp: "b" }, result: "win" });
+  assert.deepEqual(d1.myFinal, ["a", "c"]);
+  assert.deepEqual(d1.oppFinal, ["y", "z"]);
+  const d2 = manualDraft({ picks: { me: ["a", "c"], opp: ["x", "y"] }, result: "loss" });
+  const d3 = manualDraft({ picks: { me: ["a"], opp: ["y"] } });
+  const st = draftStats([{ ...d1, winProb: 60 }, { ...d2, winProb: 40 }, d3]);
+  assert.equal(st.total, 3);
+  assert.equal(st.pending, 1);
+  assert.equal(st.winRate, 0.5);
+  const a = st.heroes.find((h) => h.code === "a");
+  assert.deepEqual([a.games, a.wins, a.losses, a.pending, a.winRate], [3, 1, 1, 1, 0.5]);
+  const b = st.heroes.find((h) => h.code === "b");
+  assert.deepEqual([b.games, b.postbanned, b.winRate], [0, 1, null]);
+  const x = st.against.find((h) => h.code === "x");
+  assert.deepEqual([x.games, x.losses], [1, 1]);
+  assert.equal(st.calibration.predicted, 0.5);
+  assert.equal(st.calibration.actual, 0.5);
 });
