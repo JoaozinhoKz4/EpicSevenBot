@@ -3,16 +3,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-// Pasta temporária: o teste não mexe no histórico de verdade em data/history.
-process.env.E7_HISTORY_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "e7hist-"));
-process.env.E7_ITEM_FIXES = path.join(process.env.E7_HISTORY_DIR, "fixes.json");
-const { HISTORY_DIR, buildSnapshot, deleteSnapshot, heroHistory, heroMenu, listSnapshots, recordUpload } = await import("../src/history.js");
+// Histórico e ajustes ficam só em memória nos testes (context.js).
+const { resetUserData } = await import("../src/domain/context.js");
+const { buildSnapshot, deleteSnapshot, heroHistory, heroMenu, listSnapshots, recordUpload } = await import("../src/domain/history.js");
 
 // Precisa de um gear.txt real (com heróis e itens equipados): tests/gear_usuario.txt, fora do git.
 const GEAR = new URL("../../tests/gear_usuario.txt", import.meta.url);
 const skip = !fs.existsSync(GEAR) && "sem tests/gear_usuario.txt";
 const user = `_teste_${process.pid}`;
-test.after(() => fs.rmSync(HISTORY_DIR, { recursive: true, force: true }));
 
 test("foto do gear guarda a build de cada herói e o dono de cada item", { skip }, () => {
   const snap = buildSnapshot(fs.readFileSync(GEAR));
@@ -50,7 +48,7 @@ test("histórico separa builds diferentes do mesmo herói e não duplica arquivo
 });
 
 test("peça nova sem slot e com principal zerado é lida pelo código e pelo valor base", async () => {
-  const { parseGear } = await import("../src/gear.js");
+  const { parseGear } = await import("../src/domain/gear.js");
   const raw = JSON.stringify({
     heroes: [{ id: 1, code: "c2188", name: "Psyche", stars: 6 }],
     items: [
@@ -66,9 +64,8 @@ test("peça nova sem slot e com principal zerado é lida pelo código e pelo val
 });
 
 test("ajuste de peça vale nas fotos antigas e o gear manual entra no histórico", async () => {
-  const fixesFile = path.join(HISTORY_DIR, "fixes.json");
-  const { setFixesFile, saveFix } = await import("../src/itemFixes.js");
-  setFixesFile(fixesFile);
+  const { saveFix } = await import("../src/domain/itemFixes.js");
+  resetUserData();
   const u = "_ajuste";
   const raw = JSON.stringify({
     heroes: [{ id: 1, code: "c2188", name: "Psyche", stars: 6 }, { id: 2, code: "c1017", name: "Achates", stars: 6 }],
@@ -81,7 +78,7 @@ test("ajuste de peça vale nas fotos antigas e o gear manual entra no histórico
   let h = heroHistory(u, "1");
   assert.equal(h.periods[0].items[0].noLevel, true);
   // Corrige o nível e um substatus da arma: a foto antiga passa a mostrar a peça corrigida.
-  const { parseGear } = await import("../src/gear.js");
+  const { parseGear } = await import("../src/domain/gear.js");
   saveFix(parseGear(raw).items[0], { level: 88, subs: { spd: 9 } });
   h = heroHistory(u, "1");
   assert.deepEqual([h.periods[0].items[0].level, h.periods[0].items[0].subs, h.periods[0].items[0].fixed], [88, { spd: 9 }, true]);

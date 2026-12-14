@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { artifactStats, extrasBonus, heroBase, heroExtrasInfo } from "../src/extras.js";
-import { loadHeroes } from "../src/data.js";
-import { compute } from "../src/stats.js";
+import { artifactStats, extrasBonus, heroBase, heroExtrasInfo } from "../src/domain/extras.js";
+import { loadHeroes } from "../src/domain/data.js";
+import { compute } from "../src/domain/stats.js";
 
 const code = (name) => Object.values(loadHeroes()).find((h) => h.name === name).code;
 

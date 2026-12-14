@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { aggregate, parsePvePage } from "../src/pve/scrape.js";
-import { buildPriority, stageLabelPt } from "../src/priority.js";
-import { constellationScores } from "../src/pve/constellation.js";
-import { loadHeroes } from "../src/data.js";
+import { aggregate, parsePvePage } from "../src/domain/pve/scrape.js";
+import { buildPriority, stageLabelPt } from "../src/domain/priority.js";
+import { constellationScores } from "../src/domain/pve/constellation.js";
+import { loadHeroes } from "../src/domain/data.js";
 
-const snapshot = JSON.parse(fs.readFileSync(new URL("../src/pve/snapshot.json", import.meta.url), "utf8"));
+const snapshot = JSON.parse(fs.readFileSync(new URL("../src/domain/pve/snapshot.json", import.meta.url), "utf8"));
 
 function fakePage(obj) {
   const flight = `42:["$","$L58",null,{"data":${JSON.stringify(obj)}}]\n`;

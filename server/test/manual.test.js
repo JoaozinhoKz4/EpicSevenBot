@@ -3,10 +3,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { applyManual, deleteManualHero, loadManual, saveManualHero, setManualFile } from "../src/manualGear.js";
+import { applyManual, deleteManualHero, loadManual, saveManualHero } from "../src/domain/manualGear.js";
+import { resetUserData } from "../src/domain/context.js";
 
-const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "e7m-")), "manual-gear.json");
-setManualFile(tmp);
+resetUserData();
 const item = (id, slot, equippedId = null) => ({ id, slot, set: "speed", level: 88, enhance: 15, rank: "Epic", main: { type: slot === "weapon" ? "atk" : "spd", value: 100 }, subs: { spd: 10 }, equippedId, equippedBy: equippedId ? "Velha" : null });
 const parsed = {
   items: [item("1", "weapon", "h9"), item("2", "boots"), item("3", "ring", "h9")],
@@ -47,7 +47,7 @@ test("gear manual: só marcar que tem o herói e apagar", () => {
 });
 
 test("gear manual: gear.txt novo descarta o que já traz", async () => {
-  const { pruneManual } = await import("../src/manualGear.js");
+  const { pruneManual } = await import("../src/domain/manualGear.js");
   const typed = { set: "speed", main: { type: "spd", value: 45 }, subs: { chc: 12 } };
   saveManualHero("c2188", { items: { weapon: { ref: "1" }, boots: typed, ring: { set: "hit", main: { type: "eff", value: 65 }, subs: { spd: 10 } } } }, new Set(["1"]));
   saveManualHero("c1189", { items: { boots: typed } });
@@ -62,7 +62,7 @@ test("gear manual: gear.txt novo descarta o que já traz", async () => {
 });
 
 test("gear manual: código de exportar/importar", async () => {
-  const { exportCode, importCode } = await import("../src/manualGear.js");
+  const { exportCode, importCode } = await import("../src/domain/manualGear.js");
   const eq = {
     weapon: { slot: "weapon", set: "speed", enhance: 15, main: { type: "atk", value: 515 }, subs: { spd: 18, chc: 9 } },
     boots: { slot: "boots", set: "immunity", enhance: 12, main: { type: "spd", value: 40 }, subs: { hp_pct: 7.5 } },

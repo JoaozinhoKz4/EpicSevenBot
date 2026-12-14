@@ -3,16 +3,32 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch src/index.js",
-    "start": "node src/index.js",
-    "test": "node --test test/stats.test.js test/rta.test.js test/priority.test.js test/extras.test.js test/gvg.test.js test/history.test.js test/auth.test.js test/arena.test.js test/heroes.test.js test/manual.test.js test/admin.test.js",
-    "db:import": "node --env-file-if-exists=../.env src/scripts/import-data.js"
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "start": "node --env-file-if-exists=../.env dist/main.js",
+    "dev": "tsc -p tsconfig.json && node scripts/copy-assets.mjs && node --env-file-if-exists=../.env dist/main.js",
+    "test": "node --test test/*.test.js",
+    "typeorm": "typeorm -d dist/database/cli.js",
+    "migration:generate": "npm run build && typeorm -d dist/database/cli.js migration:generate",
+    "migration:run": "typeorm -d dist/database/cli.js migration:run",
+    "legacy:import": "node --env-file-if-exists=../.env dist/scripts/import-legacy.js"
   },
   "dependencies": {
-    "express": "^5.1.0",
-    "pg": "^8.23.1"
+    "@nestjs/common": "^11.2.12",
+    "@nestjs/core": "^11.2.12",
+    "@nestjs/platform-express": "^11.2.12",
+    "@nestjs/typeorm": "^11.0.3",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typeorm": "^0.3.31"
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
   }
 }

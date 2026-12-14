@@ -3,10 +3,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { DATA_DIR, loadSamuh, sumBonus, defaultTarget } from "../src/data.js";
-import { parseGear } from "../src/gear.js";
-import { compute } from "../src/stats.js";
-import { optimizeMany } from "../src/optimizer.js";
+import { DATA_DIR, loadSamuh, sumBonus, defaultTarget } from "../src/domain/data.js";
+import { parseGear } from "../src/domain/gear.js";
+import { compute } from "../src/domain/stats.js";
+import { optimizeMany } from "../src/domain/optimizer.js";
 
 test("status batem com as builds do Samuh (até 1%)", () => {
   let total = 0, ok = 0;

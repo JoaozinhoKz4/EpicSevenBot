@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, revealInPane } from "../../constants.js";
 import { ICON, applyMeta, elementName } from "../draft/draftLogic.js";
 import { analyzeMatchup } from "./matchup.js";
+import MyGvgLog from "./MyGvgLog.jsx";
 
 const MODE_KEY = "e7gvg-modo";
 const MINE_KEY = "e7gvg-so-meus";
@@ -835,7 +836,7 @@ export default function GvgTab({ gear }) {
   function openDefense(id) {
     setSel(id);
     setLookupErr("");
-    if (mode === "attackers") setMode("enemy");
+    if (mode === "attackers" || mode === "log") setMode("enemy");
     setTimeout(() => {
       const el = detailRef.current;
       if (!el) return;
@@ -864,6 +865,7 @@ export default function GvgTab({ gear }) {
             <button className={mode === "enemy" ? "on" : ""} onClick={() => setMode("enemy")} title="Achar os times que derrubam uma defesa">⚔ Atacar</button>
             <button className={mode === "mine" ? "on" : ""} onClick={() => setMode("mine")} title="Defesas fortes que você consegue montar">🛡 Minha defesa</button>
             <button className={mode === "attackers" ? "on" : ""} onClick={() => setMode("attackers")} title="Heróis que mais vencem no ataque">★ Atacantes</button>
+            <button className={mode === "log" ? "on" : ""} onClick={() => setMode("log")} title="Suas defesas e seus ataques registrados">📒 Meu histórico</button>
           </div>
 
           {mode === "enemy" && (
@@ -929,6 +931,15 @@ export default function GvgTab({ gear }) {
             </div>
           )}
 
+          {mode === "log" && (
+            <div className="g-list pane">
+              <p className="muted small g-note">
+                Registre como foram as suas defesas na Guerra de Guildas (quem atacou e se segurou) e veja os ataques que você anotou em cada defesa.
+                Tudo fica salvo só na sua conta.
+              </p>
+            </div>
+          )}
+
           {mode === "attackers" && (
             <div className="g-list pane">
               <p className="muted small g-note">Heróis somados em todos os times de ataque registrados. Bom guia de quem buildar para GvG.</p>
@@ -950,7 +961,9 @@ export default function GvgTab({ gear }) {
 
         <div className="g-main pane" ref={detailRef}>
           {lookupErr && mode !== "attackers" && <p className="err small">{lookupErr}</p>}
-          {mode === "attackers" ? (
+          {mode === "log" ? (
+            <MyGvgLog pickHeroes={pickHeroes} heroesByCode={heroesByCode} notes={notes} onNotes={setNotes} onSelectDefense={openDefense} />
+          ) : mode === "attackers" ? (
             <AttackerDetail attacker={attacker} data={data} owned={owned} onSelect={openDefense} />
           ) : (
             <DefenseDetail

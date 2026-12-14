@@ -5,15 +5,13 @@
 //  - o resultado das suas lutas;
 //  - os dados de GvG do E7GW para cada trio que está dentro da defesa (a GvG também é contra a IA);
 //  - a leitura dos kits ("quem countera quem"), feita no navegador com o mesmo código da GvG.
-// Tudo fica em data/arena/arena.json.
+// Tudo fica no banco, separado por conta.
 import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR } from "../data.js";
 import { loadGvg, teamKey } from "../gvg/index.js";
-import { store } from "../storage.js";
+import { clone, userData } from "../context.js";
 
-export const ARENA_DIR = path.join(DATA_DIR, "arena");
-const ARENA_FILE = path.join(ARENA_DIR, "arena.json");
 const MAX_DEF = 4;
 
 const okCode = (c) => /^[a-z0-9_]{2,20}$/i.test(String(c));
@@ -21,14 +19,14 @@ const newId = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36)
 
 function read() {
   try {
-    const raw = JSON.parse(store.readFileSync(ARENA_FILE, "utf8"));
+    const raw = clone(userData().arena) || {};
     return { defenses: raw.defenses || [], records: raw.records || [] };
   } catch {
     return { defenses: [], records: [] };
   }
 }
 function write(db) {
-  store.writeFileSync(ARENA_FILE, JSON.stringify(db, null, 1));
+  userData().save("arena", db);
 }
 
 /** Lista de códigos de herói, sem repetir, com no mínimo `min` e no máximo `max`. */

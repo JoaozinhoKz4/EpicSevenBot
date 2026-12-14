@@ -7,9 +7,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SLOTS, normSet, normStat } from "./gear.js";
 import { DATA_DIR } from "./paths.js";
-import { store } from "./storage.js";
+import { clone, userData } from "./context.js";
 
-const FILE = path.join(DATA_DIR, "manual-gear.json");
 export const MANUAL_PREFIX = "manual:";
 const SUB_KEYS = ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd", "chc", "chd", "eff", "efr"];
 const MAINS = {
@@ -20,21 +19,13 @@ const MAINS = {
 };
 export const manualRules = () => ({ slots: SLOTS, mains: MAINS, subs: SUB_KEYS });
 
-let file = FILE;
-export function setManualFile(f) {
-  file = f;
-}
-
+/** Gear manual da conta atual (cópia: as funções abaixo mexem nela e salvam). */
 export function loadManual() {
-  try {
-    const j = JSON.parse(store.readFileSync(file, "utf8"));
-    return j && typeof j.heroes === "object" ? j : { heroes: {} };
-  } catch {
-    return { heroes: {} };
-  }
+  const j = clone(userData().manual);
+  return j && typeof j.heroes === "object" ? j : { heroes: {} };
 }
 function writeManual(data) {
-  store.writeFileSync(file, JSON.stringify(data, null, 1));
+  userData().save("manual", data);
 }
 
 const n = (v) => {

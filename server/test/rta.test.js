@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildModel, draftPhase, pickOrder, recommend } from "../src/rta/model.js";
-import { parseHeroPage, parseHeroesPage } from "../src/rta/scrape.js";
+import { buildModel, draftPhase, pickOrder, recommend } from "../src/domain/rta/model.js";
+import { parseHeroPage, parseHeroesPage } from "../src/domain/rta/scrape.js";
 
 // Dados inventados: A é forte, B combina com A, C vence A, D e E são medianos.
 const h = (code, wins, losses, extra = {}) => ({

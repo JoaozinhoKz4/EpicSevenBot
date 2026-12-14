@@ -191,3 +191,21 @@ button.g-counter { text-align: left; width: 100%; font: inherit; color: inherit;
 .g-mu-toggle > .g-link .bad { color: #dc7846; }
 .g-mu-toggle .g-mu-line { color: var(--text, inherit); }
 .g-rep-mu { grid-column: 1 / -1; }
+
+/* Meu histórico de GvG */
+.gl { display: grid; gap: 14px; }
+.gl h2 { margin: 0; }
+.gl h3 { margin: 6px 0; font-size: 14px; }
+.gl-form { display: grid; gap: 8px; }
+.gl-form button.on.held { border-color: var(--good); color: var(--good); }
+.gl-form button.on.fell { border-color: var(--bad); color: var(--bad); }
+.gl-team { display: inline-flex; gap: 3px; align-items: center; }
+.gl-teams { display: grid; gap: 6px; margin-bottom: 10px; }
+.gl-teamstat { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.gl-list { display: grid; gap: 6px; }
+.gl-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.gl-row.held { border-left: 3px solid var(--good); }
+.gl-row.fell { border-left: 3px solid var(--bad); }
+.gl-row .ok { color: var(--good); }
+.gl-row button { padding: 2px 8px; }
+.gl-row button.linkish { padding: 0; border: 0; background: none; }

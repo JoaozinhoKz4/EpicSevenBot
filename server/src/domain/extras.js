@@ -4,11 +4,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DATA_DIR } from "./data.js";
-import { store } from "./storage.js";
+import { clone, userData } from "./context.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT = path.join(HERE, "extras/artifacts-snapshot.json");
-const STORE = path.join(DATA_DIR, "extras.json");
 
 export const MAX_ARTIFACT_LEVEL = 30;
 export const IMPRINT_GRADES = ["SSS", "SS", "S", "A", "B", "C", "D"];
@@ -97,15 +96,9 @@ export function heroExtrasInfo(code) {
   return { code, role: h?.role || null, imprint, ee: eeInfo };
 }
 
-let storeCache = null;
+/** Artefato/imprint/EE salvos pela conta atual, por código de herói. */
 export function loadExtras() {
-  if (storeCache) return storeCache;
-  try {
-    storeCache = JSON.parse(store.readFileSync(STORE, "utf8")) || {};
-  } catch {
-    storeCache = {};
-  }
-  return storeCache;
+  return userData().extras || {};
 }
 
 /** Limpa e valida a escolha antes de salvar. */
@@ -141,8 +134,7 @@ export function saveExtras(code, sel) {
   const c = clean(code, sel);
   if (Object.keys(c).length) all[code] = c;
   else delete all[code];
-  store.writeFileSync(STORE, JSON.stringify(all, null, 1));
-  storeCache = all;
+  userData().save("extras", all);
   return all[code] || null;
 }
 

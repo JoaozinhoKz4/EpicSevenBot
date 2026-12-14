@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanTeam, gvgIdeas, triosOf } from "../src/arena/index.js";
-import { loadGvg } from "../src/gvg/index.js";
+import { cleanTeam, gvgIdeas, triosOf } from "../src/domain/arena/index.js";
+import { loadGvg } from "../src/domain/gvg/index.js";
 import { bestFourth, rankAttacks, wilson } from "../../client/src/components/arena/arenaRank.js";
 
 test("Arena: 4 heróis viram 4 trios", () => {

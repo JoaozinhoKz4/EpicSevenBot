@@ -9,12 +9,11 @@ import { loadHeroes, loadSamuh } from "../data.js";
 import { loadCatalog } from "../heroes.js";
 import { loadArtifacts, loadExtras } from "../extras.js";
 import { GVG_DIR, GVG_FILE, cachedLookups, countersUrl, lookupKey, readKits } from "./sync.js";
-import { store } from "../storage.js";
+import { clone, userData } from "../context.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT = path.join(HERE, "snapshot.json");
 const KITS_SNAPSHOT = path.join(HERE, "kits-snapshot.json");
-const NOTES_FILE = path.join(GVG_DIR, "notas.json");
 const TAKINHA_GVG = "https://epicseven.takinhaflix.com/gvg";
 
 const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -76,10 +75,8 @@ function artifactOptions(defenses, heroCodes) {
     }
   }
   const samuh = loadSamuh();
-  const extras = loadExtras();
   for (const code of heroCodes) {
     for (const cp of samuh[code]?.copias || []) for (const a of cp.artefatos || []) add(code, a.nome, "samuh", { pt: a.nome_pt });
-    if (extras[code]?.artifact) add(code, extras[code].artifact, "mine");
   }
   const out = {};
   for (const [code, m] of opts) {
@@ -190,21 +187,37 @@ export function loadGvg() {
   return cache;
 }
 
-/** Payload completo: dados + suas notas (as notas não ficam no cache). */
+/** Payload completo: dados + seus ataques e o artefato que você escolheu para cada herói (por conta). */
 export function gvgPayload() {
-  return { ...loadGvg(), notes: loadNotes() };
+  const base = loadGvg();
+  return { ...base, artifacts: withMyArtifacts(base.artifacts), notes: loadNotes() };
 }
 
-// ---------- Suas notas de ataque (data/gvg/notas.json) ----------
+/** Marca nas opções de artefato o que a conta atual escolheu no editor de bônus. */
+function withMyArtifacts(options) {
+  const extras = loadExtras();
+  const out = { ...options };
+  for (const [code, sel] of Object.entries(extras)) {
+    if (!sel?.artifact || !out[code]) continue;
+    const list = out[code].map((o) => ({ ...o }));
+    const hit = list.find((o) => o.name === sel.artifact);
+    if (hit) hit.mine = true;
+    else list.push({ name: sel.artifact, code: null, gvg: 0, samuh: 0, mine: true, pt: null, examples: [] });
+    out[code] = list.slice(0, 7);
+  }
+  return out;
+}
+
+// ---------- Seus ataques de GvG (por conta, no banco) ----------
 export function loadNotes() {
   try {
-    return JSON.parse(store.readFileSync(NOTES_FILE, "utf8"));
+    return clone(userData().notes) || [];
   } catch {
     return [];
   }
 }
 function saveNotes(list) {
-  store.writeFileSync(NOTES_FILE, JSON.stringify(list, null, 1));
+  userData().save("notes", list);
 }
 
 const okCode = (c) => /^[a-z0-9_]{2,20}$/i.test(String(c));

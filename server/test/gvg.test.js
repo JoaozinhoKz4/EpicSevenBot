@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadGvg } from "../src/gvg/index.js";
-import { isoDay, parseCounters, parseDefenses, parseTakinha } from "../src/gvg/parse.js";
+import { loadGvg } from "../src/domain/gvg/index.js";
+import { isoDay, parseCounters, parseDefenses, parseTakinha } from "../src/domain/gvg/parse.js";
 
 test("GvG: todos os heróis da cópia têm código no herodata", () => {
   const g = loadGvg();
@@ -61,7 +61,7 @@ test("EpicSevenBuilds: relatos sem a nota automática", () => {
 });
 
 test("kit: extrai marcadores das skills", async () => {
-  const { extractKit } = await import("../src/gvg/kit.js");
+  const { extractKit } = await import("../src/domain/gvg/kit.js");
   const k = extractKit([
     { indice: 1, nome: "Golpe", buff: [], debuff: [{ id: "stic_stun", nome: "Atordoar" }], efeitos: [], texto: "" },
     { indice: 2, nome: "Bênção", buff: [{ id: "stic_protect", nome: "Barreira" }], debuff: [], efeitos: [{ id: "cmn_revive" }], texto: "Contra-ataca quando um aliado é atingido." },
@@ -90,7 +90,7 @@ test("matchup: counters, ameaças e mate primeiro", async () => {
 });
 
 test("payload traz kits por código (cópia do bot)", async () => {
-  const { loadGvg } = await import("../src/gvg/index.js");
+  const { loadGvg } = await import("../src/domain/gvg/index.js");
   const g = loadGvg();
   assert.ok(Object.keys(g.kits).length > 80);
   assert.ok(Object.values(g.kits).every((k) => k.tags && typeof k.tags === "object"));

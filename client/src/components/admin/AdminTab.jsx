@@ -9,10 +9,10 @@ const PERIODS = [
 ];
 
 const LISTS = [
-  { key: "uses", title: "Mais usados", hint: "Soma de builds geradas, picks em drafts concluídos e ataques registrados (Arena e GvG)." },
+  { key: "uses", title: "Mais usados", hint: "Soma de builds geradas, picks em drafts concluídos, ataques (Arena e GvG) e defesas de GvG registrados." },
   { key: "pick", title: "Mais pickados", hint: "Heróis do seu lado em drafts concluídos no simulador de RTA." },
   { key: "build", title: "Mais buildados", hint: "Builds geradas no otimizador da aba Builds." },
-  { key: "accountsBuilt", title: "Mais montados nas contas", hint: "Contas em que o herói tem 4 ou mais peças no gear.txt mais recente do histórico." },
+  { key: "accountsBuilt", title: "Mais montados nas contas", hint: "Contas em que o herói tem 4 ou mais peças no gear atual." },
 ];
 
 const fmtDate = (ms) => (ms ? new Date(ms).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
@@ -64,7 +64,7 @@ function Metrics() {
           <div className="adm-tiles">
             <div><b>{data.totals.events}</b><span>eventos no período</span></div>
             <div><b>{data.totals.users}</b><span>contas ativas no período</span></div>
-            <div><b>{data.totals.accounts}</b><span>contas com gear no histórico</span></div>
+            <div><b>{data.totals.accounts}</b><span>contas com heróis cadastrados</span></div>
             <div><b>{data.totals.heroes}</b><span>heróis com algum dado</span></div>
           </div>
           <div className="adm-grid">
@@ -79,7 +79,7 @@ function Metrics() {
               <table className="adm-table">
                 <thead>
                   <tr>
-                    <th>Herói</th><th>Usos</th><th>Picks RTA</th><th>Builds geradas</th><th>Ataques</th>
+                    <th>Herói</th><th>Usos</th><th>Picks RTA</th><th>Builds geradas</th><th>Ataques</th><th>Defesas GvG</th>
                     <th>Contas com build</th><th>Contas com o herói</th><th>Contas que usaram</th>
                   </tr>
                 </thead>
@@ -87,7 +87,7 @@ function Metrics() {
                   {rows.map((h) => (
                     <tr key={h.code}>
                       <td><img src={`/api/icon/${h.code}`} alt="" loading="lazy" />{h.name}</td>
-                      <td>{h.uses}</td><td>{h.pick}</td><td>{h.build}</td><td>{h.team}</td>
+                      <td>{h.uses}</td><td>{h.pick}</td><td>{h.build}</td><td>{h.team}</td><td>{h.defense}</td>
                       <td>{h.accountsBuilt}</td><td>{h.accountsOwned}</td><td>{h.users}</td>
                     </tr>
                   ))}
@@ -131,13 +131,13 @@ function Users({ me }) {
       <h2>Contas e acessos</h2>
       <p className="muted small adm-hint">
         Admins veem esta aba. Bloquear encerra as sessões da conta e impede novos logins.
-        {data && (data.database ? " Dados no PostgreSQL." : " Sem banco configurado: dados em arquivos.")}
+        {" Cada conta tem o próprio gear, heróis, histórico, drafts e registros de GvG e Arena."}
       </p>
       {error && <p className="err">{error}</p>}
       <div className="adm-table-wrap">
         <table className="adm-table">
           <thead>
-            <tr><th>Conta</th><th>Perfil</th><th>Situação</th><th>Criada</th><th>Último login</th><th>Sessões</th><th /></tr>
+            <tr><th>Conta</th><th>Perfil</th><th>Situação</th><th>Criada</th><th>Último login</th><th>Sessões</th><th>Gear</th><th>Heróis</th><th>Fotos</th><th>Drafts</th><th>GvG (atq/def)</th><th>Arena</th><th /></tr>
           </thead>
           <tbody>
             {(data?.users || []).map((u) => {
@@ -156,6 +156,12 @@ function Users({ me }) {
                   <td>{fmtDate(u.createdAt)}</td>
                   <td>{fmtDate(u.lastLoginAt)}</td>
                   <td>{u.sessions}</td>
+                  <td title={u.gearFile || ""}>{u.gearAt ? fmtDate(u.gearAt) : "—"}</td>
+                  <td>{u.heroes}</td>
+                  <td>{u.snapshots}</td>
+                  <td>{u.drafts}</td>
+                  <td>{u.gvgAttacks}/{u.gvgDefenses}</td>
+                  <td>{u.arenaDefenses}</td>
                   <td className="adm-actions">
                     {!self && (
                       <button onClick={() => change(u.key, { disabled: !u.disabled })}>{u.disabled ? "Desbloquear" : "Bloquear"}</button>

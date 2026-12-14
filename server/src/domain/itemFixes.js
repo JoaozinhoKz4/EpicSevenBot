@@ -7,9 +7,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SLOTS } from "./gear.js";
 import { DATA_DIR } from "./paths.js";
-import { store } from "./storage.js";
+import { clone, userData } from "./context.js";
 
-const FILE = path.join(DATA_DIR, "item-fixes.json");
 const SUB_KEYS = ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd", "chc", "chd", "eff", "efr"];
 const MAINS = {
   weapon: ["atk"], helmet: ["hp"], armor: ["def"],
@@ -18,21 +17,13 @@ const MAINS = {
   boots: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd"],
 };
 
-let file = process.env.E7_ITEM_FIXES || FILE;
-export function setFixesFile(f) {
-  file = f;
-}
-
+/** Ajustes de peças da conta atual, pelo id da peça (cópia). */
 export function loadFixes() {
-  try {
-    const j = JSON.parse(store.readFileSync(file, "utf8"));
-    return j && typeof j === "object" ? j : {};
-  } catch {
-    return {};
-  }
+  const j = clone(userData().fixes);
+  return j && typeof j === "object" ? j : {};
 }
 function writeFixes(data) {
-  store.writeFileSync(file, JSON.stringify(data, null, 1));
+  userData().save("fixes", data);
 }
 
 const num = (v) => {

@@ -5,6 +5,7 @@ import { spotlight } from "../Spotlight.jsx";
 import {
   DEFAULT_SETUP, ELEMENT_PT, ICON, className, elementName, PHASES, actionFor, deriveState, phaseOf, takenSet, turnText,
 } from "./draftLogic.js";
+import DraftHistory, { DraftResult } from "./DraftHistory.jsx";
 
 const SAVE_KEY = "e7draft";
 
@@ -507,6 +508,7 @@ export default function DraftTab({ owned: ownedList, built: builtList = [] }) {
               <b className={`d-turn ${ph.turn || ""}`}>{turnText(ph)}</b>
             </div>
             <WinBar p={rec?.winProb} label={winLabel} />
+            {ph.phase === "result" && <DraftResult draft={rec?.savedDraft} onChange={(d) => setRec((x) => (x ? { ...x, savedDraft: d } : x))} />}
             <div className="d-board">
               <TeamColumn side="me" s={s} ph={ph} heroes={heroes} removeFrom={removeFrom} contrib={rec?.contrib?.me} />
               <div className="d-advice">
@@ -527,6 +529,7 @@ export default function DraftTab({ owned: ownedList, built: builtList = [] }) {
           )}
         </div>
       )}
+      <DraftHistory heroes={heroes} refreshKey={`${rec?.savedDraft?.id || ""}:${rec?.savedDraft?.result || ""}`} />
     </main>
   );
 }

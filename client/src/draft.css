@@ -79,3 +79,21 @@ main.draft { max-width: 1320px; }
   .d-board { grid-template-columns: 1fr; }
   .d-advice { grid-row: auto; }
 }
+
+/* Histórico de drafts da conta */
+.dh h2 { margin: 0; }
+.dh-result { margin: 8px 0; }
+.dh button.on.win, .dh-result button.on.win { border-color: var(--good); color: var(--good); }
+.dh button.on.loss, .dh-result button.on.loss { border-color: var(--bad); color: var(--bad); }
+.dh-heroes { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 12px; }
+.dh-hero { display: inline-flex; align-items: center; gap: 4px; }
+.dh-ico { width: 30px; height: 30px; border-radius: 50%; background: var(--panel2); object-fit: cover; }
+.dh-ico.ban { opacity: .35; filter: grayscale(1); }
+.dh-list { display: grid; gap: 6px; }
+.dh-row { display: grid; grid-template-columns: 110px auto 24px auto 48px auto; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.dh-row.win { border-left: 3px solid var(--good); }
+.dh-row.loss { border-left: 3px solid var(--bad); }
+.dh-team { display: flex; gap: 3px; }
+.dh-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.dh-actions button { padding: 2px 8px; }
+@media (max-width: 760px) { .dh-row { grid-template-columns: 1fr; } }

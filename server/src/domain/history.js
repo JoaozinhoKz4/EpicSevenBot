@@ -17,30 +17,19 @@ import { SLOTS, parseGear } from "./gear.js";
 import { applyFixes, loadFixes } from "./itemFixes.js";
 import { MANUAL_PREFIX, applyManual } from "./manualGear.js";
 import { compute, derived } from "./stats.js";
-import { store } from "./storage.js";
+import { userData } from "./context.js";
 
-// E7_HISTORY_DIR: pasta alternativa (os testes usam uma pasta temporária).
-export const HISTORY_DIR = process.env.E7_HISTORY_DIR || path.join(DATA_DIR, "history");
-const dirOf = (user) => path.join(HISTORY_DIR, user);
+// As fotos ficam no banco, por conta: userData().history (list, getSnap, getRaw, saveSnap, add, remove).
+const repo = () => userData().history;
 const SLOT_ORDER = Object.fromEntries(SLOTS.map((s, i) => [s, i]));
 
-function readJson(file, fallback) {
-  try {
-    return JSON.parse(store.readFileSync(file, "utf8"));
-  } catch {
-    return fallback;
-  }
-}
-
-export const listSnapshots = (user) => readJson(path.join(dirOf(user), "index.json"), []);
-const writeIndex = (user, list) => {
-  store.writeFileSync(path.join(dirOf(user), "index.json"), JSON.stringify(list, null, 1));
-};
+// `user` fica nas assinaturas só para separar os caches; os dados vêm da conta da requisição.
+export const listSnapshots = (_user) => repo().list();
 
 const snapCache = new Map(); // `${user}/${id}` -> snapshot
 function loadSnapshot(user, id) {
   const k = `${user}/${id}`;
-  if (!snapCache.has(k)) snapCache.set(k, readJson(path.join(dirOf(user), `${id}.json`), null));
+  if (!snapCache.has(k)) snapCache.set(k, repo().getSnap(id));
   return snapCache.get(k);
 }
 
@@ -120,11 +109,11 @@ const snapHash = (snap) => crypto.createHash("sha1").update(JSON.stringify([snap
 function freshSnapshot(user, id) {
   const snap = loadSnapshot(user, id);
   if (snap && snap.v === SNAP_VERSION && snap.fixes === fixesStamp()) return snap;
-  const gz = path.join(dirOf(user), `${id}.txt.gz`);
-  if (!store.existsSync(gz)) return snap;
+  const gz = repo().getRaw(id);
+  if (!gz) return snap;
   try {
-    const rebuilt = buildSnapshot(zlib.gunzipSync(store.readFileSync(gz)), { manual: snap?.manual || null });
-    store.writeFileSync(path.join(dirOf(user), `${id}.json`), JSON.stringify(rebuilt));
+    const rebuilt = buildSnapshot(zlib.gunzipSync(gz), { manual: snap?.manual || null });
+    repo().saveSnap(id, rebuilt);
     snapCache.set(`${user}/${id}`, rebuilt);
     return rebuilt;
   } catch {
@@ -153,8 +142,6 @@ export function recordUpload(user, raw, { file = "gear.txt", date = Date.now(), 
     return { saved: false, duplicate: true, entry: latest };
   }
   const id = `${new Date(date).toISOString().replace(/[:.]/g, "-")}_${(kind === "manual" ? sh : hash).slice(0, 6)}`;
-  store.writeFileSync(path.join(dirOf(user), `${id}.json`), JSON.stringify(snap));
-  store.writeFileSync(path.join(dirOf(user), `${id}.txt.gz`), zlib.gzipSync(buf));
   snapCache.set(`${user}/${id}`, snap);
   const entry = {
     id, date: new Date(date).toISOString(), file, hash, snap: sh, kind,
@@ -164,9 +151,7 @@ export function recordUpload(user, raw, { file = "gear.txt", date = Date.now(), 
     geared: Object.values(snap.heroes).filter((h) => h.items.length).length,
     uploadedAt: new Date().toISOString(),
   };
-  list.push(entry);
-  list.sort((a, b) => a.date.localeCompare(b.date));
-  writeIndex(user, list);
+  repo().add(entry, snap, zlib.gzipSync(buf));
   heroCache.delete(user);
   return { saved: true, duplicate: false, entry };
 }
@@ -175,9 +160,7 @@ export function deleteSnapshot(user, id) {
   const list = listSnapshots(user);
   const i = list.findIndex((s) => s.id === id);
   if (i < 0) return false;
-  list.splice(i, 1);
-  writeIndex(user, list);
-  for (const ext of [".json", ".txt.gz"]) store.rmSync(path.join(dirOf(user), `${id}${ext}`));
+  repo().remove(id);
   snapCache.delete(`${user}/${id}`);
   heroCache.delete(user);
   return true;

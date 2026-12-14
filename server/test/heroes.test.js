@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { e7gwSlug, elementList, parseE7gwStats, parseTakinhaHeroes } from "../src/heroes.js";
-import { heroList, loadHeroes } from "../src/data.js";
+import { e7gwSlug, elementList, parseE7gwStats, parseTakinhaHeroes } from "../src/domain/heroes.js";
+import { heroList, loadHeroes } from "../src/domain/data.js";
 
 test("elemento novo (Éter) e desconhecido não quebram", () => {
   const els = elementList(["fire", "aether", "cosmic"]);
