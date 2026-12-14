@@ -80,12 +80,52 @@ function equippedBy(raw, heroNames) {
   return heroNames[String(id)] || "outro herói";
 }
 
+// Peças novas (que o Fribbels ainda não conhece) vêm sem slot, com nível 0 e principal 0.
+// O slot sai do código do item (último caractere: w/h/a/n/r/b, ignorando o "_u" de reforjada)
+// e o principal sai do valor base em op[0] (no +15 o principal é 5x o base, como nas outras peças).
+const CODE_SLOT = { w: "weapon", h: "helmet", a: "armor", n: "necklace", r: "ring", b: "boots" };
+function slotFromCode(code) {
+  const c = String(code || "").replace(/_u$/i, "");
+  return CODE_SLOT[c.slice(-1).toLowerCase()] || null;
+}
+function mainFromOp(raw) {
+  const op = Array.isArray(raw.op) ? raw.op[0] : null;
+  if (!Array.isArray(op) || !Number(op[1])) return null;
+  const type = normStat(op[0]);
+  const base = Number(op[1]) < 1 && PERCENT_KEYS.has(type) ? Number(op[1]) * 100 : Number(op[1]);
+  return { type, value: Math.round(base * 5) };
+}
+
 function parseItem(raw, idx, heroNames) {
   try {
-    const main = raw.main || raw.main_stat || raw.mainStat;
-    const slot = normSlot(raw.gear || raw.slot || raw.type);
-    const set = normSet(raw.set || raw.f);
-    const mainType = normStat(main.type);
+    let main = raw.main || raw.main_stat || raw.mainStat;
+    const fixes = [];
+    let slot;
+    try {
+      slot = normSlot(raw.gear || raw.slot || raw.type);
+    } catch {
+      slot = slotFromCode(raw.code);
+      if (!slot) throw new Error("slot desconhecido");
+      fixes.push("slot");
+    }
+    if (!main?.type || !Number(main.value)) {
+      const m = mainFromOp(raw);
+      if (m) {
+        main = m;
+        fixes.push("main");
+      }
+    }
+    let set;
+    try {
+      set = normSet(raw.set || raw.f);
+    } catch {
+      // Conjunto que o bot ainda não conhece (ex.: set_might): a peça entra, sem bônus de set.
+      const m = /^set_([a-z0-9_]+)$/i.exec(String(raw.f || ""));
+      if (!m) throw new Error(`conjunto desconhecido: ${raw.set || raw.f}`);
+      set = m[1].toLowerCase();
+      fixes.push("set");
+    }
+    const mainType = fixes.includes("main") ? main.type : normStat(main.type);
     const subs = {};
     for (const s of raw.substats || raw.subs || []) {
       let k;
@@ -101,9 +141,13 @@ function parseItem(raw, idx, heroNames) {
       main: { type: mainType, value: normValue(mainType, main.value) },
       subs,
       equippedBy: equippedBy(raw, heroNames),
+      equippedId: (() => { const id = raw.ingameEquippedId ?? raw.equippedById; return id == null || ["", "0", "undefined", "null"].includes(String(id)) ? null : String(id); })(),
       locked: Boolean(raw.locked ?? raw.l ?? false),
+      // Corrigido na leitura (peça que o gear.txt trouxe incompleta): vale conferir no jogo.
+      ...(fixes.length || !Number(raw.level) ? { autoFix: fixes, noLevel: !Number(raw.level) } : {}),
     };
-  } catch {
+  } catch (e) {
+    if (process.env.E7_DEBUG) console.log("item ignorado", raw?.code, e.message);
     return null;
   }
 }
@@ -123,6 +167,7 @@ export function parseGear(text) {
   let raws = [];
   const heroNames = {};
   const owned = new Set();
+  const codeById = {};
   if (Array.isArray(data)) raws = data;
   else if (data && typeof data === "object") {
     raws = Array.isArray(data.items) ? [...data.items] : Array.isArray(data.equipamentos) ? [...data.equipamentos] : [];
@@ -130,6 +175,7 @@ export function parseGear(text) {
     for (const h of data.heroes || []) {
       if (h?.id != null && h.name) heroNames[String(h.id)] = h.name;
       if (h?.code) owned.add(h.code);
+      if (h?.code && h?.id != null) codeById[String(h.id)] = h.code;
       // Save do Fribbels: itens equipados podem vir só dentro do herói.
       for (const it of Object.values(h?.equipment || {})) {
         if (it && typeof it === "object" && !seen.has(String(it.id))) raws.push({ equippedByName: h.name, ...it });
@@ -145,5 +191,12 @@ export function parseGear(text) {
     ids.add(it.id);
     items.push(it);
   });
-  return { items, owned: [...owned].sort(), skipped: raws.length - items.length };
+  // Quantos itens cada herói (código) tem equipados: mostra quem já está buildado.
+  const geared = {};
+  for (const r of raws) {
+    const id = r?.ingameEquippedId ?? r?.equippedById;
+    const code = id != null ? codeById[String(id)] : null;
+    if (code) geared[code] = (geared[code] || 0) + 1;
+  }
+  return { items, owned: [...owned].sort(), geared, heroCodeById: codeById, skipped: raws.length - items.length };
 }

@@ -31,6 +31,32 @@ export const mainsText = (t) =>
 export async function api(path, opts) {
   const r = await fetch(path, opts);
   const j = await r.json().catch(() => ({}));
+  if (r.status === 404 && path.startsWith("/api/") && !j.error) {
+    // A interface é nova mas o servidor que respondeu é de uma versão antiga.
+    throw new Error("O servidor do bot está desatualizado. Feche a janela antiga do bot e rode o iniciar.bat de novo.");
+  }
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
+}
+
+/**
+ * Rola só o painel que contém `el` (o .pane mais próximo, ou a aba inteira no modo estreito),
+ * sem mexer nos outros painéis nem na janela, ao contrário de scrollIntoView.
+ * align "nearest": só rola se o elemento estiver fora da área visível; "start": leva ao topo.
+ */
+export function revealInPane(el, { align = "nearest", offset = 8, smooth = true } = {}) {
+  if (!el) return;
+  let pane = el.parentElement;
+  while (pane && !(pane.scrollHeight > pane.clientHeight && /(auto|scroll)/.test(getComputedStyle(pane).overflowY))) {
+    pane = pane.parentElement;
+  }
+  if (!pane) return;
+  const p = pane.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  let delta;
+  if (align === "start") delta = r.top - p.top - offset;
+  else if (r.top < p.top + offset) delta = r.top - p.top - offset;
+  else if (r.bottom > p.bottom - offset) delta = Math.min(r.bottom - p.bottom + offset, r.top - p.top - offset);
+  else return;
+  pane.scrollTo({ top: pane.scrollTop + delta, behavior: smooth ? "smooth" : "auto" });
 }

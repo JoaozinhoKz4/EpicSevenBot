@@ -1,22 +1,51 @@
-import { useEffect, useState } from "react";
-import { api } from "./constants.js";
-import GearUpload from "./components/GearUpload.jsx";
+import { useEffect, useRef, useState } from "react";
+import { api, revealInPane } from "./constants.js";
+import { GearHeader, GearModal, openGearImport } from "./components/GearImport.jsx";
+import { ManualGearModal } from "./components/ManualGear.jsx";
+import Home from "./components/Home.jsx";
 import HeroPicker from "./components/HeroPicker.jsx";
 import SelectedHeroes from "./components/SelectedHeroes.jsx";
 import Results from "./components/Results.jsx";
+import DraftTab from "./components/draft/DraftTab.jsx";
+import PriorityTab from "./components/priority/PriorityTab.jsx";
+import GvgTab from "./components/gvg/GvgTab.jsx";
+import ArenaTab from "./components/arena/ArenaTab.jsx";
+import HistoryTab from "./components/history/HistoryTab.jsx";
+import Login from "./components/history/Login.jsx";
+import AdminTab from "./components/admin/AdminTab.jsx";
+import { PauseAnimationsButton } from "./components/SpineStage.jsx";
+import { SpotlightLayer } from "./components/Spotlight.jsx";
 
 const STORAGE_KEY = "e7targets";
+const TABS = [
+  { key: "priority", label: "Prioridades", icon: "★", hint: "Quais heróis da conta valem equipamento",
+    desc: "Separa seus heróis em buildar, menos prioritário e não precisa, pelo uso no RTA e em PVE." },
+  { key: "builds", label: "Builds", icon: "⚙", hint: "Montar as builds com o seu gear",
+    desc: "Monta as melhores builds com o seu gear, a partir das builds de referência do Samuh." },
+  { key: "draft", label: "Draft RTA", icon: "⚔", hint: "Simulador de draft do RTA",
+    desc: "Simula o draft do RTA e sugere picks e bans com as estatísticas da temporada." },
+  { key: "gvg", label: "GvG", icon: "🛡", hint: "Defesas e ataques da Guerra de Guildas",
+    desc: "Mostra as defesas mais comuns da Guerra de Guildas, os times que as derrubam e o que você consegue montar." },
+  { key: "arena", label: "Arena", icon: "🏆", hint: "Melhores ataques para cada defesa da Arena",
+    desc: "Guarda as defesas de Arena que você enfrenta e ranqueia os ataques pelo Guia de Estratégia do jogo, pelas suas lutas, pela GvG e pelos kits." },
+  { key: "history", label: "Histórico", icon: "⏱", hint: "Builds dos seus heróis ao longo do tempo",
+    desc: "Guarda cada gear.txt importado com a data e mostra a build de cada herói ao longo do tempo, para voltar builds antigas no jogo." },
+];
+// Aba só para admins (o backend também bloqueia as rotas para quem não é admin).
+const ADMIN_TAB = { key: "admin", label: "Admin", icon: "⚑", hint: "Métricas da plataforma e controle de contas" };
+const TAB_KEYS = new Set(["home", ADMIN_TAB.key, ...TABS.map((t) => t.key)]);
+const TAB_KEY = "e7tab";
 
 function loadSaved() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    // Ícones sempre pelo backend local (alvos salvos antigos tinham endereço externo).
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map((t) => ({ ...t, icon: `/api/icon/${t.code}` }));
   } catch {
     return [];
   }
 }
 
-export default function App() {
-  const [gear, setGear] = useState(null);
+function BuildsTab({ gear }) {
   const [heroes, setHeroes] = useState([]);
   const [targets, setTargets] = useState(loadSaved);
   const [options, setOptions] = useState({ minEnhance: 15, forceSets: true, top: 5 });
@@ -24,10 +53,10 @@ export default function App() {
   const [running, setRunning] = useState(false);
   const [adding, setAdding] = useState(0);
   const [error, setError] = useState("");
+  const resultsPane = useRef(null);
 
   useEffect(() => {
     api("/api/heroes").then(setHeroes).catch((e) => setError(e.message));
-    api("/api/gear").then(setGear).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -61,7 +90,13 @@ export default function App() {
         body: JSON.stringify({ targets, options }),
       });
       setResults(r.results);
-      setTimeout(() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }), 50);
+      // Resultados têm painel próprio: volta ao topo dele (no modo estreito, leva a página até eles).
+      setTimeout(() => {
+        const pane = resultsPane.current;
+        if (!pane) return;
+        if (pane.scrollHeight > pane.clientHeight) pane.scrollTo({ top: 0, behavior: "smooth" });
+        else revealInPane(pane, { align: "start" });
+      }, 50);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -71,24 +106,17 @@ export default function App() {
 
   return (
     <>
-      <header>
-        <h1>Bot de Builds · Epic Seven</h1>
-        <span className="sub">Envie seu gear, escolha os heróis e gere builds a partir das builds de referência do Samuh.</span>
-      </header>
-      <main>
-        <section>
-          <h2><span className="n">1</span>Arquivo de gear</h2>
-          <GearUpload gear={gear} onLoaded={setGear} />
-        </section>
-
-        <section>
-          <h2><span className="n">2</span>Heróis para buildar</h2>
+      <p className="sub tab-sub">Envie seu gear, escolha os heróis e gere builds a partir das builds de referência do Samuh.</p>
+      <main className="builds">
+        <div className="b-left">
+        <section className="b-heroes pane">
+          <h2><span className="n">1</span>Heróis para buildar</h2>
           <HeroPicker heroes={heroes} owned={owned} selected={new Set(targets.map((t) => t.code))} onAdd={addHero} />
           <SelectedHeroes targets={targets} setTargets={setTargets} owned={owned} />
         </section>
 
-        <section>
-          <h2><span className="n">3</span>Opções</h2>
+        <section className="b-options">
+          <h2><span className="n">2</span>Opções</h2>
           <div className="row">
             <label>
               Itens a partir de{" "}
@@ -113,14 +141,129 @@ export default function App() {
               {running ? "Calculando..." : "Gerar builds"}
             </button>
           </div>
-          {!gear?.total && <p className="muted small">Envie o arquivo de gear para liberar o botão.</p>}
+          {!gear?.total && (
+            <p className="muted small">
+              Importe o gear.txt para liberar o botão.{" "}
+              <button className="linkish" onClick={openGearImport}>Importar agora</button>
+            </p>
+          )}
           {gear?.total > 0 && !targets.length && <p className="muted small">Adicione pelo menos um herói.</p>}
           {running && <p className="muted small"><span className="spinner" /> Calculando {targets.length} herói(s)...</p>}
           {error && <p className="err">{error}</p>}
         </section>
+        </div>
 
-        {results && <Results results={results} />}
+        <div className="b-right pane" ref={resultsPane}>
+          {results ? (
+            <Results results={results} />
+          ) : (
+            <section className="b-empty">
+              <h2><span className="n">3</span>Builds geradas</h2>
+              <p className="muted small">
+                {running ? <><span className="spinner" /> Calculando...</> : "Escolha os heróis, ajuste as opções e clique em “Gerar builds”. As builds aparecem aqui."}
+              </p>
+            </section>
+          )}
+        </div>
       </main>
     </>
+  );
+}
+
+function loadTab() {
+  try {
+    const t = localStorage.getItem(TAB_KEY);
+    return TAB_KEYS.has(t) ? t : "home";
+  } catch {
+    return "home";
+  }
+}
+
+/** Login local: sem conta logada, mostra a tela de entrada antes do app. */
+export default function App() {
+  const [auth, setAuth] = useState(null); // { user, hasUsers }
+  useEffect(() => {
+    api("/api/auth/me").then(setAuth).catch(() => setAuth({ user: null, hasUsers: true, offline: true }));
+  }, []);
+  if (!auth) return <div className="app login-wait"><span className="spinner" /></div>;
+  if (!auth.user && !auth.offline) return <Login hasUsers={auth.hasUsers} onDone={(user) => setAuth({ user, hasUsers: true })} />;
+  return (
+    <MainApp
+      user={auth.user}
+      onLogout={async () => {
+        await api("/api/auth/logout", { method: "POST" }).catch(() => {});
+        setAuth({ user: null, hasUsers: true });
+      }}
+    />
+  );
+}
+
+function UserChip({ user, onLogout }) {
+  if (!user) return null;
+  return (
+    <span className="user-chip" title={`Conectado como ${user.name}`}>
+      <span className="user-ava" aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span>
+      <b>{user.name}</b>
+      <button className="linkish" onClick={onLogout}>Sair</button>
+    </span>
+  );
+}
+
+function MainApp({ user, onLogout }) {
+  const isAdmin = user?.role === "admin";
+  const [tab, setTab] = useState(() => {
+    const t = loadTab();
+    return t === "admin" && !isAdmin ? "home" : t;
+  });
+  const navTabs = isAdmin ? [...TABS, ADMIN_TAB] : TABS;
+  const [gear, setGear] = useState(null);
+  const [gearLoaded, setGearLoaded] = useState(false);
+
+  useEffect(() => {
+    api("/api/gear").then(setGear).catch(() => {}).finally(() => setGearLoaded(true));
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(TAB_KEY, tab);
+    } catch { /* armazenamento indisponível */ }
+  }, [tab]);
+
+  return (
+    <div className="app">
+      <header>
+        <h1 className="brand">
+          <button className="brand-btn" onClick={() => setTab("home")} title="Página inicial">
+            <span className="brand-mark" aria-hidden="true">◆</span>Planejador E7
+          </button>
+        </h1>
+        {/* Ordem do planejamento: o que buildar, como buildar, como usar no RTA e na Guerra de Guildas. */}
+        <nav className="tabs">
+          {navTabs.map((t) => (
+            <button key={t.key} className={tab === t.key ? "on" : ""} onClick={() => setTab(t.key)} title={t.hint}>
+              <span className="tab-ico" aria-hidden="true">{t.icon}</span>{t.label}
+            </button>
+          ))}
+        </nav>
+        <span className="grow" />
+        <GearHeader gear={gear} loaded={gearLoaded} />
+        <PauseAnimationsButton />
+        <UserChip user={user} onLogout={onLogout} />
+      </header>
+      {/* As abas ficam montadas para não perder o que foi feito ao trocar. */}
+      {/* Cada aba é uma "view" com a altura da janela e o próprio scroll: trocar de aba não mexe
+          na posição das outras. Em telas largas, os painéis internos (.pane) rolam sozinhos. */}
+      {tab === "home" && <div className="view"><Home tabs={TABS} gear={gear} loaded={gearLoaded} onGo={setTab} /></div>}
+      <div className="view fit" hidden={tab !== "builds"}><BuildsTab gear={gear} /></div>
+      <div className="view fit" hidden={tab !== "draft"}><DraftTab owned={gear?.owned || []} built={gear?.built || []} /></div>
+      <div className="view fit" hidden={tab !== "priority"}><PriorityTab active={tab === "priority"} gear={gear} /></div>
+      <div className="view fit" hidden={tab !== "gvg"}><GvgTab gear={gear} /></div>
+      <div className="view fit" hidden={tab !== "arena"}><ArenaTab gear={gear} /></div>
+      <div className="view fit" hidden={tab !== "history"}><HistoryTab active={tab === "history"} gear={gear} onGear={setGear} /></div>
+      {isAdmin && <div className="view" hidden={tab !== "admin"}><AdminTab active={tab === "admin"} user={user} /></div>}
+      <SpotlightLayer />
+      <GearModal gear={gear} loaded={gearLoaded} tab={tab} onLoaded={setGear} />
+      <ManualGearModal onSaved={(g) => g && setGear(g)} />
+    </div>
   );
 }

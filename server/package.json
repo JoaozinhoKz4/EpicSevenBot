@@ -5,9 +5,14 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "test": "node --test test/stats.test.js"
+    "test": "node --test test/stats.test.js test/rta.test.js test/priority.test.js test/extras.test.js test/gvg.test.js test/history.test.js test/auth.test.js test/arena.test.js test/heroes.test.js test/manual.test.js test/admin.test.js",
+    "db:import": "node --env-file-if-exists=../.env src/scripts/import-data.js"
   },
   "dependencies": {
-    "express": "5.1.0"
+    "express": "^5.1.0",
+    "pg": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

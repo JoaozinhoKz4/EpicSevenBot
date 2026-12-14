@@ -3,11 +3,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { normSet, normSlot, normStat, setNeed } from "./gear.js";
+import { loadCatalog, resetCatalog } from "./heroes.js";
 
-export const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../data");
+import { DATA_DIR } from "./paths.js";
+export { DATA_DIR };
 const SOURCES = {
   "herodata.json": "http://e7-optimizer-game-data.s3-accelerate.amazonaws.com/herodata.json",
   "samuh-builds.json": "https://epicseven.takinhaflix.com/static/samuh-builds.json",
+};
+// Opcionais: se o download falhar, o bot segue com a cópia que vem junto.
+const OPTIONAL = {
+  "artifactdata.json": "https://e7-optimizer-game-data.s3-accelerate.amazonaws.com/artifactdata.json",
 };
 const STAT_KEYS = ["atk", "hp", "def", "spd", "chc", "chd", "eff", "efr"];
 
@@ -30,12 +36,16 @@ export async function ensureData() {
       await download(url, dest);
     }
   }
+  for (const [name, url] of Object.entries(OPTIONAL)) {
+    const dest = path.join(DATA_DIR, name);
+    if (!fs.existsSync(dest)) await download(url, dest).catch((e) => console.warn(`Não baixei ${name}: ${e.message}`));
+  }
 }
 
 /** Baixa de novo heróis e builds do Samuh. */
 export async function updateData() {
   const out = {};
-  for (const [name, url] of Object.entries(SOURCES)) {
+  for (const [name, url] of Object.entries({ ...SOURCES, ...OPTIONAL })) {
     try {
       await download(url, path.join(DATA_DIR, name));
       out[name] = "ok";
@@ -44,7 +54,13 @@ export async function updateData() {
     }
   }
   heroesCache = samuhCache = null;
+  resetCatalog();
   return out;
+}
+
+export function resetHeroes() {
+  heroesCache = samuhCache = null;
+  resetCatalog();
 }
 
 const readJson = (name) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, name), "utf8"));
@@ -66,7 +82,23 @@ export function loadHeroes() {
         eff: Math.round(st.eff * 10000) / 100, efr: Math.round(st.efr * 10000) / 100,
       },
       rarity: h.rarity ?? null, role: h.role ?? null, attribute: h.attribute ?? null,
-      icon: h.assets?.icon ?? null,
+      icon: `/api/icon/${h.code}`, // servido pelo backend local (com cache)
+      iconSrc: h.assets?.icon ?? null,
+    };
+  }
+  // Heróis novos que o Fribbels ainda não tem, mas já têm status base (catálogo do Sync).
+  // E o tipo do catálogo preenche o que faltar no Fribbels.
+  for (const c of Object.values(loadCatalog().heroes)) {
+    const h = heroesCache[c.code];
+    if (h) {
+      h.attribute ??= c.element || null;
+      h.role ??= c.cls || null;
+      continue;
+    }
+    if (!c.base) continue;
+    heroesCache[c.code] = {
+      code: c.code, name: c.name, base: { ...c.base }, rarity: c.rarity ?? null, role: c.cls || null, attribute: c.element || null,
+      icon: `/api/icon/${c.code}`, iconSrc: null, fromCatalog: true,
     };
   }
   return heroesCache;
@@ -117,6 +149,8 @@ export function referenceTarget(code) {
     base: c.atributos_base || null,
     bonus: sumBonus(c),
     artifact: c.artefatos?.[0]?.nome ?? null,
+    // Imprint usado na build (grau, modo "proprio"/"time"/null e se já veio somado em bonus_imprint).
+    imprint: c.imprint?.grau ? { grade: c.imprint.grau, mode: c.imprint.modo || null, counted: Boolean(c.imprint.contabilizado), bonus: c.bonus_imprint || {} } : null,
   };
 }
 
@@ -127,10 +161,18 @@ export function heroList() {
     code: h.code, name: h.name, rarity: h.rarity, role: h.role, attribute: h.attribute, icon: h.icon,
     hasRef: Boolean(samuh[h.code]),
   }));
-  // Heróis que só existem na base do Samuh (mais novos que os dados do Fribbels).
-  for (const [code, p] of Object.entries(samuh)) {
-    if (!heroes[code]) out.push({ code, name: p.nome || code, rarity: null, role: null, attribute: null, icon: null, hasRef: true });
+  // Heróis que só existem no catálogo (sem status ainda) ou na base do Samuh (mais novos que os dados do Fribbels).
+  const catalog = loadCatalog().heroes;
+  const extra = new Set([...Object.keys(catalog), ...Object.keys(samuh)].filter((code) => !heroes[code]));
+  for (const code of extra) {
+    const c = catalog[code];
+    if (c && !c.element && !samuh[code]) continue; // ainda não anunciado
+    out.push({
+      code, name: c?.name || samuh[code]?.nome || code, rarity: c?.rarity ?? null, role: c?.cls || null, attribute: c?.element || null,
+      icon: `/api/icon/${code}`, hasRef: Boolean(samuh[code]),
+    });
   }
+  for (const h of out) if (catalog[h.code]?.isNew) h.isNew = true;
   return out.sort((a, b) => (b.hasRef - a.hasRef) || a.name.localeCompare(b.name));
 }
 
@@ -141,10 +183,10 @@ export function defaultTarget(code) {
   let base = ref?.base || h?.base || null;
   if (base) base = Object.fromEntries(STAT_KEYS.map((k) => [k, Number(base[k] ?? 0)]));
   const name = h?.name || loadSamuh()[code]?.nome || code;
-  const common = { code, name, icon: h?.icon ?? null, base, min: {}, max: {} };
+  const common = { code, name, icon: `/api/icon/${code}`, base, min: {}, max: {} };
   if (ref) {
     return { ...common, bonus: ref.bonus, sets: ref.sets, mains: ref.mains, ref: ref.ref,
-      artifact: ref.artifact, complete: ref.complete, source: "samuh", weights: null };
+      artifact: ref.artifact, imprint: ref.imprint, complete: ref.complete, source: "samuh", weights: null };
   }
   return { ...common, bonus: {}, sets: [], mains: {}, ref: null, artifact: null, complete: false,
     source: "manual", weights: { spd: 1 } };

@@ -36,6 +36,7 @@ export default function HeroPicker({ heroes, owned, selected, onAdd }) {
               <span className="tile-tags">
                 {owned.has(h.code) && <span title="Na sua conta">✓</span>}
                 {h.hasRef && <span title="Tem build do Samuh">★</span>}
+                {h.isNew && <span className="new-tag" title="Herói novo (lançamento recente)">novo</span>}
               </span>
             </button>
           );

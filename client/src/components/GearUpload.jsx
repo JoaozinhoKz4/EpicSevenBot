@@ -5,6 +5,7 @@ export default function GearUpload({ gear, onLoaded }) {
   const input = useRef(null);
   const [over, setOver] = useState(false);
   const [status, setStatus] = useState("");
+  const [hist, setHist] = useState(null); // resultado do histórico do último envio
 
   async function upload(file) {
     if (!file) return;
@@ -17,6 +18,7 @@ export default function GearUpload({ gear, onLoaded }) {
       });
       onLoaded(g);
       setStatus("");
+      setHist(g.history || null);
     } catch (e) {
       setStatus(e.message);
     }
@@ -42,6 +44,8 @@ export default function GearUpload({ gear, onLoaded }) {
         {!status && !gear?.total && <span className="muted small">Nenhum arquivo carregado.</span>}
         {!status && gear?.total > 0 && (
           <>
+            {hist?.saved && <span className="chip hist-ok">✓ Guardado no histórico</span>}
+            {hist?.duplicate && <span className="chip">Igual a uma importação do histórico</span>}
             <span className="chip">Arquivo <b>{gear.file}</b></span>
             <span className="chip">Itens <b>{gear.total}</b></span>
             <span className="chip">+15 <b>{gear.plus15}</b></span>

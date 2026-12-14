@@ -1,8 +1,66 @@
 import { useState } from "react";
+import SpineStage from "./SpineStage.jsx";
+import { SetIcon, SlotIcon, StatIcon } from "./Icons.jsx";
 import { PCT_STATS, SET_PT, SLOT_PT, STATS, STAT_PT, fmt, mainsText, setsText } from "../constants.js";
 
 const pctClass = (p) => (p == null ? "" : p >= 98 ? "good" : p >= 88 ? "mid" : "bad");
 const val = (k, v) => (PCT_STATS.has(k) ? `${Math.round(v)}%` : Math.round(v));
+
+const FOUR = new Set(["attack", "speed", "destruction", "lifesteal", "counter", "rage", "revenge", "injury", "protection", "reversal", "riposte", "warfare", "weakening"]);
+// Bônus que entram na conta de status (os demais sets têm efeito especial em combate).
+const SET_BONUS = {
+  health: "Vida +20%", defense: "Defesa +20%", attack: "Ataque +45%", speed: "Velocidade +25%",
+  critical: "Chance crít. +12%", hit: "Eficácia +20%", destruction: "Dano crít. +60%", resist: "Resistência +20%",
+  revenge: "Velocidade +12%", torrent: "Vida −10%", warfare: "Vida +20%", reversal: "Velocidade +15%", weakening: "Velocidade +15%",
+};
+
+/** Peças de cada set na build: ativos primeiro, depois peças soltas. */
+function setPieces(items) {
+  const counts = {};
+  for (const it of items) counts[it.set] = (counts[it.set] || 0) + 1;
+  return Object.entries(counts)
+    .map(([set, n]) => {
+      const need = FOUR.has(set) ? 4 : 2;
+      return { set, n, need, active: Math.floor(n / need) };
+    })
+    .sort((a, b) => b.active - a.active || b.n - a.n);
+}
+
+export function StatStrip({ stats }) {
+  return (
+    <span className="stat-strip">
+      {STATS.map((s) => (
+        <span key={s} className="stat-pill" title={STAT_PT[s]}>
+          <StatIcon stat={s} size={14} />
+          {fmt(s, stats[s])}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function SetsInUse({ items }) {
+  const pieces = setPieces(items);
+  return (
+    <div className="box">
+      <h4>Sets em uso</h4>
+      <div className="sets-use">
+        {pieces.map((p) => (
+          <div key={p.set} className={`set-row ${p.active ? "" : "inactive"}`}>
+            <SetIcon set={p.set} size={28} />
+            <div>
+              <div className="set-name">{SET_PT[p.set] || p.set}{p.active > 1 ? ` ×${p.active}` : ""}</div>
+              <div className="muted small">
+                {p.n} {p.n === 1 ? "peça" : "peças"}
+                {p.active ? (SET_BONUS[p.set] ? ` · ${SET_BONUS[p.set]}${p.active > 1 ? ` (×${p.active})` : ""}` : " · efeito especial") : ` · incompleto (${p.need} para ativar)`}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function Results({ results }) {
   return (
@@ -14,9 +72,17 @@ export default function Results({ results }) {
 
 function HeroResult({ h }) {
   const [open, setOpen] = useState(0);
-  const ref = h.target?.ref;
+  const [withImprint, setWithImprint] = useState(true);
+  const off = !withImprint && h.noImprint;
+  const ref = off ? h.noImprint.ref : h.target?.ref;
+  const eq = off ? h.noImprint.equipped : h.equipped;
+  const builds = off ? h.noImprint.builds : h.builds || [];
+  const eqIds = new Set((eq?.items || []).map((it) => it.id));
+  const EQ = "eq";
   return (
     <div className="res-hero">
+      <SpineStage code={h.code} height={230} className="res-stage" />
+      <div className="res-main">
       <h3>{h.name}</h3>
       <div className="muted small">
         Alvo: {setsText(h.target)} · {mainsText(h.target)}
@@ -24,59 +90,151 @@ function HeroResult({ h }) {
       </div>
       {(h.warnings || []).map((w) => <div key={w} className="warn">⚠ {w}</div>)}
       {h.error && !h.builds?.length && <div className="err">{h.error}</div>}
-      {(h.builds || []).map((b, i) => (
-        <div key={i} className={`build ${open === i ? "open" : ""}`}>
-          <div className="build-head" onClick={() => setOpen(open === i ? -1 : i)}>
-            <span className="score">{b.score}{ref ? "%" : ""}</span>
-            <span>{b.sets.map((s) => SET_PT[s.set] + (s.count > 1 ? ` ×${s.count}` : "")).join(" + ") || "sem set completo"}</span>
-            <span className="muted small">
-              VEL {Math.round(b.stats.spd)} · ATQ {Math.round(b.stats.atk)} · VIDA {Math.round(b.stats.hp)} · DEF {Math.round(b.stats.def)} ·
-              CC {Math.round(b.stats.chc)}% · DC {Math.round(b.stats.chd)}% · EFI {Math.round(b.stats.eff)}% · RES {Math.round(b.stats.efr)}%
-            </span>
-            {i === 0 && <span className="badge ref">Recomendada</span>}
-          </div>
-          {open === i && (
-            <div className="build-body">
-              <div className="grid2">
-                <div className="box">
-                  <table>
-                    <thead>
-                      <tr><th>Status</th><th>Build</th>{ref && <><th>Referência</th><th>%</th></>}</tr>
-                    </thead>
-                    <tbody>
-                      {STATS.map((s) => {
-                        const p = b.pctOfRef?.[s];
-                        return (
-                          <tr key={s}>
-                            <td>{STAT_PT[s]}</td>
-                            <td>{fmt(s, b.stats[s])}</td>
-                            {ref && <><td className="muted">{fmt(s, ref[s])}</td><td className={`pct ${pctClass(p)}`}>{p == null ? "–" : `${Math.round(p)}%`}</td></>}
-                          </tr>
-                        );
-                      })}
-                      <tr><td>EHP</td><td>{b.derived.ehp.toLocaleString("pt-BR")}</td>{ref && <><td /><td /></>}</tr>
-                      <tr><td>Dano médio</td><td>{b.derived.dmg.toLocaleString("pt-BR")}</td>{ref && <><td /><td /></>}</tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <div className="items">
-                {b.items.map((it) => (
-                  <div key={it.id} className="item">
-                    <div className="slot">{SLOT_PT[it.slot]} <span className="muted small">+{it.enhance} · nv {it.level}</span></div>
-                    <div className="set">{SET_PT[it.set] || it.set}</div>
-                    <div className="main">{STAT_PT[it.main.type]} {val(it.main.type, it.main.value)}</div>
-                    <ul>
-                      {Object.entries(it.subs).map(([k, v]) => <li key={k}>{STAT_PT[k]} {val(k, v)}</li>)}
-                    </ul>
-                    {it.equippedBy && <div className="eq">Equipado em: {it.equippedBy}</div>}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+      <ImprintBar imp={h.imprint} canToggle={Boolean(h.noImprint)} on={withImprint} setOn={setWithImprint} />
+      {eq ? (
+        <BuildCard b={eq} kind="equipped" refStats={ref} open={open === EQ} onToggle={() => setOpen(open === EQ ? -1 : EQ)} />
+      ) : (
+        <div className="muted small eq-none">Sem equipamento neste herói no gear.txt importado.</div>
+      )}
+      {builds.map((b, i) => (
+        <BuildCard key={i} b={b} kind={i === 0 ? "best" : "alt"} refStats={ref} eq={eq} eqIds={eqIds}
+          open={open === i} onToggle={() => setOpen(open === i ? -1 : i)} />
       ))}
+      </div>
+    </div>
+  );
+}
+
+const impStat = (key, value) => {
+  if (!key) return "";
+  const pct = key.endsWith("_pct");
+  const stat = pct ? key.slice(0, -4) : key;
+  return `${STAT_PT[stat] || stat} +${value}${pct || PCT_STATS.has(stat) ? "%" : ""}`;
+};
+const MODE_PT = { proprio: "foco no herói", time: "equipe, não entra nos status dele" };
+
+/** Imprint da build do Samuh (e o seu, se salvo no editor) com o botão de ligar/desligar. */
+function ImprintBar({ imp, canToggle, on, setOn }) {
+  if (!imp) return null;
+  const { samuh, mine, usingMine } = imp;
+  return (
+    <div className={`imprint-bar ${on ? "" : "off"}`}>
+      <div className="imp-text small">
+        {samuh && (
+          <span>Imprint do Samuh: <b>{samuh.grade}</b>{samuh.key ? ` · ${impStat(samuh.key, samuh.value)}` : ""}{" "}
+            <span className="muted">({MODE_PT[samuh.mode] || "modo não informado, contado como foco no herói"})</span></span>
+        )}
+        {usingMine && <span>Seu imprint (editor): <b>{mine ? `${mine.grade} · ${impStat(mine.key, mine.value)}` : "nenhum"}</b></span>}
+      </div>
+      {canToggle && (
+        <label className="switch" title="Desligado, o imprint sai das builds, da equipada e da referência (mesmas peças)">
+          <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} />
+          <span className="track"><span className="knob" /></span>
+          <span className="small">{on ? "Com imprint" : "Sem imprint"}</span>
+        </label>
+      )}
+    </div>
+  );
+}
+
+const diffClass = (d) => (Math.abs(d) < 0.5 ? "zero" : d > 0 ? "up" : "down");
+function Diff({ s, a, b }) {
+  if (a == null || b == null) return null;
+  const d = a - b;
+  const txt = Math.abs(d) < 0.5 ? "=" : `${d > 0 ? "+" : "−"}${PCT_STATS.has(s) ? `${Math.round(Math.abs(d))}%` : Math.round(Math.abs(d)).toLocaleString("pt-BR")}`;
+  return <span className={`diff ${diffClass(d)}`}>{txt}</span>;
+}
+
+/** Uma build (sugerida ou a equipada) com a tabela Build | Equipada | Referência lado a lado. */
+function BuildCard({ b, kind, refStats, eq, eqIds, open, onToggle }) {
+  const isEq = kind === "equipped";
+  const ref = refStats;
+  const showEq = !isEq && eq;
+  const swaps = showEq ? b.items.filter((it) => !eqIds.has(it.id)).length : null;
+  const n = (x) => x.toLocaleString("pt-BR");
+  return (
+    <div className={`build ${open ? "open" : ""} ${isEq ? "equipped" : ""}`}>
+      <div className="build-head" onClick={onToggle}>
+        <span className="score">{b.score}{ref ? "%" : ""}</span>
+        <span className="set-chips">
+          {b.sets.length ? b.sets.map((s) => (
+            <span key={s.set} className="set-chip" title={SET_PT[s.set]}>
+              <SetIcon set={s.set} size={22} />
+              {SET_PT[s.set] || s.set}{s.count > 1 ? ` ×${s.count}` : ""}
+            </span>
+          )) : <span className="muted">sem set completo</span>}
+        </span>
+        <StatStrip stats={b.stats} />
+        {isEq && <span className="badge cur">Equipada agora</span>}
+        {kind === "best" && <span className="badge ref">Recomendada</span>}
+        {swaps != null && <span className="badge swaps" title="Peças desta build que não estão no herói hoje">{swaps === 0 ? "igual à equipada" : `troca ${swaps} ${swaps === 1 ? "peça" : "peças"}`}</span>}
+        {isEq && b.missing?.length > 0 && <span className="badge man">faltam {b.missing.map((s) => SLOT_PT[s]).join(", ")}</span>}
+      </div>
+      {open && (
+        <div className="build-body">
+          <div className="grid2">
+            <div className="box">
+              <table className="cmp">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>{isEq ? "Equipada" : "Possível"}</th>
+                    {showEq && <th>Equipada</th>}
+                    {ref && <><th>Referência</th><th>%</th></>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {STATS.map((s) => {
+                    const p = b.pctOfRef?.[s];
+                    return (
+                      <tr key={s}>
+                        <td><span className="stat-name"><StatIcon stat={s} />{STAT_PT[s]}</span></td>
+                        <td>{fmt(s, b.stats[s])}</td>
+                        {showEq && <td className="muted">{fmt(s, eq.stats[s])} <Diff s={s} a={b.stats[s]} b={eq.stats[s]} /></td>}
+                        {ref && <><td className="muted">{fmt(s, ref[s])}</td><td className={`pct ${pctClass(p)}`}>{p == null ? "–" : `${Math.round(p)}%`}</td></>}
+                      </tr>
+                    );
+                  })}
+                  {[["ehp", "EHP"], ["dmg", "Dano médio"]].map(([k, label]) => (
+                    <tr key={k}>
+                      <td>{label}</td>
+                      <td>{n(b.derived[k])}</td>
+                      {showEq && <td className="muted">{n(eq.derived[k])} <Diff s={k} a={b.derived[k]} b={eq.derived[k]} /></td>}
+                      {ref && <><td /><td /></>}
+                    </tr>
+                  ))}
+                  {showEq && (
+                    <tr className="score-row">
+                      <td>Nota</td><td>{b.score}{ref ? "%" : ""}</td>
+                      <td className="muted">{eq.score}{ref ? "%" : ""} <Diff s="score" a={b.score} b={eq.score} /></td>
+                      {ref && <><td /><td /></>}
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <SetsInUse items={b.items} />
+          </div>
+          <div className="items">
+            {b.items.map((it) => {
+              const here = isEq || eqIds?.has(it.id);
+              return (
+                <div key={it.id} className={`item ${showEq ? (here ? "same" : "swap") : ""}`}>
+                  <div className="slot"><SlotIcon slot={it.slot} />{SLOT_PT[it.slot]} <span className="muted small">+{it.enhance} · nv {it.level}</span></div>
+                  <div className="set"><SetIcon set={it.set} size={18} />{SET_PT[it.set] || it.set}</div>
+                  <div className="main"><StatIcon stat={it.main.type} />{STAT_PT[it.main.type]} {val(it.main.type, it.main.value)}</div>
+                  <ul className="subs">
+                    {Object.entries(it.subs).map(([k, v]) => <li key={k}><StatIcon stat={k} size={14} />{STAT_PT[k]} {val(k, v)}</li>)}
+                  </ul>
+                  {showEq && here ? <div className="eq same">Já está neste herói</div>
+                    : !isEq && it.equippedBy ? <div className="eq">Equipado em: {it.equippedBy}</div>
+                    : !isEq && showEq ? <div className="eq free">Peça livre</div> : null}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,13 +1,61 @@
-# Bot de Builds · Epic Seven
+# Planejador E7 (Bot Epic Seven)
+
+Três abas: **Builds** (sugestão de equipamento), **Draft RTA** (simulador de picks e bans) e
+**Prioridades** (quais heróis da conta buildar primeiro).
+
+## Aba Builds
 
 Sugere builds de equipamento a partir do seu `gear.txt` (export do Fribbels/scanner),
 usando como alvo as builds equipadas do Samuh (epicseven.takinhaflix.com/samuh).
 
 Stack: backend em Node (Express) e frontend em React (Vite).
 
+## Rodar com Docker (deploy)
+
+Sobe três serviços: PostgreSQL (`db`), backend Node (`backend`) e frontend React servido pelo nginx (`frontend`,
+que repassa `/api` para o backend).
+
+1. Copie `.env.example` para `.env` e troque pelo menos `POSTGRES_PASSWORD` (e o mesmo valor dentro de `DATABASE_URL`).
+2. `docker compose up -d --build`
+3. Abra http://localhost:8080 (porta em `WEB_PORT`).
+
+O `.env` não vai para o Git. Variáveis principais:
+
+| Variável | Para quê |
+| --- | --- |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Usuário, senha e banco do Postgres |
+| `DATABASE_URL` | Conexão para rodar o backend ou o `db:import` fora do Docker (no Docker o compose monta sozinho) |
+| `DATABASE_SSL` | `true` para banco gerenciado que exige SSL |
+| `ADMIN_USERS` | Contas que sempre são admin (nomes separados por vírgula) |
+| `ALLOW_REGISTRATION` | `false` desliga a criação de contas novas |
+| `COOKIE_SECURE` | `true` quando o site estiver em HTTPS |
+| `WEB_PORT`, `DB_PORT` | Porta pública do site e porta local do Postgres (só 127.0.0.1) |
+
+**Banco de dados.** Com `DATABASE_URL`, contas, sessões, histórico de gear, gear atual, ajustes de peça, gear manual,
+bônus (artefato/imprint/EE), notas de GvG e Arena ficam no PostgreSQL (tabela `app_files`, um registro por documento;
+JSON em `doc`, arquivos binários em `content`). Eventos de uso ficam em `usage_events`. Sem `DATABASE_URL` (uso local
+com `iniciar.bat` e testes), tudo continua em `data/`. Caches baixados da internet (herodata, RTA, PVE, GvG, ícones,
+animações) ficam sempre em arquivos (volume `cache` no Docker).
+
+**Trazer os dados antigos de `data/` para o banco:** com o Docker no ar, `npm run db:import -w server` (usa o
+`DATABASE_URL` do `.env`; não sobrescreve o que já existe; `-- --sobrescrever` força). Com o banco vazio, o backend
+também importa sozinho o que achar na pasta de dados dele.
+
+## Contas, perfis e aba Admin
+
+- Perfis `user` e `admin`. A primeira conta criada vira admin (contas antigas sem perfil: a mais antiga vira admin).
+  `ADMIN_USERS` também dá admin.
+- A aba **Admin** só aparece para admins (as rotas `/api/admin/*` respondem 403 para os outros):
+  - **Métricas de heróis** (7, 30, 90 dias ou tudo): mais usados, mais pickados (drafts concluídos no simulador de RTA),
+    mais buildados (builds geradas no otimizador) e mais montados nas contas (4+ peças no gear mais recente do
+    histórico de cada conta), além da tabela com todos os heróis.
+  - **Contas e acessos**: trocar perfil, bloquear/desbloquear (bloquear encerra as sessões) e encerrar sessões.
+    Sempre sobra pelo menos um admin ativo.
+- Código: `server/src/auth.js`, `server/src/metrics.js`, `server/src/storage.js`, `client/src/components/admin/`.
+
 ## Como usar
 
-Precisa do Node 20 ou mais novo.
+Precisa do Node 22 ou mais novo.
 
 - Uso normal: dê dois cliques em `iniciar.bat`. Ele instala as dependências na primeira vez,
   gera o frontend e abre http://localhost:8777.
@@ -35,3 +83,166 @@ escolhe os itens primeiro e os itens não se repetem.
 - `client/`: frontend React.
 
 Para atualizar heróis e builds do Samuh: `POST /api/update-data` ou apague os arquivos em `data/`.
+
+## Aba Draft RTA
+
+Simulador de draft de RTA com estatísticas de partidas Champion+ (win rate, pick/ban, pré-ban,
+pós-ban, parceiros e confrontos de cada herói).
+
+- Na primeira vez o backend baixa os dados sozinho (cerca de 1 minuto, ~100 páginas) e guarda em
+  `data/rta/<temporada>.json`. Depois usa o cache; se tiver mais de 24 h ele atualiza em segundo plano
+  ao iniciar. O botão **Atualizar dados** baixa de novo, e dá para escolher outra temporada.
+- Fluxo: pré-bans (2 de cada) → draft (1-2-2-2-2-1) → pós-ban → resultado. Clique nos heróis para marcar
+  as suas escolhas e as do oponente; clique no × de um herói para desfazer a partir dele.
+- Sugestões: o modelo soma força do herói (win rate suavizado), sinergia média do time e vantagem média
+  nos confrontos, e converte em chance de vitória. A nota de pick também considera negar um herói bom ao
+  oponente, presença no meta e risco de pós-ban. Com o gear.txt enviado na aba Builds dá para sugerir
+  só heróis da sua conta.
+- Código: `server/src/rta/scrape.js` (leitura do site), `store.js` (cache e download), `model.js`
+  (modelo e recomendações), `client/src/components/draft/`. API: `/api/rta/status`, `/api/rta/update`,
+  `/api/rta/heroes`, `/api/rta/recommend`, `/api/icon/:code` (ícones com cache em `data/icons/`).
+
+## Aba Prioridades
+
+Separa os heróis da conta (do `gear.txt` enviado na aba Builds) em **Buildar**, **Menos prioritário** e
+**Não precisa buildar**, com uma nota de 0 a 100 para RTA e outra para PVE.
+
+- RTA: usa os dados da aba Draft RTA (taxa de pick + metade da taxa de pré-ban, com leve ajuste pelo
+  win rate).
+- PVE: % das vitórias que usaram o herói em cada estágio de Expedição, Caçadas e Abismo (média de todos os
+  estágios + 1/4 do maior uso num estágio). Expedição pesa mais, depois Caçadas, depois Abismo.
+- Provação das Constelações não tem estatística pública: usa os times recomendados em guias da comunidade
+  para cada um dos 5 chefes (`server/src/pve/constellation.js`; peça-chave = 100, titular = 60 a 80,
+  alternativa = 35, +10 por chefe extra). Atualize essa lista quando os chefes mudarem.
+  Salão das Provações e Advento ainda não têm dados.
+- Nota final = 1 - (1 - RTA)(1 - PVE): ser forte em um dos dois já basta. Buildar a partir de 55,
+  menos prioritário de 25 a 54.
+- Clique num herói para ver o motivo e mudar a faixa na mão (fica salvo no navegador). ✓ marca quem já
+  tem 4 ou mais itens equipados.
+- As estatísticas de PVE ficam em `data/pve/pve.json` e atualizam sozinhas a cada 3 dias (ou no botão
+  **Atualizar PVE**). Sem rede, usa o retrato em `server/src/pve/snapshot.json`.
+- Código: `server/src/priority.js`, `server/src/pve/`, `client/src/components/priority/`.
+  API: `/api/priority`, `/api/pve/update`.
+
+## Bônus fora do gear (artefato, imprint, EE)
+
+O gear.txt não traz artefato, imprint nem EE. Em **Builds** (botão Ajustar do herói) e em
+**Prioridades** (painel do herói) há o mesmo editor, no estilo do modal do Fribbels:
+
+- Artefato e nível (+0 a +30), com a mesma conta do Fribbels (`base × 13` no +30).
+- Imprint (SSS a D) e EE com a faixa de valores do herói, tirados do `herodata.json`.
+- Estrelas: 6★ despertado (nível 60) ou 5★ despertado (nível 50).
+- Outros bônus manuais (ataque/defesa/vida fixos e em %, velocidade, crítico, dano crítico,
+  eficácia, resistência) e multiplicadores finais de ataque/defesa/vida.
+
+A escolha fica salva por herói em `data/extras.json` e entra nos status atuais de Prioridades e
+no otimizador de Builds (vale mais que o bônus da build do Samuh). Lista de artefatos:
+`data/artifactdata.json` (baixado do Fribbels; sem rede usa `server/src/extras/artifacts-snapshot.json`).
+Código: `server/src/extras.js`, `client/src/components/ExtrasEditor.jsx`. API: `/api/artifacts`,
+`/api/extras/:code` (GET e PUT).
+
+## Personagens animados
+
+Nas abas os heróis aparecem animados (Spine 3.8), como nas fichas do Takinha Flix: no resultado de
+cada build, ao ajustar um herói e no palco de cada time do draft (clique num pick para mostrá-lo) e no herói escolhido na aba Prioridades.
+O backend baixa o manifesto e os arquivos de cada herói na primeira vez e guarda em `data/spine/`;
+os ícones ficam em `data/icons/`. O runtime oficial da Spine está em `client/public/spine/`.
+O botão **Pausar animações** no topo vale para tudo e fica salvo no navegador.
+
+## Aba GvG
+
+Defesas mais enfrentadas na Guerra de Guildas e os times que as derrubam, a partir do relatório
+"top 50 defesas" do e7bot (bot do Discord, www.e7bot.top), publicado no E7GW (e7gw.xyz), e dos
+relatos do EpicSevenBuilds (epicseven.takinhaflix.com/gvg).
+
+- **Sync** (botão no topo da aba): baixa de novo o top 50 do E7GW, os ataques e as soluções da
+  comunidade de cada defesa e os relatos do EpicSevenBuilds (cerca de 1 minuto). Salva em
+  `data/gvg/gvg.json`. Se falhar, continua valendo a cópia anterior; sem nenhum Sync vale a cópia
+  que vem com o bot (`server/src/gvg/snapshot.json`).
+- **Buscar essa defesa no E7GW**: baixa só uma defesa (inclusive trios fora do top 50). Fica em `data/gvg/consultas.json`.
+- **Atacar**: filtre pelos heróis da torre inimiga; mostra placar dos times que vencem, com o
+  artefato mais usado embaixo de cada herói. Clicando no time: outras opções de artefato e suas notas.
+- **Artefatos**: das soluções de GvG do E7GW, das builds do Samuh e do que você escolheu no editor de bônus.
+- **Notas**: em cada ataque da lista ou em "Adicionar meu ataque" (3 heróis, artefatos, texto e
+  venci/perdi). Ficam em `data/gvg/notas.json`.
+- **Quem countera quem**: em cada ataque (placar, dicas, relatos e "Adicionar meu ataque"), a leitura do kit
+  dos heróis: o que seu time countera, o que a defesa countera em você, quem matar primeiro, o que fazer e o
+  que evitar. O kit vem das skills no EpicSevenBuilds (`/api/heroi/<nome>`): o Sync baixa em `data/gvg/kits.json`;
+  sem isso vale `server/src/gvg/kits-snapshot.json`. Regras em `client/src/components/gvg/matchup.js`.
+- **Minha defesa** e **Atacantes**: o que você monta com a conta e os heróis que mais vencem.
+
+Código: `server/src/gvg/` (`parse.js` lê o HTML do E7GW, `sync.js` baixa, `kit.js` lê o kit, `index.js` junta tudo),
+`client/src/components/gvg/GvgTab.jsx`, `client/src/gvg.css`.
+API: `/api/gvg`, `/api/gvg/sync` (GET/POST), `/api/gvg/lookup`, `/api/gvg/notes`, `/api/artifact-icon/:code`.
+
+## Aba Arena
+
+Melhores ataques para cada defesa de Arena (4 heróis contra a IA).
+
+- O jogo mostra os times que venceram uma defesa no **Guia de Estratégia** (atualização de 19/02/2026,
+  abaixo da liga Lenda). Esses números vêm dos servidores da Smilegate direto para o cliente e não têm
+  API nem site público, então a aba guarda o que você copia de lá: time, % de vitória e nº de lutas.
+- Também entram as suas lutas (✓ Venci / ✗ Perdi), os dados de GvG do E7GW para cada trio que está
+  dentro da defesa (com sugestão do 4º herói pela leitura dos kits) e a análise "quem countera quem".
+- Ranking: limite inferior de Wilson da taxa de vitória (muitas lutas valem mais que poucas); cada luta
+  sua vale 3 lutas do guia; o saldo de kit (counters menos ameaças) soma até ±5 pontos.
+- Dados em `data/arena/arena.json`. Código: `server/src/arena/index.js`,
+  `client/src/components/arena/` (`arenaRank.js` tem o ranking). API: `GET /api/arena`,
+  `POST/DELETE /api/arena/defenses`, `POST/DELETE /api/arena/records`.
+
+## Login e histórico de builds
+
+- Ao abrir o bot aparece a tela de entrada. Na primeira vez, crie uma conta (nome + senha). A conta é local:
+  fica em `data/users.json` (senha com scrypt) e o login dura 90 dias neste computador.
+- Logado, cada gear.txt importado vira uma foto datada em `data/history/<usuario>/` (arquivos iguais não duplicam).
+  No primeiro login, o gear que já estava salvo entra como a primeira foto.
+- Aba **Histórico**: menu de heróis e, para cada um, as builds ao longo do tempo. Em cada build antiga, cada peça
+  mostra onde está hoje (já está nele, em outro herói, solta no inventário ou não existe mais) e quantas trocas faltam.
+- Exports antigos do Fribbels podem entrar com a data escolhida em "Adicionar um gear.txt antigo".
+- Código: `server/src/auth.js`, `server/src/history.js`, `client/src/components/history/`.
+
+## Heróis novos e tipos (elementos)
+
+O herodata do Fribbels demora alguns dias para trazer heróis novos. Por isso o bot tem um catálogo extra
+(`server/src/heroes.js`):
+
+- **EpicSevenBuilds** (`/api/herois`): lista todos os heróis no dia do lançamento, com código, elemento, classe e raridade.
+- **E7GW** (`/hero/<nome>`): status base (Lv.60 ★6 desperto) dos heróis que o Fribbels ainda não tem.
+- Sem Sync vale `server/src/heroes-snapshot.json` (10/12/2026: Psyche, Nil e Acolyte of the End Kayron).
+
+O botão **⟳ Sync** da aba GvG agora começa por "Heróis e tipos": baixa de novo o herodata do Fribbels, os builds do
+Samuh e os artefatos, lê a lista do EpicSevenBuilds e busca os status dos heróis novos no E7GW. Salva em
+`data/heroes/catalog.json`. Se alguma fonte falhar, vira aviso e o resto continua. Quando o Fribbels incluir o herói,
+os dados dele passam a valer.
+
+Elementos: Fogo, Gelo, Terra, Luz, Trevas e **Éter** (aether, desde 10/12/2026 com a Psyche; vantagem sobre Luz e
+Trevas, desvantagem contra Fogo, Gelo e Terra). Um elemento ou classe que o bot ainda não conheça aparece com o nome
+cru e cor neutra, nos filtros e nas fichas (`/api/meta`), sem quebrar nada.
+
+## Gear manual (herói que o gear.txt ainda não traz)
+
+Quando sai um herói novo, o gear.txt do Fribbels pode demorar a reconhecê-lo. Pelo botão **✎ Gear manual** (no modal
+de importar gear) ou **✎ Gear** em cada herói da aba Builds, dá para:
+
+- marcar que o herói está na sua conta;
+- dizer qual peça ele usa em cada slot: **do inventário** (escolhida entre as peças do gear.txt, mostrando quem usa hoje)
+  ou **digitada** (conjunto, +, principal e até 4 substatus).
+
+Fica em `data/manual-gear.json` e é juntado ao gear.txt em todas as abas (Builds, Prioridades, GvG, Arena, Draft).
+Peça do inventário escolhida passa a contar como equipada nesse herói.
+
+Ao enviar um **gear.txt novo**, sai do gear manual o que o arquivo já traz: se o arquivo tem o herói, o cadastro dele é
+apagado; senão saem as peças do inventário e as digitadas que agora existem iguais no arquivo, e ficam só as que ainda
+não existem nele (sem peça sobrando, o cadastro é apagado). O Histórico continua registrando só o gear.txt.
+
+**Exportar/Importar código:** gera um texto `E7GEAR1:...` com o herói e as peças (as do inventário vão completas).
+Importar carrega a build no editor sem salvar; peça igual a uma do seu gear.txt entra como "do inventário".
+
+### Ajuste de peças e gear manual no histórico
+
+- Peças novas que o gear.txt traz incompletas (sem slot, nível 0, principal 0, set novo) agora são lidas: o slot sai do
+  código da peça e o principal do valor base (x5 no +15). Elas aparecem com "⚠ conferir" na aba Histórico.
+- "Ajustar peça" (na build atual da aba Histórico) corrige set, nível, aprimoramento, principal e substatus. O ajuste fica em
+  `data/item-fixes.json` pelo id da peça e vale nos próximos gear.txt e também nas fotos antigas do histórico.
+- Salvar ajuste de peça ou gear manual cria um registro "✎ Ajuste manual" no histórico, com a data.
+- Código: `server/src/itemFixes.js`, `client/src/components/history/PieceFix.jsx`.

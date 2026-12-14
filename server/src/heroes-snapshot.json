@@ -1,0 +1,11 @@
+{
+  "collected": "2026-12-10T18:30:00Z",
+  "source": "EpicSevenBuilds /api/herois + E7GW /hero (só os heróis que o herodata do Fribbels de 03/12 ainda não tem)",
+  "heroes": [
+    { "code": "c2188", "name": "Psyche", "namePt": null, "element": "aether", "cls": "knight", "rarity": 5, "isNew": true,
+      "base": { "atk": 794, "hp": 7332, "def": 767, "spd": 95, "chc": 15, "chd": 150, "eff": 0, "efr": 0 }, "baseSource": "e7gw" },
+    { "code": "c1189", "name": "Nil", "namePt": null, "element": "wind", "cls": "manauser", "rarity": 5, "isNew": false,
+      "base": { "atk": 621, "hp": 6034, "def": 775, "spd": 100, "chc": 15, "chd": 150, "eff": 0, "efr": 0 }, "baseSource": "e7gw" },
+    { "code": "c6023", "name": "Acolyte of the End Kayron", "namePt": null, "element": "dark", "cls": "mage", "rarity": 5, "isNew": false, "base": null }
+  ]
+}

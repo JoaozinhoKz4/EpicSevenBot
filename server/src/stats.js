@@ -55,6 +55,16 @@ export function bonusVector(bonus, base) {
   return v;
 }
 
+/** Multiplicadores finais (ex.: artefato Lethe): final_atk/final_def/final_hp em %, sobre o total. */
+export function finalMultipliers(bonus) {
+  const m = (k) => 1 + (Number(bonus?.[k]) || 0) / 100;
+  const out = new Array(N).fill(1);
+  out[0] = m("final_atk");
+  out[1] = m("final_hp");
+  out[2] = m("final_def");
+  return out;
+}
+
 export function compute(base, items, bonus = {}) {
   const total = baseVector(base).map((x, i) => x + bonusVector(bonus, base)[i]);
   const counts = {};
@@ -68,7 +78,8 @@ export function compute(base, items, bonus = {}) {
     const times = Math.floor(c / setNeed(s));
     table[s].forEach((x, i) => (total[i] += x * times));
   }
-  return Object.fromEntries(STATS.map((s, i) => [s, total[i]]));
+  const mult = finalMultipliers(bonus);
+  return Object.fromEntries(STATS.map((s, i) => [s, total[i] * mult[i]]));
 }
 
 /** Métricas derivadas no estilo do Fribbels. */

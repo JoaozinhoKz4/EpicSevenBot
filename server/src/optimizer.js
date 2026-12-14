@@ -5,7 +5,7 @@
 // metades (arma+elmo+armadura x colar+anel+bota), filtramos sets e mínimos e pontuamos. Depois um
 // refinamento troca peça a peça usando o inventário inteiro.
 import { SLOTS, STATS, STAT_IDX, setNeed } from "./gear.js";
-import { N, baseVector, bonusVector, derived, itemVector, setBonusTable } from "./stats.js";
+import { N, baseVector, bonusVector, derived, finalMultipliers, itemVector, setBonusTable } from "./stats.js";
 
 // Quanto vale "um roll" de cada status, para comparar status diferentes.
 const UNIT_FLAT = { spd: 4, chc: 4.5, chd: 6, eff: 6.5, efr: 6.5 };
@@ -13,6 +13,7 @@ const UNIT_PCT = { atk: 0.065, hp: 0.065, def: 0.065 };
 const OVER_BONUS = 0.3; // quanto vale passar do alvo
 const OVER_CAP = 0.5; // até 150% do alvo conta
 const CHC = STAT_IDX.chc;
+export const DERIVED_KEYS = ["ehp", "dmg", "mcdmg", "dmgps", "ehpps"];
 
 const hasValues = (o) => Object.values(o || {}).some((v) => v !== null && v !== "" && Number.isFinite(Number(v)));
 
@@ -20,7 +21,8 @@ export class Scorer {
   constructor(target) {
     const base = target.base;
     const bonus = bonusVector(target.bonus, base);
-    this.fixed = baseVector(base).map((x, i) => x + bonus[i]);
+    this.mult = finalMultipliers(target.bonus);
+    this.fixed = baseVector(base).map((x, i) => (x + bonus[i]) * this.mult[i]);
     const units = STATS.map((s) => (s in UNIT_PCT ? base[s] * UNIT_PCT[s] : UNIT_FLAT[s]));
     let w;
     if (target.ref) {
@@ -43,6 +45,10 @@ export class Scorer {
     const lim = (o, s, d) => (o?.[s] === null || o?.[s] === "" || o?.[s] === undefined || !Number.isFinite(Number(o[s])) ? d : Number(o[s]));
     this.min = STATS.map((s) => lim(target.min, s, -Infinity));
     this.max = STATS.map((s) => lim(target.max, s, Infinity));
+    // Filtros de métricas derivadas (EHP, dano...), como os "rating filters" do Fribbels.
+    this.dFilters = DERIVED_KEYS
+      .map((k) => [k, lim(target.min, k, -Infinity), lim(target.max, k, Infinity)])
+      .filter(([, lo, hi]) => lo > -Infinity || hi < Infinity);
   }
 
   /** V: status finais (array de 8) -> nota (100 = igual à referência). */
@@ -62,6 +68,10 @@ export class Scorer {
   ok(V) {
     if (this.hasMin) for (let i = 0; i < N; i++) if (V[i] < this.min[i]) return false;
     if (this.hasMax) for (let i = 0; i < N; i++) if (V[i] > this.max[i]) return false;
+    if (this.dFilters.length) {
+      const d = derived({ atk: V[0], hp: V[1], def: V[2], spd: V[3], chc: V[4], chd: V[5] });
+      for (const [k, lo, hi] of this.dFilters) if (d[k] < lo || d[k] > hi) return false;
+    }
     return true;
   }
 
@@ -103,7 +113,8 @@ export class HeroOptimizer {
   }
 
   evalBuild(build) {
-    const V = [...this.sc.fixed];
+    const mult = this.sc.mult;
+    const V = this.sc.fixed.map((x, i) => x / mult[i]);
     const counts = {};
     for (const it of build) {
       const v = this.vec.get(it.id);
@@ -116,6 +127,7 @@ export class HeroOptimizer {
       const times = Math.floor(c / setNeed(s));
       for (let i = 0; i < N; i++) V[i] += t[i] * times;
     }
+    for (let i = 0; i < 3; i++) V[i] *= mult[i];
     let ok = this.sc.ok(V);
     if (ok && this.forceSets) ok = this.reqs.every(([s, p]) => (counts[s] || 0) >= p);
     return { V, score: this.sc.score(V), ok };
@@ -174,7 +186,9 @@ export class HeroOptimizer {
     let threshold = -Infinity;
     const V = new Float64Array(N);
     const C = new Int8Array(M);
-    const fixed = this.sc.fixed;
+    const mult = this.sc.mult;
+    const hasMult = mult.some((m) => m !== 1);
+    const fixed = this.sc.fixed.map((x, i) => x / mult[i]);
 
     for (let a = 0; a < nA; a++) {
       const ao = a * N, ac = a * M;
@@ -189,6 +203,7 @@ export class HeroOptimizer {
           const times = (C[j] / need[j]) | 0;
           if (times) { const t = tab[j]; for (let i = 0; i < N; i++) V[i] += t[i] * times; }
         }
+        if (hasMult) for (let i = 0; i < 3; i++) V[i] *= mult[i];
         if (!this.sc.ok(V)) continue;
         const s = this.sc.score(V);
         if (s <= threshold) continue;
@@ -205,7 +220,7 @@ export class HeroOptimizer {
     const builds = best.map(([, a, b]) => [...A.combos[a], ...B.combos[b]]);
     const combos = nA * nB;
     if (!builds.length) {
-      return { builds: [], error: "Nenhuma combinação atende aos sets e mínimos pedidos.", combos, seconds: (Date.now() - t0) / 1000 };
+      return { builds: [], error: "Nenhuma combinação atende aos sets e aos filtros de status pedidos. Tente afrouxar os mínimos.", combos, seconds: (Date.now() - t0) / 1000 };
     }
     // Refinamento: troca peça a peça com o inventário completo.
     const refined = builds.slice(0, Math.max(top * 3, 15)).map((b) => this.refine(b));
@@ -299,7 +314,19 @@ export function optimizeMany(targets, items, options = {}) {
       warnings.push("Também liberei os status principais de colar, anel e botas.");
     }
     if (res.builds.length) for (const it of res.builds[0].items) used.add(it.id);
-    results.push({ ...head, ...res, warnings });
+    const eq = options.equipped?.[t.code];
+    results.push({ ...head, ...res, warnings, equipped: eq?.length ? describeEquipped(t, eq) : null });
   }
   return results;
+}
+
+/**
+ * Build que está no herói agora (do gear.txt), descrita no mesmo formato das builds sugeridas
+ * e pontuada contra o mesmo alvo, para comparar lado a lado. Não passa por filtros de set/main/+15.
+ */
+export function describeEquipped(target, items) {
+  const opt = new HeroOptimizer({ ...target, mains: {}, min: {}, max: {} }, items, { forceSets: false });
+  const build = SLOTS.map((s) => items.find((it) => it.slot === s)).filter(Boolean);
+  const r = opt.evalBuild(build);
+  return { ...opt.describe(build, r.V, r.score), missing: SLOTS.filter((s) => !build.some((it) => it.slot === s)) };
 }

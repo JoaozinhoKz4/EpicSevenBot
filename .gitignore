@@ -2,3 +2,15 @@ node_modules/
 client/dist/
 data/*.json
 tests/gear_usuario.txt
+data/rta/
+data/gear-atual.txt*
+data/icons/
+data/spine/
+data/pve/
+data/history/
+# Segredos: use o .env.example como modelo
+.env
+.env.*
+!.env.example
+# Dados do usuário (no Docker ficam no PostgreSQL)
+data/

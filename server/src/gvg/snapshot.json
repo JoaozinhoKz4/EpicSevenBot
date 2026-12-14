@@ -1,0 +1,2635 @@
+{
+ "source": "snapshot",
+ "label": "Relatório de GvG do e7bot (top 50 defesas) via E7GW",
+ "report": "2026-12-03",
+ "syncedAt": null,
+ "collected": "2026-12-04",
+ "defenses": [
+  {
+   "rank": 1,
+   "heroes": [
+    "Frieren",
+    "Renoa",
+    "Lisette"
+   ],
+   "battles": 15237,
+   "holds": 1362,
+   "captured": null,
+   "counters": [],
+   "community": [
+    {
+     "id": "snap-0-0",
+     "heroes": [
+      "Shepherd of the Dark Diene",
+      "Lady of the Scales",
+      "Mei Lin"
+     ],
+     "loadout": [
+      {
+       "name": "Shepherd of the Dark Diene",
+       "position": "Front",
+       "artifact": {
+        "code": "efm03",
+        "name": "Tagehel's Ancient Book",
+        "level": 30
+       },
+       "spd": 232,
+       "sets": [
+        "Speed",
+        "Resist"
+       ]
+      },
+      {
+       "name": "Lady of the Scales",
+       "position": "Top",
+       "artifact": {
+        "code": "efh10",
+        "name": "Unfading Memories",
+        "level": 15
+       },
+       "spd": 286,
+       "sets": [
+        "Health",
+        "Speed"
+       ]
+      },
+      {
+       "name": "Mei Lin",
+       "position": "Back",
+       "artifact": {
+        "code": "efa34",
+        "name": "Flame Dragon's Jewel",
+        "level": 30
+       },
+       "spd": 219,
+       "sets": [
+        "Warfare",
+        "Penetration"
+       ]
+      }
+     ],
+     "tip": "Diene mais rápido que a Mei Lin e com Resistência suficiente contra a Frieren. Se a Frieren inimiga estiver imune, espere a S3 da Diene. Ref.: Diene 232 vel (Velocidade+Resistência, Tagehel's Ancient Book), Dona da Balança 286 vel, Mei Lin 219 vel (Guerra+Penetração, Flame Dragon's Jewel).",
+     "author": null,
+     "date": null,
+     "up": 0,
+     "down": 0
+    },
+    {
+     "id": "snap-0-1",
+     "heroes": [
+      "Vildred",
+      "Sinful Angelica",
+      "Rinak"
+     ],
+     "loadout": [
+      {
+       "name": "Sinful Angelica",
+       "position": "Front",
+       "artifact": {
+        "code": "ef505",
+        "name": "War Horn",
+        "level": 30
+       },
+       "spd": 275,
+       "sets": [
+        "Resist",
+        "Speed"
+       ]
+      },
+      {
+       "name": "Rinak",
+       "position": "Bottom",
+       "artifact": {
+        "code": "efa27",
+        "name": "Discreet Hands",
+        "level": 15
+       },
+       "spd": 314,
+       "sets": [
+        "Speed"
+       ]
+      },
+      {
+       "name": "Vildred",
+       "position": "Top",
+       "artifact": {
+        "code": "efa17",
+        "name": "Sword of Summer Twilight",
+        "level": 30
+       },
+       "spd": 246,
+       "sets": [
+        "Speed",
+        "Torrent"
+       ]
+      }
+     ],
+     "tip": "Ganhe o primeiro turno com a Rinak: S2 na Frieren e S3 na Renoa. Ref.: Rinak 314 vel, Angelica 275 vel (War Horn), Vildred 246 vel (Velocidade+Torrente).",
+     "author": null,
+     "date": null,
+     "up": 0,
+     "down": 0
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "heroes": [
+    "Lisette",
+    "Aubade Ludwig",
+    "Midnight Gala Lilias"
+   ],
+   "battles": 8779,
+   "holds": 710,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Empyrean Ilynav",
+      "Notos",
+      "Lisette"
+     ],
+     "w": 202,
+     "l": 4
+    },
+    {
+     "heroes": [
+      "Vildred",
+      "Straze",
+      "Amid"
+     ],
+     "w": 149,
+     "l": 13
+    },
+    {
+     "heroes": [
+      "Elvira",
+      "Urban Shadow Choux",
+      "Lady of the Scales"
+     ],
+     "w": 136,
+     "l": 21
+    },
+    {
+     "heroes": [
+      "Empyrean Ilynav",
+      "Lisette",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 77,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Briar Witch Iseria",
+      "Shepherd of the Dark Diene",
+      "Midnight Gala Lilias"
+     ],
+     "w": 71,
+     "l": 3
+    },
+    {
+     "heroes": [
+      "Straze",
+      "Zio",
+      "Auxiliary Lots"
+     ],
+     "w": 45,
+     "l": 5
+    },
+    {
+     "heroes": [
+      "Hecate",
+      "Commander Pavel",
+      "Rhianna and Luciella"
+     ],
+     "w": 46,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Mei Lin",
+      "Shepherd of the Dark Diene",
+      "Lady of the Scales"
+     ],
+     "w": 38,
+     "l": 2
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 3,
+   "heroes": [
+    "Rinak",
+    "Frieren",
+    "Lisette"
+   ],
+   "battles": 8272,
+   "holds": 426,
+   "captured": null,
+   "counters": [],
+   "community": [
+    {
+     "id": "snap-2-0",
+     "heroes": [
+      "Shepherd of the Dark Diene",
+      "Lady of the Scales",
+      "Mei Lin"
+     ],
+     "loadout": [
+      {
+       "name": "Shepherd of the Dark Diene",
+       "position": "Front",
+       "artifact": {
+        "code": "efm03",
+        "name": "Tagehel's Ancient Book",
+        "level": 30
+       },
+       "spd": 232,
+       "sets": [
+        "Speed",
+        "Resist"
+       ]
+      },
+      {
+       "name": "Lady of the Scales",
+       "position": "Top",
+       "artifact": {
+        "code": "efh10",
+        "name": "Unfading Memories",
+        "level": 15
+       },
+       "spd": 286,
+       "sets": [
+        "Health",
+        "Speed"
+       ]
+      },
+      {
+       "name": "Mei Lin",
+       "position": "Back",
+       "artifact": {
+        "code": "efa34",
+        "name": "Flame Dragon's Jewel",
+        "level": 30
+       },
+       "spd": 219,
+       "sets": [
+        "Warfare",
+        "Penetration"
+       ]
+      }
+     ],
+     "tip": "Mesmo time usado contra Frieren/Renoa/Lisette: Diene mais rápida que a Mei Lin e com Resistência alta contra a Frieren.",
+     "author": null,
+     "date": null,
+     "up": 0,
+     "down": 0
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "heroes": [
+    "Genesis Ras",
+    "School Nurse Yulha",
+    "Rhianna and Luciella"
+   ],
+   "battles": 6976,
+   "holds": 581,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Empyrean Ilynav",
+      "Lisette"
+     ],
+     "w": 448,
+     "l": 11
+    },
+    {
+     "heroes": [
+      "Tori",
+      "Shepherd of the Dark Diene",
+      "Lady of the Scales"
+     ],
+     "w": 350,
+     "l": 9
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "School Nurse Yulha",
+      "Lisette"
+     ],
+     "w": 283,
+     "l": 16
+    },
+    {
+     "heroes": [
+      "Estelle",
+      "Dark Corvus",
+      "Lisette"
+     ],
+     "w": 267,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Watcher Schuri",
+      "Commander Pavel",
+      "Rhianna and Luciella"
+     ],
+     "w": 167,
+     "l": 11
+    },
+    {
+     "heroes": [
+      "Zio",
+      "Birgitta",
+      "Hecate"
+     ],
+     "w": 144,
+     "l": 13
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Salome",
+      "Lisette"
+     ],
+     "w": 102,
+     "l": 8
+    },
+    {
+     "heroes": [
+      "Benimaru",
+      "Hecate",
+      "Moon Bunny Dominiel"
+     ],
+     "w": 80,
+     "l": 13
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 5,
+   "heroes": [
+    "Notos",
+    "Rhianna and Luciella",
+    "Monarch of the Sword Iseria"
+   ],
+   "battles": 6645,
+   "holds": 415,
+   "captured": null,
+   "counters": [],
+   "community": [
+    {
+     "id": "snap-4-0",
+     "heroes": [
+      "Salome",
+      "Lisette",
+      "Renoa"
+     ],
+     "loadout": [
+      {
+       "name": "Renoa",
+       "position": "Front",
+       "artifact": {
+        "code": "efr32",
+        "name": "Aubade Orb",
+        "level": 30
+       },
+       "spd": 283,
+       "sets": [
+        "Speed",
+        "Critical"
+       ]
+      },
+      {
+       "name": "Salome",
+       "position": "Top",
+       "artifact": {
+        "code": "efw35",
+        "name": "Sweet Miracle",
+        "level": 30
+       },
+       "spd": 300,
+       "sets": [
+        "Speed",
+        "Resist"
+       ]
+      },
+      {
+       "name": "Lisette",
+       "position": "Back",
+       "artifact": {
+        "code": "efh21",
+        "name": "Spotted Mouse Hair Tie",
+        "level": 15
+       },
+       "spd": 238,
+       "sets": [
+        "Speed",
+        "Health"
+       ]
+      }
+     ],
+     "tip": "Solução da comunidade (sem placar registrado).",
+     "author": null,
+     "date": null,
+     "up": 0,
+     "down": 0
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "heroes": [
+    "Arbiter Vildred",
+    "Aubade Ludwig",
+    "Aube"
+   ],
+   "battles": 3910,
+   "holds": 215,
+   "captured": null,
+   "counters": [],
+   "community": [
+    {
+     "id": "snap-5-0",
+     "heroes": [
+      "Saria",
+      "Eye of the Abyss Fumyr",
+      "Hecate"
+     ],
+     "loadout": [
+      {
+       "name": "Hecate",
+       "position": "Bottom",
+       "artifact": {
+        "code": "efw41",
+        "name": "Tome of Life's End",
+        "level": 21
+       },
+       "spd": 201,
+       "sets": [
+        "Immunity",
+        "Warfare"
+       ]
+      },
+      {
+       "name": "Eye of the Abyss Fumyr",
+       "position": "Front",
+       "artifact": {
+        "code": "efm34",
+        "name": "Refracted Desire",
+        "level": 18
+       },
+       "spd": 310,
+       "sets": [
+        "Health",
+        "Speed"
+       ]
+      },
+      {
+       "name": "Saria",
+       "position": "Top",
+       "artifact": {
+        "code": "efr06",
+        "name": "Otherworldly Machinery",
+        "level": 30
+       },
+       "spd": 220,
+       "sets": [
+        "Torrent",
+        "Speed"
+       ]
+      }
+     ],
+     "tip": "Solução da comunidade. Cuidado: a página marca o Moon Bunny Dominiel como armadilha contra essa defesa.",
+     "author": null,
+     "date": null,
+     "up": 0,
+     "down": 0
+    },
+    {
+     "id": "snap-5-1",
+     "heroes": [
+      "Lisette",
+      "Notos",
+      "Silvertide Christy"
+     ],
+     "loadout": [
+      {
+       "name": "Silvertide Christy",
+       "position": "Front",
+       "artifact": {
+        "code": "ef507",
+        "name": "Bastion of Hope",
+        "level": 30
+       },
+       "spd": 165,
+       "sets": [
+        "Resist"
+       ]
+      },
+      {
+       "name": "Lisette",
+       "position": "Top",
+       "artifact": {
+        "code": "efh22",
+        "name": "Homage to Tarman",
+        "level": 21
+       },
+       "spd": 246,
+       "sets": [
+        "Speed",
+        "Health"
+       ]
+      },
+      {
+       "name": "Notos",
+       "position": "Back",
+       "artifact": {
+        "code": "efk01",
+        "name": "Holy Sacrifice",
+        "level": 30
+       },
+       "spd": 208,
+       "sets": [
+        "Warfare",
+        "Immunity"
+       ]
+      }
+     ],
+     "tip": "Solução da comunidade.",
+     "author": null,
+     "date": null,
+     "up": 0,
+     "down": 0
+    },
+    {
+     "id": "snap-5-2",
+     "heroes": [
+      "Lisette",
+      "Genesis Ras",
+      "Renoa"
+     ],
+     "loadout": [
+      {
+       "name": "Renoa",
+       "position": "Front",
+       "artifact": {
+        "code": "efr30",
+        "name": "Awakened Leaf",
+        "level": 30
+       },
+       "spd": 280,
+       "sets": [
+        "Speed"
+       ]
+      },
+      {
+       "name": "Lisette",
+       "position": "Top",
+       "artifact": {
+        "code": "ef501",
+        "name": "Proof of Valor",
+        "level": 30
+       },
+       "spd": 196,
+       "sets": [
+        "Health",
+        "Protection"
+       ]
+      },
+      {
+       "name": "Genesis Ras",
+       "position": "Back",
+       "artifact": {
+        "code": "efk24",
+        "name": "Glorious Throne",
+        "level": 30
+       },
+       "spd": 182,
+       "sets": [
+        "Health",
+        "Destruction"
+       ]
+      }
+     ],
+     "tip": "Solução da comunidade.",
+     "author": null,
+     "date": null,
+     "up": 0,
+     "down": 0
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "heroes": [
+    "Frieren",
+    "Rhianna and Luciella",
+    "Lisette"
+   ],
+   "battles": 3130,
+   "holds": 196,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Yulha",
+      "Lisette",
+      "Perfumer Byblis"
+     ],
+     "w": 360,
+     "l": 3
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Lua",
+      "Adventurer Ras"
+     ],
+     "w": 357,
+     "l": 4
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Notos",
+      "Lisette"
+     ],
+     "w": 271,
+     "l": 33
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Lua",
+      "Perfumer Byblis"
+     ],
+     "w": 271,
+     "l": 3
+    },
+    {
+     "heroes": [
+      "Lisette",
+      "Silvertide Christy",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 264,
+     "l": 3
+    },
+    {
+     "heroes": [
+      "Estelle",
+      "Lisette",
+      "Perfumer Byblis"
+     ],
+     "w": 135,
+     "l": 17
+    },
+    {
+     "heroes": [
+      "Ilynav",
+      "Hecate",
+      "Genesis Ras"
+     ],
+     "w": 65,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Lisette",
+      "Perfumer Byblis",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 46,
+     "l": 1
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 8,
+   "heroes": [
+    "Kawerik",
+    "Notos",
+    "Rhianna and Luciella"
+   ],
+   "battles": 2964,
+   "holds": 97,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Setsuka",
+      "Assassin Cartuja",
+      "Lisette"
+     ],
+     "w": 979,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Sez",
+      "Zio",
+      "Successor Taeyou"
+     ],
+     "w": 284,
+     "l": 26
+    },
+    {
+     "heroes": [
+      "Estelle",
+      "Dark Corvus",
+      "Lisette"
+     ],
+     "w": 286,
+     "l": 2
+    },
+    {
+     "heroes": [
+      "Yulha",
+      "Dark Corvus",
+      "Lisette"
+     ],
+     "w": 191,
+     "l": 2
+    },
+    {
+     "heroes": [
+      "Ruele of Light",
+      "Setsuka",
+      "Assassin Cartuja"
+     ],
+     "w": 85,
+     "l": 3
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "School Nurse Yulha",
+      "Lisette"
+     ],
+     "w": 87,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Ruele of Light",
+      "Estelle",
+      "Apocalypse Ravi"
+     ],
+     "w": 87,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Estelle",
+      "Apocalypse Ravi",
+      "Lisette"
+     ],
+     "w": 69,
+     "l": 0
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 9,
+   "heroes": [
+    "Rhianna and Luciella",
+    "Lisette",
+    "Midnight Gala Lilias"
+   ],
+   "battles": 2937,
+   "holds": 311,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Fern",
+      "Setsuka",
+      "Lisette"
+     ],
+     "w": 92,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Lisette",
+      "Vigilante Leader Glenn",
+      "Inheritor Amiki"
+     ],
+     "w": 47,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "ae-KARINA",
+      "Estelle",
+      "Lisette"
+     ],
+     "w": 24,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Vildred",
+      "Straze",
+      "Amid"
+     ],
+     "w": 23,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Krau",
+      "Urban Shadow Choux",
+      "Lisette"
+     ],
+     "w": 22,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Frida",
+      "Mei Lin",
+      "Shepherd of the Dark Diene"
+     ],
+     "w": 18,
+     "l": 2
+    },
+    {
+     "heroes": [
+      "Vildred",
+      "Rinak",
+      "Hecate"
+     ],
+     "w": 18,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Lisette",
+      "Inheritor Amiki",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 14,
+     "l": 1
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 10,
+   "heroes": [
+    "Rinak",
+    "Notos",
+    "Rhianna and Luciella"
+   ],
+   "battles": 2903,
+   "holds": 131,
+   "captured": null,
+   "counters": [],
+   "community": [
+    {
+     "id": "snap-9-0",
+     "heroes": [
+      "Zio",
+      "Birgitta",
+      "Hecate"
+     ],
+     "loadout": [
+      {
+       "name": "Zio",
+       "position": "Top",
+       "artifact": {
+        "code": "efm32",
+        "name": "Mirrored Lotus Ring",
+        "level": null
+       },
+       "spd": 255,
+       "sets": [
+        "Speed"
+       ]
+      },
+      {
+       "name": "Hecate",
+       "position": "Bottom",
+       "artifact": {
+        "code": "efw41",
+        "name": "Tome of Life's End",
+        "level": null
+       },
+       "spd": 200,
+       "sets": [
+        "Warfare"
+       ]
+      },
+      {
+       "name": "Birgitta",
+       "position": "Front",
+       "artifact": {
+        "code": "efh26",
+        "name": "Queen's Whistle",
+        "level": null
+       },
+       "spd": 310,
+       "sets": [
+        "Speed"
+       ]
+      }
+     ],
+     "tip": "Use primeiro o reforço de habilidade do Zio e mande ele no Notos. Birgitta: S2 na Hecate e S1 no Notos se a Rinak ou Rhianna e Luciella contra-atacarem. Hecate: S3 no ladrão mais resistente, S1 no outro e finalize o Notos.",
+     "author": null,
+     "date": null,
+     "up": 0,
+     "down": 0
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "heroes": [
+    "Rinak",
+    "Lisette",
+    "Aubade Ludwig"
+   ],
+   "battles": 2852,
+   "holds": 291,
+   "captured": "2026-11-01",
+   "counters": [
+    {
+     "heroes": [
+      "Fallen Cecilia",
+      "Lisette",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 449,
+     "l": 5
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Notos",
+      "Lisette"
+     ],
+     "w": 307,
+     "l": 65
+    },
+    {
+     "heroes": [
+      "Shepherd of the Dark Diene",
+      "Adin",
+      "Lady of the Scales"
+     ],
+     "w": 228,
+     "l": 3
+    },
+    {
+     "heroes": [
+      "Straze",
+      "Argent Waves Hwayoung",
+      "Moon Bunny Dominiel"
+     ],
+     "w": 153,
+     "l": 27
+    },
+    {
+     "heroes": [
+      "Straze",
+      "Zio",
+      "Auxiliary Lots"
+     ],
+     "w": 136,
+     "l": 20
+    },
+    {
+     "heroes": [
+      "Krau",
+      "Dark Corvus",
+      "Lisette"
+     ],
+     "w": 94,
+     "l": 15
+    },
+    {
+     "heroes": [
+      "Vildred",
+      "Straze",
+      "Amid"
+     ],
+     "w": 104,
+     "l": 2
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Salome",
+      "Lua"
+     ],
+     "w": 58,
+     "l": 9
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 12,
+   "heroes": [
+    "Frieren",
+    "Lisette",
+    "Aube"
+   ],
+   "battles": 2790,
+   "holds": 259,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Straze",
+      "Belian",
+      "Amid"
+     ],
+     "w": 282,
+     "l": 27
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Notos",
+      "Lisette"
+     ],
+     "w": 303,
+     "l": 3
+    },
+    {
+     "heroes": [
+      "Fallen Cecilia",
+      "Lisette",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 254,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Shepherd of the Dark Diene",
+      "Lady of the Scales",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 157,
+     "l": 9
+    },
+    {
+     "heroes": [
+      "Elvira",
+      "Lady of the Scales",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 158,
+     "l": 4
+    },
+    {
+     "heroes": [
+      "Lisette",
+      "Perfumer Byblis",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 83,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Inferno Khawazu",
+      "Eye of the Abyss Fumyr",
+      "Moon Bunny Dominiel"
+     ],
+     "w": 70,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Sinful Angelica",
+      "Lady of the Scales",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 68,
+     "l": 1
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 13,
+   "heroes": [
+    "Notos",
+    "Rhianna and Luciella",
+    "Eye of the Abyss Fumyr"
+   ],
+   "battles": 2359,
+   "holds": 220,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Zio",
+      "Birgitta",
+      "Hecate"
+     ],
+     "w": 404,
+     "l": 20
+    },
+    {
+     "heroes": [
+      "Zio",
+      "Harsetti",
+      "Eternal Wanderer Ludwig"
+     ],
+     "w": 322,
+     "l": 25
+    },
+    {
+     "heroes": [
+      "Watcher Schuri",
+      "Commander Pavel",
+      "Rhianna and Luciella"
+     ],
+     "w": 220,
+     "l": 15
+    },
+    {
+     "heroes": [
+      "Sez",
+      "Zio",
+      "Successor Taeyou"
+     ],
+     "w": 188,
+     "l": 33
+    },
+    {
+     "heroes": [
+      "Benimaru",
+      "Hecate",
+      "Moon Bunny Dominiel"
+     ],
+     "w": 187,
+     "l": 11
+    },
+    {
+     "heroes": [
+      "Hecate",
+      "Argent Waves Hwayoung",
+      "Moon Bunny Dominiel"
+     ],
+     "w": 168,
+     "l": 24
+    },
+    {
+     "heroes": [
+      "Setsuka",
+      "Assassin Cartuja",
+      "Savior Adin"
+     ],
+     "w": 165,
+     "l": 8
+    },
+    {
+     "heroes": [
+      "Specter Tenebria",
+      "Notos",
+      "Silvertide Christy"
+     ],
+     "w": 122,
+     "l": 4
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 14,
+   "heroes": [
+    "Urban Shadow Choux",
+    "Rhianna and Luciella",
+    "Monarch of the Sword Iseria"
+   ],
+   "battles": 1837,
+   "holds": 67,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Renoa",
+      "Salome",
+      "Lisette"
+     ],
+     "w": 575,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Mort",
+      "Notos",
+      "Lisette"
+     ],
+     "w": 410,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Zio",
+      "Shepherd of the Dark Diene",
+      "Successor Taeyou"
+     ],
+     "w": 300,
+     "l": 22
+    },
+    {
+     "heroes": [
+      "Mort",
+      "Genesis Ras",
+      "School Nurse Yulha"
+     ],
+     "w": 245,
+     "l": 20
+    },
+    {
+     "heroes": [
+      "Mort",
+      "Renoa",
+      "Lisette"
+     ],
+     "w": 125,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Watcher Schuri",
+      "Commander Pavel",
+      "Rhianna and Luciella"
+     ],
+     "w": 109,
+     "l": 6
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Notos",
+      "Lisette"
+     ],
+     "w": 94,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Sez",
+      "Zio",
+      "Successor Taeyou"
+     ],
+     "w": 64,
+     "l": 3
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 15,
+   "heroes": [
+    "Notos",
+    "Rhianna and Luciella",
+    "Bunny Girl Mafia Yufine"
+   ],
+   "battles": 1727,
+   "holds": 76,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Dark Corvus",
+      "School Nurse Yulha",
+      "Lisette"
+     ],
+     "w": 127,
+     "l": 3
+    },
+    {
+     "heroes": [
+      "Setsuka",
+      "Assassin Cartuja",
+      "Lisette"
+     ],
+     "w": 75,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Estelle",
+      "Dark Corvus",
+      "Lisette"
+     ],
+     "w": 41,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Kawerik",
+      "Genesis Ras",
+      "School Nurse Yulha"
+     ],
+     "w": 24,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Estelle",
+      "Apocalypse Ravi",
+      "Lisette"
+     ],
+     "w": 16,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Estelle",
+      "Lisette",
+      "Chaos Sect Axe"
+     ],
+     "w": 13,
+     "l": 0
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 16,
+   "heroes": [
+    "Kawerik",
+    "Rhianna and Luciella",
+    "Monarch of the Sword Iseria"
+   ],
+   "battles": 1706,
+   "holds": 90,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Mort",
+      "Notos",
+      "Lisette"
+     ],
+     "w": 565,
+     "l": 3
+    },
+    {
+     "heroes": [
+      "Mort",
+      "Urban Shadow Choux",
+      "Lisette"
+     ],
+     "w": 209,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Yulha",
+      "Notos",
+      "Lisette"
+     ],
+     "w": 194,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Notos",
+      "Lisette",
+      "Silvertide Christy"
+     ],
+     "w": 131,
+     "l": 4
+    },
+    {
+     "heroes": [
+      "Mort",
+      "Lisette",
+      "Perfumer Byblis"
+     ],
+     "w": 91,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Schniel",
+      "Mort",
+      "Desert Jewel Basar"
+     ],
+     "w": 81,
+     "l": 5
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 17,
+   "heroes": [
+    "Mei Lin",
+    "Lisette",
+    "Midnight Gala Lilias"
+   ],
+   "battles": 1638,
+   "holds": 114,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Zio",
+      "Birgitta",
+      "Hecate"
+     ],
+     "w": 26,
+     "l": 4
+    },
+    {
+     "heroes": [
+      "Rinak",
+      "Watcher Schuri",
+      "Sinful Angelica"
+     ],
+     "w": 28,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Elvira",
+      "Urban Shadow Choux",
+      "Lady of the Scales"
+     ],
+     "w": 24,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Elvira",
+      "Frieren",
+      "Lady of the Scales"
+     ],
+     "w": 23,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Elvira",
+      "Lady of the Scales",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 20,
+     "l": 3
+    },
+    {
+     "heroes": [
+      "Frieren",
+      "Urban Shadow Choux",
+      "Inheritor Amiki"
+     ],
+     "w": 14,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Salome",
+      "Lisette"
+     ],
+     "w": 11,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Straze",
+      "Inheritor Amiki",
+      "Midnight Gala Lilias"
+     ],
+     "w": 11,
+     "l": 0
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 18,
+   "heroes": [
+    "Estelle",
+    "Notos",
+    "Rhianna and Luciella"
+   ],
+   "battles": 1572,
+   "holds": 71,
+   "captured": null,
+   "counters": [],
+   "community": [
+    {
+     "id": "snap-17-0",
+     "heroes": [
+      "Lisette",
+      "Assassin Cartuja",
+      "Setsuka"
+     ],
+     "loadout": [
+      {
+       "name": "Assassin Cartuja",
+       "position": "Front",
+       "artifact": {
+        "code": "ef501",
+        "name": "Proof of Valor",
+        "level": 30
+       },
+       "spd": 133,
+       "sets": [
+        "Health"
+       ]
+      },
+      {
+       "name": "Lisette",
+       "position": "Back",
+       "artifact": {
+        "code": "efh27",
+        "name": "Cure-All Magic Wand",
+        "level": 15
+       },
+       "spd": 168,
+       "sets": [
+        "Health",
+        "Protection"
+       ]
+      },
+      {
+       "name": "Setsuka",
+       "position": "Bottom",
+       "artifact": {
+        "code": "efa29",
+        "name": "Lethal Whispers",
+        "level": 30
+       },
+       "spd": 130,
+       "sets": [
+        "Riposte",
+        "Immunity"
+       ]
+      }
+     ],
+     "tip": "O set Lethal Whispers da Setsuka dá contra-ataque e imunidade de um turno no início, o que segura as primeiras ações da defesa.",
+     "author": null,
+     "date": null,
+     "up": 0,
+     "down": 0
+    }
+   ]
+  },
+  {
+   "rank": 19,
+   "heroes": [
+    "Arbiter Vildred",
+    "Lone Wolf Peira",
+    "Aubade Ludwig"
+   ],
+   "battles": 1557,
+   "holds": 115,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Salome",
+      "Lisette"
+     ],
+     "w": 292,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Vildred",
+      "Amid",
+      "Hecate"
+     ],
+     "w": 224,
+     "l": 18
+    },
+    {
+     "heroes": [
+      "Harsetti",
+      "Notos",
+      "Silvertide Christy"
+     ],
+     "w": 215,
+     "l": 18
+    },
+    {
+     "heroes": [
+      "Harsetti",
+      "Genesis Ras",
+      "Dark Corvus"
+     ],
+     "w": 212,
+     "l": 4
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Notos",
+      "Lisette"
+     ],
+     "w": 194,
+     "l": 2
+    },
+    {
+     "heroes": [
+      "Fallen Cecilia",
+      "Dark Corvus",
+      "Lisette"
+     ],
+     "w": 103,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Hecate",
+      "Argent Waves Hwayoung",
+      "Moon Bunny Dominiel"
+     ],
+     "w": 93,
+     "l": 11
+    },
+    {
+     "heroes": [
+      "Shepherd of the Dark Diene",
+      "Lethe",
+      "Lady of the Scales"
+     ],
+     "w": 96,
+     "l": 2
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 20,
+   "heroes": [
+    "Rhianna and Luciella",
+    "Lisette",
+    "Monarch of the Sword Iseria"
+   ],
+   "battles": 1536,
+   "holds": 100,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Mort",
+      "Urban Shadow Choux",
+      "Lisette"
+     ],
+     "w": 816,
+     "l": 2
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Bystander Hwayoung",
+      "Lisette"
+     ],
+     "w": 357,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Mort",
+      "Dark Corvus",
+      "Lisette"
+     ],
+     "w": 199,
+     "l": 3
+    },
+    {
+     "heroes": [
+      "Genesis Ras",
+      "School Nurse Yulha",
+      "Eye of the Abyss Fumyr"
+     ],
+     "w": 137,
+     "l": 5
+    },
+    {
+     "heroes": [
+      "Bystander Hwayoung",
+      "Salome",
+      "Lisette"
+     ],
+     "w": 127,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Mort",
+      "Mei Lin",
+      "Lisette"
+     ],
+     "w": 100,
+     "l": 0
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 21,
+   "heroes": [
+    "Lisette",
+    "Midnight Gala Lilias",
+    "Monarch of the Sword Iseria"
+   ],
+   "battles": 1475,
+   "holds": 173,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Sinful Angelica",
+      "Notos",
+      "Taranor Royal Guard"
+     ],
+     "w": 26,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Elvira",
+      "Mei Lin",
+      "Lady of the Scales"
+     ],
+     "w": 15,
+     "l": 5
+    },
+    {
+     "heroes": [
+      "Hecate",
+      "Commander Pavel",
+      "Rhianna and Luciella"
+     ],
+     "w": 12,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Mei Lin",
+      "Shepherd of the Dark Diene",
+      "Lady of the Scales"
+     ],
+     "w": 10,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Krau",
+      "Sinful Angelica",
+      "Notos"
+     ],
+     "w": 10,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Vildred",
+      "Straze",
+      "Amid"
+     ],
+     "w": 9,
+     "l": 0
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 22,
+   "heroes": [
+    "Arbiter Vildred",
+    "Sea Phantom Politis",
+    "Aubade Ludwig"
+   ],
+   "battles": 1447,
+   "holds": 102,
+   "captured": null,
+   "counters": [],
+   "community": [
+    {
+     "id": "snap-21-0",
+     "heroes": [
+      "Vildred",
+      "Little Queen Charlotte",
+      "Amid"
+     ],
+     "loadout": [
+      {
+       "name": "Amid",
+       "position": "Front",
+       "artifact": {
+        "code": "efh18",
+        "name": "Fan of Light and Dark",
+        "level": 30
+       },
+       "spd": 315,
+       "sets": [
+        "Speed"
+       ]
+      },
+      {
+       "name": "Vildred",
+       "position": "Top",
+       "artifact": {
+        "code": "efa17",
+        "name": "Sword of Summer Twilight",
+        "level": 21
+       },
+       "spd": 255,
+       "sets": [
+        "Speed",
+        "Torrent"
+       ]
+      },
+      {
+       "name": "Little Queen Charlotte",
+       "position": "Back",
+       "artifact": {
+        "code": "efw37",
+        "name": "Thorn of the Blue Rose",
+        "level": 15
+       },
+       "spd": 187,
+       "sets": [
+        "Speed",
+        "Pursuit"
+       ]
+      }
+     ],
+     "tip": "Charlotte com o maior Ataque e velocidade para cortar a barra; 100% crítico e cerca de 280% de dano crítico. Ordem: Amid S2, depois S3, Charlotte S3 reforçada no Arbiter Vildred e então S3 do Vildred.",
+     "author": null,
+     "date": null,
+     "up": 0,
+     "down": 0
+    },
+    {
+     "id": "snap-21-1",
+     "heroes": [
+      "Tidal Rift Elvira",
+      "Vildred",
+      "New Moon Luna"
+     ],
+     "loadout": [
+      {
+       "name": "Vildred",
+       "position": "Back",
+       "artifact": {
+        "code": "efa32",
+        "name": "Shadow Winds 7",
+        "level": 30
+       },
+       "spd": 252,
+       "sets": [
+        "Speed",
+        "Critical"
+       ]
+      },
+      {
+       "name": "New Moon Luna",
+       "position": "Front",
+       "artifact": {
+        "code": "efm03",
+        "name": "Tagehel's Ancient Book",
+        "level": 30
+       },
+       "spd": 321,
+       "sets": [
+        "Speed"
+       ]
+      },
+      {
+       "name": "Tidal Rift Elvira",
+       "position": "Top",
+       "artifact": {
+        "code": "efm21",
+        "name": "Twilight Calamity",
+        "level": 30
+       },
+       "spd": 275,
+       "sets": [
+        "Pursuit",
+        "Weakening"
+       ]
+      }
+     ],
+     "tip": "Ordem: S3 reforçada da Luna, depois S3 da Elvira no Aubade Ludwig.",
+     "author": null,
+     "date": null,
+     "up": 0,
+     "down": 0
+    }
+   ]
+  },
+  {
+   "rank": 23,
+   "heroes": [
+    "Kawerik",
+    "Frieren",
+    "Lisette"
+   ],
+   "battles": 1401,
+   "holds": 77,
+   "captured": "2026-11-01",
+   "counters": [
+    {
+     "heroes": [
+      "Yulha",
+      "Lisette",
+      "Perfumer Byblis"
+     ],
+     "w": 376,
+     "l": 48
+    },
+    {
+     "heroes": [
+      "Elvira",
+      "Cermia",
+      "Lady of the Scales"
+     ],
+     "w": 237,
+     "l": 40
+    },
+    {
+     "heroes": [
+      "Shepherd of the Dark Diene",
+      "Lady of the Scales",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 232,
+     "l": 21
+    },
+    {
+     "heroes": [
+      "Elvira",
+      "Lady of the Scales",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 184,
+     "l": 2
+    },
+    {
+     "heroes": [
+      "Lisette",
+      "Silvertide Christy",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 148,
+     "l": 18
+    },
+    {
+     "heroes": [
+      "Sinful Angelica",
+      "Lady of the Scales",
+      "Monarch of the Sword Iseria"
+     ],
+     "w": 100,
+     "l": 2
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 24,
+   "heroes": [
+    "Arbiter Vildred",
+    "Rhianna and Luciella",
+    "Aubade Ludwig"
+   ],
+   "battles": 1314,
+   "holds": 86,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Salome",
+      "Lisette"
+     ],
+     "w": 371,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Harsetti",
+      "Genesis Ras",
+      "Dark Corvus"
+     ],
+     "w": 268,
+     "l": 14
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Notos",
+      "Lisette"
+     ],
+     "w": 237,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Genesis Ras",
+      "Lisette",
+      "Perfumer Byblis"
+     ],
+     "w": 146,
+     "l": 2
+    },
+    {
+     "heroes": [
+      "Dark Corvus",
+      "Notos",
+      "Silvertide Christy"
+     ],
+     "w": 118,
+     "l": 1
+    },
+    {
+     "heroes": [
+      "Harsetti",
+      "Dark Corvus",
+      "Lisette"
+     ],
+     "w": 113,
+     "l": 0
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": 25,
+   "heroes": [
+    "Kawerik",
+    "Lisette",
+    "Monarch of the Sword Iseria"
+   ],
+   "battles": 1233,
+   "holds": 93,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 26,
+   "heroes": [
+    "Notos",
+    "Rhianna and Luciella",
+    "Perfumer Byblis"
+   ],
+   "battles": 1127,
+   "holds": 56,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 27,
+   "heroes": [
+    "Zio",
+    "Arbiter Vildred",
+    "Aubade Ludwig"
+   ],
+   "battles": 1058,
+   "holds": 63,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 28,
+   "heroes": [
+    "Rinak",
+    "Notos",
+    "Bunny Girl Mafia Yufine"
+   ],
+   "battles": 1018,
+   "holds": 62,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 29,
+   "heroes": [
+    "Arbiter Vildred",
+    "Notos",
+    "Rhianna and Luciella"
+   ],
+   "battles": 1012,
+   "holds": 25,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 30,
+   "heroes": [
+    "Kawerik",
+    "Renoa",
+    "Lisette"
+   ],
+   "battles": 975,
+   "holds": 61,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 31,
+   "heroes": [
+    "Tidal Rift Elvira",
+    "Notos",
+    "Rhianna and Luciella"
+   ],
+   "battles": 947,
+   "holds": 73,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 32,
+   "heroes": [
+    "Lisette",
+    "Tactical Archetype Coli",
+    "Midnight Gala Lilias"
+   ],
+   "battles": 909,
+   "holds": 87,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 33,
+   "heroes": [
+    "Frieren",
+    "Lisette",
+    "Monarch of the Sword Iseria"
+   ],
+   "battles": 849,
+   "holds": 58,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 34,
+   "heroes": [
+    "Frieren",
+    "Faithless Lidica",
+    "Lisette"
+   ],
+   "battles": 838,
+   "holds": 51,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 35,
+   "heroes": [
+    "Urban Shadow Choux",
+    "Notos",
+    "Rhianna and Luciella"
+   ],
+   "battles": 818,
+   "holds": 31,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 36,
+   "heroes": [
+    "Rhianna and Luciella",
+    "Monarch of the Sword Iseria",
+    "Bunny Girl Mafia Yufine"
+   ],
+   "battles": 810,
+   "holds": 31,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 37,
+   "heroes": [
+    "Setsuka",
+    "Genesis Ras",
+    "School Nurse Yulha"
+   ],
+   "battles": 738,
+   "holds": 40,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 38,
+   "heroes": [
+    "Notos",
+    "Rhianna and Luciella",
+    "Lisette"
+   ],
+   "battles": 736,
+   "holds": 25,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 39,
+   "heroes": [
+    "Kawerik",
+    "Urban Shadow Choux",
+    "Notos"
+   ],
+   "battles": 712,
+   "holds": 34,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 40,
+   "heroes": [
+    "Kawerik",
+    "Notos",
+    "Monarch of the Sword Iseria"
+   ],
+   "battles": 705,
+   "holds": 47,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 41,
+   "heroes": [
+    "Rinak",
+    "Lisette",
+    "Monarch of the Sword Iseria"
+   ],
+   "battles": 691,
+   "holds": 43,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 42,
+   "heroes": [
+    "Kawerik",
+    "Rhianna and Luciella",
+    "Lisette"
+   ],
+   "battles": 676,
+   "holds": 40,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 43,
+   "heroes": [
+    "Notos",
+    "Rhianna and Luciella",
+    "Midnight Gala Lilias"
+   ],
+   "battles": 667,
+   "holds": 44,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 44,
+   "heroes": [
+    "Kawerik",
+    "Rinak",
+    "Lisette"
+   ],
+   "battles": 634,
+   "holds": 27,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 45,
+   "heroes": [
+    "Setsuka",
+    "Notos",
+    "Rhianna and Luciella"
+   ],
+   "battles": 615,
+   "holds": 37,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 46,
+   "heroes": [
+    "Mei Lin",
+    "Rhianna and Luciella",
+    "Monarch of the Sword Iseria"
+   ],
+   "battles": 613,
+   "holds": 39,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 47,
+   "heroes": [
+    "Urban Shadow Choux",
+    "Lisette",
+    "Monarch of the Sword Iseria"
+   ],
+   "battles": 591,
+   "holds": 46,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 48,
+   "heroes": [
+    "Rinak",
+    "Notos",
+    "Monarch of the Sword Iseria"
+   ],
+   "battles": 584,
+   "holds": 57,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 49,
+   "heroes": [
+    "Rinak",
+    "Notos",
+    "Lisette"
+   ],
+   "battles": 553,
+   "holds": 41,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": 50,
+   "heroes": [
+    "Urban Shadow Choux",
+    "Notos",
+    "Monarch of the Sword Iseria"
+   ],
+   "battles": 519,
+   "holds": 38,
+   "captured": null,
+   "counters": [],
+   "community": []
+  },
+  {
+   "rank": null,
+   "heroes": [
+    "Aubade Ludwig",
+    "Eye of the Abyss Fumyr",
+    "Zio"
+   ],
+   "battles": null,
+   "holds": null,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Belian",
+      "Notos",
+      "Silvertide Christy"
+     ],
+     "w": 171,
+     "l": 0
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": null,
+   "heroes": [
+    "Boss Arunka",
+    "Genesis Ras",
+    "School Nurse Yulha"
+   ],
+   "battles": null,
+   "holds": null,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Ruele of Light",
+      "Empyrean Ilynav",
+      "Notos"
+     ],
+     "w": 160,
+     "l": 0
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": null,
+   "heroes": [
+    "Genesis Ras",
+    "Lady of the Scales",
+    "Rinak"
+   ],
+   "battles": null,
+   "holds": null,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Frieren",
+      "Inheritor Amiki",
+      "Lady of the Scales"
+     ],
+     "w": 307,
+     "l": 0
+    },
+    {
+     "heroes": [
+      "Elvira",
+      "Frieren",
+      "Lady of the Scales"
+     ],
+     "w": 2394,
+     "l": 62
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": null,
+   "heroes": [
+    "Arbiter Vildred",
+    "Genesis Ras",
+    "School Nurse Yulha"
+   ],
+   "battles": null,
+   "holds": null,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Frieren",
+      "Sinful Angelica",
+      "Lady of the Scales"
+     ],
+     "w": 1910,
+     "l": 16
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": null,
+   "heroes": [
+    "Frieren",
+    "Genesis Ras",
+    "School Nurse Yulha"
+   ],
+   "battles": null,
+   "holds": null,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Frieren",
+      "Shepherd of the Dark Diene",
+      "Lady of the Scales"
+     ],
+     "w": 1624,
+     "l": 17
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": null,
+   "heroes": [
+    "Bystander Hwayoung",
+    "Genesis Ras",
+    "Lady of the Scales"
+   ],
+   "battles": null,
+   "holds": null,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Frieren",
+      "Sinful Angelica",
+      "Spirit Eye Celine"
+     ],
+     "w": 71,
+     "l": 0
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": null,
+   "heroes": [
+    "Lady of the Scales",
+    "Notos",
+    "Frieren"
+   ],
+   "battles": null,
+   "holds": null,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Ruele of Light",
+      "Apocalypse Ravi",
+      "Notos"
+     ],
+     "w": 516,
+     "l": 24
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": null,
+   "heroes": [
+    "Harsetti",
+    "Notos",
+    "Empyrean Ilynav"
+   ],
+   "battles": null,
+   "holds": null,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Ruele of Light",
+      "Apocalypse Ravi",
+      "Notos"
+     ],
+     "w": 431,
+     "l": 10
+    }
+   ],
+   "community": []
+  },
+  {
+   "rank": null,
+   "heroes": [
+    "Perfumer Byblis",
+    "Rinak",
+    "Notos"
+   ],
+   "battles": null,
+   "holds": null,
+   "captured": "2026-12-03",
+   "counters": [
+    {
+     "heroes": [
+      "Notos",
+      "Angelic Montmorancy",
+      "Lady of the Scales"
+     ],
+     "w": 385,
+     "l": 14
+    }
+   ],
+   "community": []
+  }
+ ],
+ "others": [],
+ "takinha": []
+}

@@ -78,3 +78,51 @@ th { color: var(--muted); font-weight: 500; font-size: 12px; }
 .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--muted); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; vertical-align: -2px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 600px) { header { padding: 14px 16px; } th, td { padding: 3px 4px; } }
+
+/* Ícones de status, sets e slots (Fribbels). Os de status são cinza escuro: invertidos para o tema escuro. */
+.ico { display: inline-block; vertical-align: -3px; flex: none; object-fit: contain; }
+.ico-stat { filter: invert(1) brightness(1.1); opacity: .85; margin-right: 4px; }
+.ico-slot { margin-right: 6px; vertical-align: -6px; }
+.ico-set { margin-right: 4px; }
+.set-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.set-chip { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; }
+.stat-strip { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--muted); }
+.stat-pill { display: inline-flex; align-items: center; white-space: nowrap; color: var(--text); }
+.stat-name { display: inline-flex; align-items: center; }
+.sets-use { display: grid; gap: 8px; }
+.set-row { display: flex; gap: 8px; align-items: center; }
+.set-row.inactive { opacity: .55; }
+.set-name { font-weight: 600; }
+.item .set, .item .main { display: flex; align-items: center; }
+.item ul.subs { list-style: none; padding-left: 0; }
+.item ul.subs li { display: flex; align-items: center; }
+
+/* Build equipada agora, para comparar com a possível e a referência */
+.build.equipped { border-style: dashed; background: transparent; }
+.badge.cur { color: var(--accent); border-color: #2b4f80; }
+.badge.swaps { color: var(--muted); }
+.eq-none { margin-top: 10px; }
+table.cmp .diff { font-size: 11px; margin-left: 4px; }
+.diff.up { color: var(--good); }
+.diff.down { color: var(--bad, #e06c6c); }
+.diff.zero { color: var(--muted); }
+table.cmp .score-row td { border-top: 1px solid var(--line); }
+.item.same { opacity: .7; }
+.item.swap { border-color: #2b4f80; }
+.item .eq.same { color: var(--muted); }
+.item .eq.free { color: var(--good); }
+.imprint-bar { display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap;
+  margin-top: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); }
+.imprint-bar .imp-text { display: flex; flex-direction: column; gap: 2px; }
+.imprint-bar.off .imp-text b { text-decoration: line-through; color: var(--muted); }
+.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; white-space: nowrap; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch .track { position: relative; width: 38px; height: 22px; border-radius: 11px; background: var(--line); transition: background .15s; }
+.switch .knob { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.switch input:checked + .track { background: var(--accent); }
+.switch input:checked + .track .knob { transform: translateX(16px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Tipo (elemento) do herói; a cor vem de --el (elementos novos usam cor neutra). */
+.el-tag { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 0.85em; color: var(--el, #9aa3b2); border: 1px solid color-mix(in srgb, var(--el, #9aa3b2) 55%, transparent); background: color-mix(in srgb, var(--el, #9aa3b2) 14%, transparent); }
+.new-tag { font-size: 0.7em; padding: 0 4px; border-radius: 6px; background: #4fd1c5; color: #0b1220; font-weight: 700; text-transform: uppercase; }
