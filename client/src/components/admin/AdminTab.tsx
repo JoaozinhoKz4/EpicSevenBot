@@ -126,14 +126,43 @@ function Users({ me }: any) {
     }
   };
 
+  const [link, setLink] = useState(null); // { name, url, expiresAt, hours }
+  const [copied, setCopied] = useState(false);
+  const resetLink = async (u) => {
+    if (!window.confirm(`Gerar um link de redefinição de senha para "${u.name}"? Um link anterior que ainda não foi usado deixa de valer.`)) return;
+    setError("");
+    setCopied(false);
+    try {
+      const r = await api(`/api/admin/users/${encodeURIComponent(u.key)}/reset-link`, { method: "POST" });
+      setLink({ ...r, url: `${window.location.origin}${r.path}` });
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+  const copy = () => navigator.clipboard?.writeText(link.url).then(() => setCopied(true)).catch(() => {});
+
   return (
     <section className="adm-card">
       <h2>Contas e acessos</h2>
       <p className="muted small adm-hint">
-        Admins veem esta aba. Bloquear encerra as sessões da conta e impede novos logins.
+        Admins veem esta aba. Bloquear encerra as sessões da conta e impede novos logins. "Link de senha" gera um link
+        de uso único para quem esqueceu a senha.
         {" Cada conta tem o próprio gear, heróis, histórico, drafts e registros de GvG e Arena."}
       </p>
       {error && <p className="err">{error}</p>}
+      {link && (
+        <div className="adm-reset">
+          <p className="small">
+            Link de redefinição para <b>{link.name}</b>. Mande para a pessoa: ele vale {link.hours} h
+            (até {new Date(link.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}) e funciona uma vez só.
+          </p>
+          <div className="reset-link">
+            <input readOnly value={link.url} onFocus={(e) => e.target.select()} />
+            <button onClick={copy}>{copied ? "Copiado ✓" : "Copiar"}</button>
+            <button onClick={() => setLink(null)}>Fechar</button>
+          </div>
+        </div>
+      )}
       <div className="adm-table-wrap">
         <table className="adm-table">
           <thead>
@@ -167,6 +196,7 @@ function Users({ me }: any) {
                       <button onClick={() => change(u.key, { disabled: !u.disabled })}>{u.disabled ? "Desbloquear" : "Bloquear"}</button>
                     )}
                     {!self && u.sessions > 0 && <button onClick={() => logoutAll(u.key)}>Encerrar sessões</button>}
+                    {!u.disabled && <button onClick={() => resetLink(u)} title="Gera um link de uso único para a pessoa criar uma nova senha">Link de senha</button>}
                   </td>
                 </tr>
               );

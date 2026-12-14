@@ -1,4 +1,4 @@
-// Tela de entrada: login local (as contas ficam só no seu computador, em data/users.json).
+// Tela de entrada: login e criação de conta (as contas ficam no banco do servidor).
 import { useState } from "react";
 import { api } from "../../constants";
 
@@ -61,6 +61,7 @@ export default function Login({ hasUsers, onDone }: any) {
         <button className="primary login-go" disabled={busy || !name.trim() || !password}>
           {busy ? <><span className="spinner" /> Aguarde...</> : reg ? "Criar conta e entrar" : "Entrar"}
         </button>
+        {!reg && <p className="muted small login-foot">Esqueceu a senha? Peça a um admin um link de redefinição.</p>}
         <p className="muted small login-foot">Sua conta e o histórico de gear ficam guardados no servidor do bot.</p>
       </form>
     </div>

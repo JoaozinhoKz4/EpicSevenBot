@@ -3,12 +3,13 @@
 import { BadRequestException, Body, Controller, Get, Injectable, Logger, NotFoundException, OnApplicationBootstrap, Post, Req, Res } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import type { Response } from "express";
-import { DataSource, In, LessThan } from "typeorm";
+import { DataSource, In, IsNull, LessThan, MoreThan, Not } from "typeorm";
 import { checkInput, checkPassword, envAdmins, hashPassword, newSalt, newToken, ROLES, SESSION_DAYS, userKey } from "../domain/accounts.js";
 import {
-  ArenaDefense, GearFile, GvgAttack, GvgDefense, HistorySnapshot, RtaDraft, Session, User, UserHero,
+  ArenaDefense, GearFile, GvgAttack, GvgDefense, HistorySnapshot, PasswordReset, RtaDraft, Session, User, UserHero,
 } from "../database/entities.js";
 import { type AppRequest, clearSessionCookie, CurrentUser, Public, roleOf, setSessionCookie } from "../common/auth.js";
+import { hashResetToken, issueResetToken, RESET_HOURS } from "../common/password-reset.js";
 import { type AuthUser, UserStateService } from "../common/user-state.service.js";
 
 @Injectable()
@@ -22,10 +23,14 @@ export class AuthService implements OnApplicationBootstrap {
   private get sessions() {
     return this.db.getRepository(Session);
   }
+  private get resets() {
+    return this.db.getRepository(PasswordReset);
+  }
 
   async onApplicationBootstrap() {
     await this.ensureAdmin();
     await this.sessions.delete({ expiresAt: LessThan(new Date()) });
+    await this.resets.delete({ expiresAt: LessThan(new Date(Date.now() - 7 * 864e5)) });
   }
 
   /** Sem nenhum admin (contas antigas, de antes dos perfis), a conta mais antiga vira admin. */
@@ -73,6 +78,63 @@ export class AuthService implements OnApplicationBootstrap {
 
   async logout(token?: string) {
     if (token) await this.sessions.delete({ token });
+  }
+
+  // ---------- Senha ----------
+  private checkNewPassword(password: string) {
+    if (String(password || "").length < 4) throw new BadRequestException("A senha precisa ter pelo menos 4 caracteres.");
+  }
+
+  private async setPassword(userId: string, password: string) {
+    const salt = newSalt();
+    await this.users.update(userId, { salt, hash: hashPassword(password, salt) });
+  }
+
+  /** Link de redefinição gerado por um admin. */
+  async createResetLink(key: string, actor: AuthUser) {
+    const u = await this.users.findOne({ where: { key } });
+    if (!u) throw new NotFoundException("Conta não encontrada.");
+    const r = await issueResetToken(this.db, u.id, actor.id);
+    this.log.log(`${actor.name} gerou um link de redefinição de senha para "${u.name}".`);
+    return { name: u.name, path: r.path, expiresAt: r.expiresAt.getTime(), hours: RESET_HOURS };
+  }
+
+  /** Link válido (não usado, dentro do prazo) e a conta dele. */
+  private async validReset(token: string) {
+    const r = token ? await this.resets.findOne({ where: { tokenHash: hashResetToken(token), usedAt: IsNull(), expiresAt: MoreThan(new Date()) } }) : null;
+    const u = r ? await this.users.findOne({ where: { id: r.userId } }) : null;
+    if (!r || !u) throw new BadRequestException("Este link de redefinição não vale mais (já foi usado, expirou ou foi trocado por outro). Peça um novo a um admin.");
+    if (u.disabled) throw new BadRequestException("Esta conta está bloqueada. Fale com um admin.");
+    return { r, u };
+  }
+
+  async checkReset(token: string) {
+    const { r, u } = await this.validReset(token);
+    return { name: u.name, expiresAt: r.expiresAt.getTime() };
+  }
+
+  /** Troca a senha pelo link: encerra todas as sessões da conta e já entra com uma nova. */
+  async resetPassword(token: string, password: string) {
+    this.checkNewPassword(password);
+    const { r, u } = await this.validReset(token);
+    const used = await this.resets.update({ id: r.id, usedAt: IsNull() }, { usedAt: new Date() });
+    if (!used.affected) throw new BadRequestException("Este link de redefinição já foi usado.");
+    await this.setPassword(u.id, password);
+    await this.sessions.delete({ userId: u.id });
+    await this.users.update(u.id, { lastLoginAt: new Date() });
+    this.log.log(`Senha de "${u.name}" redefinida pelo link.`);
+    return { token: await this.newSession(u), user: this.view(u) };
+  }
+
+  /** Trocar a própria senha (logado): pede a senha atual e encerra as outras sessões. */
+  async changePassword(actor: AuthUser, current: string, password: string) {
+    this.checkNewPassword(password);
+    const u = await this.users.findOne({ where: { id: actor.id } });
+    if (!u || !checkPassword(current, u.salt, u.hash)) throw new BadRequestException("A senha atual não confere.");
+    await this.setPassword(u.id, password);
+    const others = await this.sessions.delete({ userId: u.id, token: Not(actor.token) });
+    await this.resets.delete({ userId: u.id, usedAt: IsNull() });
+    return { ok: true, otherSessionsClosed: others.affected || 0 };
   }
 
   hasUsers() {
@@ -168,6 +230,26 @@ export class AuthController {
     const { token, user } = await this.auth.login(body?.name, body?.password);
     setSessionCookie(res, token);
     return { user: { name: user.name, role: user.role } };
+  }
+
+  /** Confere um link de redefinição antes de mostrar o formulário. */
+  @Public()
+  @Post("reset/check")
+  checkReset(@Body() body: any) {
+    return this.auth.checkReset(String(body?.token || ""));
+  }
+
+  @Public()
+  @Post("reset")
+  async reset(@Body() body: any, @Res({ passthrough: true }) res: Response) {
+    const { token, user } = await this.auth.resetPassword(String(body?.token || ""), body?.password);
+    setSessionCookie(res, token);
+    return { user: { name: user.name, role: user.role } };
+  }
+
+  @Post("password")
+  changePassword(@Body() body: any, @CurrentUser() u: AuthUser) {
+    return this.auth.changePassword(u, body?.current, body?.password);
   }
 
   @Public()

@@ -25,6 +25,12 @@ export class AdminController {
     return { revoked: await this.auth.revokeSessions(key) };
   }
 
+  /** Gera um link de redefinição de senha (uso único) para o admin passar para a pessoa. */
+  @Post("users/:key/reset-link")
+  resetLink(@Param("key") key: string, @CurrentUser() u: AuthUser) {
+    return this.auth.createResetLink(key, u);
+  }
+
   @Get("metrics")
   metricsReport(@Query("days") days?: string) {
     const d = Math.max(0, Math.min(3650, Number(days ?? 30) || 0));

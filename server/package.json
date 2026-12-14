@@ -11,7 +11,8 @@
     "migration:generate": "npm run build && typeorm -d dist/database/cli.js migration:generate",
     "migration:run": "typeorm -d dist/database/cli.js migration:run",
     "legacy:import": "node --env-file-if-exists=../.env dist/scripts/import-legacy.js",
-    "typecheck": "tsc -p tsconfig.test.json"
+    "typecheck": "tsc -p tsconfig.test.json",
+    "password:reset-link": "node --env-file-if-exists=../.env dist/scripts/reset-link.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.12",

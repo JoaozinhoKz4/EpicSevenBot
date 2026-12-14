@@ -29,6 +29,8 @@ O `.env` não vai para o Git. Variáveis principais:
 | `ADMIN_USERS` | Contas que sempre são admin (nomes separados por vírgula) |
 | `ALLOW_REGISTRATION` | `false` desliga a criação de contas novas |
 | `COOKIE_SECURE` | `true` quando o site estiver em HTTPS |
+| `RESET_HOURS`, `PUBLIC_URL` | Validade dos links de redefinição de senha e endereço do site usado no link gerado pelo servidor |
+| `TZ` | Fuso horário do backend (padrão `America/Sao_Paulo`) |
 | `WEB_PORT`, `DB_PORT` | Porta pública do site e porta local do Postgres (só 127.0.0.1) |
 
 ## Backend (NestJS + TypeORM)
@@ -68,6 +70,19 @@ Pode rodar de novo sem duplicar nada.
     (builds geradas no otimizador) e mais montados nas contas (4+ peças no gear atual), além da tabela com todos os heróis.
   - **Contas e acessos**: perfil, bloqueio (encerra as sessões), encerrar sessões e o que cada conta tem
     (gear, heróis, fotos do histórico, drafts, registros de GvG e Arena). Sempre sobra pelo menos um admin ativo.
+
+## Senha esquecida
+
+As contas não têm e-mail, então a redefinição é por link de uso único:
+
+- **Pela aba Admin:** em "Contas e acessos", o botão **Link de senha** gera o link para a conta. O admin manda o link
+  para a pessoa, que abre, escolhe a nova senha e já entra. O link vale `RESET_HOURS` (padrão 24 h), funciona uma vez
+  só, e gerar outro cancela o anterior. Ao trocar a senha, as sessões abertas da conta são encerradas.
+- **Pelo servidor** (quando quem esqueceu a senha é o próprio admin):
+  `docker compose exec backend node server/dist/scripts/reset-link.js "Nome da conta"`
+  (fora do Docker: `npm run password:reset-link -- "Nome da conta"`). O link completo usa `PUBLIC_URL`.
+- **Logado:** o botão **Senha** no cabeçalho troca a senha (pede a atual) e encerra as outras sessões.
+- Só o hash (sha256) do token fica no banco (tabela `password_resets`).
 
 ## Como usar
 

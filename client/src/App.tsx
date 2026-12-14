@@ -12,6 +12,7 @@ import GvgTab from "./components/gvg/GvgTab";
 import ArenaTab from "./components/arena/ArenaTab";
 import HistoryTab from "./components/history/HistoryTab";
 import Login from "./components/history/Login";
+import { ChangePasswordModal, ResetPassword, resetTokenFromUrl } from "./components/history/Password";
 import AdminTab from "./components/admin/AdminTab";
 import { PauseAnimationsButton } from "./components/SpineStage";
 import { SpotlightLayer } from "./components/Spotlight";
@@ -185,6 +186,16 @@ export default function App() {
   useEffect(() => {
     api("/api/auth/me").then(setAuth).catch(() => setAuth({ user: null, hasUsers: true, offline: true }));
   }, []);
+  const [resetToken, setResetToken] = useState(resetTokenFromUrl);
+  if (resetToken) {
+    return (
+      <ResetPassword
+        token={resetToken}
+        onDone={(user) => { setResetToken(""); setAuth({ user, hasUsers: true }); }}
+        onCancel={() => setResetToken("")}
+      />
+    );
+  }
   if (!auth) return <div className="app login-wait"><span className="spinner" /></div>;
   if (!auth.user && !auth.offline) return <Login hasUsers={auth.hasUsers} onDone={(user) => setAuth({ user, hasUsers: true })} />;
   return (
@@ -199,12 +210,15 @@ export default function App() {
 }
 
 function UserChip({ user, onLogout }: any) {
+  const [pwOpen, setPwOpen] = useState(false);
   if (!user) return null;
   return (
     <span className="user-chip" title={`Conectado como ${user.name}`}>
       <span className="user-ava" aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span>
       <b>{user.name}</b>
+      <button className="linkish" onClick={() => setPwOpen(true)} title="Trocar a senha da conta">Senha</button>
       <button className="linkish" onClick={onLogout}>Sair</button>
+      {pwOpen && <ChangePasswordModal onClose={() => setPwOpen(false)} />}
     </span>
   );
 }

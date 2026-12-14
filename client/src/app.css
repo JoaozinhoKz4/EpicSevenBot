@@ -99,3 +99,10 @@ main.home { max-width: 1080px; }
 @media (max-width: 760px) { .mg-body { grid-template-columns: 1fr; } }
 .mg-share { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding: 10px; border: 1px dashed var(--line); border-radius: var(--radius); }
 .mg-share textarea { font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px; resize: vertical; word-break: break-all; }
+/* Senha: redefinição pelo link e "Trocar senha" */
+.login-title { margin: 4px 0 0; font-size: 18px; }
+.pw-card { width: min(420px, 100%); }
+.pw-card .login-field { margin-top: 10px; }
+.reset-link { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.reset-link input { flex: 1; font-family: ui-monospace, monospace; font-size: 12px; }
+.adm-reset { margin: 8px 0 12px; padding: 10px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--panel2); }

@@ -29,6 +29,23 @@ export class Session {
   @Column({ type: "timestamptz" }) expiresAt: Date;
 }
 
+/**
+ * Link de redefinição de senha: de uso único, com validade. Só o hash (sha256) do token fica no banco;
+ * o token aparece uma vez para quem gerou o link (admin na aba Admin ou o comando password:reset-link).
+ */
+@Entity("password_resets")
+export class PasswordReset {
+  @PrimaryGeneratedColumn("uuid") id: string;
+  @Index() @Column({ type: "uuid" }) userId: string;
+  @ManyToOne(() => User, { onDelete: "CASCADE" }) @JoinColumn({ name: "userId" }) user: Relation<User>;
+  @Index({ unique: true }) @Column({ type: "varchar", length: 64 }) tokenHash: string;
+  /** Quem gerou (conta admin) ou null se veio do comando no servidor. */
+  @Column({ type: "uuid", nullable: true }) createdBy: string | null;
+  @CreateDateColumn({ type: "timestamptz" }) createdAt: Date;
+  @Column({ type: "timestamptz" }) expiresAt: Date;
+  @Column({ type: "timestamptz", nullable: true }) usedAt: Date | null;
+}
+
 /** gear.txt atual da conta (o export do Fribbels, como foi enviado). */
 @Entity("gear_files")
 export class GearFile {
@@ -200,6 +217,6 @@ export class UsageEvent {
 }
 
 export const ENTITIES = [
-  User, Session, GearFile, UserHero, HeroExtras, ManualHero, ItemFix, HistorySnapshot,
+  User, Session, PasswordReset, GearFile, UserHero, HeroExtras, ManualHero, ItemFix, HistorySnapshot,
   RtaDraft, GvgAttack, GvgDefense, ArenaDefense, ArenaRecord, UsageEvent,
 ];
