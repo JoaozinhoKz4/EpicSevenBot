@@ -1,6 +1,7 @@
-// Senha: tela do link de redefinição (?reset=TOKEN) e janela "Trocar senha" para quem está logado.
+// Senha: tela do link de redefinição (?reset=TOKEN), "Esqueci minha senha" (perguntas sobre o gear da conta)
+// e janela "Trocar senha" para quem está logado.
 import { useEffect, useState } from "react";
-import { api } from "../../constants";
+import { api, fmt, SET_PT, SLOT_PT, STAT_PT } from "../../constants";
 
 const post = (path: string, body: any) =>
   api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -138,6 +139,115 @@ export function ChangePasswordModal({ onClose }: { onClose: () => void }) {
             </div>
           </>
         )}
+      </form>
+    </div>
+  );
+}
+
+/** Uma alternativa: a peça com set, principal e subs, como aparece no jogo. */
+function GearOption({ o }: { o: any }) {
+  return (
+    <span className="rc-opt-body">
+      <b>{SET_PT[o.set] || o.set}</b> · {STAT_PT[o.main.type] || o.main.type} {fmt(o.main.type, o.main.value)}
+      {o.enhance ? <span className="muted"> (+{o.enhance})</span> : null}
+      <span className="muted small rc-subs">
+        {Object.entries(o.subs || {}).map(([k, v]) => `${STAT_PT[k] || k} ${fmt(k, v)}`).join(" · ") || "sem subs"}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Esqueci minha senha (sem e-mail): a pessoa informa a conta e responde qual peça está equipada em alguns
+ * heróis, segundo o último gear.txt importado. Acertando tudo, segue para a tela de nova senha.
+ */
+export function RecoverPassword({ initialName = "", onToken, onCancel }: { initialName?: string; onToken: (token: string) => void; onCancel: () => void }) {
+  const [name, setName] = useState(initialName);
+  const [quiz, setQuiz] = useState<any>(null);
+  const [picks, setPicks] = useState<number[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function start(e?: React.FormEvent) {
+    e?.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      const q = await post("/api/auth/recover/start", { name });
+      setQuiz(q);
+      setPicks(q.questions.map(() => -1));
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function answer(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      const r = await post("/api/auth/recover/answer", { id: quiz.id, answers: picks });
+      onToken(r.token);
+    } catch (err: any) {
+      setQuiz(null);
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const gearDate = quiz?.gearAt ? new Date(quiz.gearAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : null;
+
+  return (
+    <div className="login-page">
+      <form className="login-card rc-card" onSubmit={quiz ? answer : start}>
+        <div className="login-brand"><span className="brand-mark" aria-hidden="true">◆</span>Planejador E7</div>
+        <h2 className="login-title">Esqueci minha senha</h2>
+        {!quiz ? (
+          <>
+            <p className="muted small login-sub">
+              Como as contas não têm e-mail, você confirma que a conta é sua dizendo qual peça está equipada em alguns
+              dos seus heróis, segundo o último gear.txt que você importou. Acertando tudo, você escolhe uma senha nova.
+            </p>
+            <label className="login-field">
+              <span>Nome da conta</span>
+              <input autoFocus value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" maxLength={30} required />
+            </label>
+            {error && <p className="err">{error}</p>}
+            <button className="primary login-go" disabled={busy || !name.trim()}>
+              {busy ? <><span className="spinner" /> Aguarde...</> : error ? "Tentar com perguntas novas" : "Continuar"}
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="muted small login-sub">
+              Conta <b>{quiz.name}</b>. Responda pelo gear.txt importado{gearDate ? ` em ${gearDate}` : ""} (se você trocou
+              peças no jogo depois disso, vale o que estava no arquivo). Você tem {quiz.minutes} minutos
+              {quiz.triesLeft >= 0 ? ` e, se errar, mais ${quiz.triesLeft} tentativa(s)` : ""}.
+            </p>
+            {quiz.questions.map((q: any, i: number) => (
+              <fieldset key={i} className="rc-q">
+                <legend>{i + 1}. Qual {SLOT_PT[q.slot]?.toLowerCase().replace(/s$/, "") || q.slot} está equipad{["boots", "weapon", "armor"].includes(q.slot) ? "a" : "o"} em <b>{q.hero}</b>?</legend>
+                {q.options.map((o: any, j: number) => (
+                  <label key={j} className={`rc-opt${picks[i] === j ? " on" : ""}`}>
+                    <input type="radio" name={`q${i}`} checked={picks[i] === j} onChange={() => setPicks((p) => p.map((x, k) => (k === i ? j : x)))} />
+                    <GearOption o={o} />
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+            {error && <p className="err">{error}</p>}
+            <button className="primary login-go" disabled={busy || picks.some((p) => p < 0)}>
+              {busy ? <><span className="spinner" /> Conferindo...</> : "Confirmar respostas"}
+            </button>
+          </>
+        )}
+        <p className="muted small login-foot">
+          Não importou gear ou não lembra? Peça a um admin um link de redefinição.{" "}
+          <button type="button" className="linkish" onClick={onCancel}>Voltar para a entrada</button>
+        </p>
       </form>
     </div>
   );

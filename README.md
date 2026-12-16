@@ -30,6 +30,7 @@ O `.env` não vai para o Git. Variáveis principais:
 | `ALLOW_REGISTRATION` | `false` desliga a criação de contas novas |
 | `COOKIE_SECURE` | `true` quando o site estiver em HTTPS |
 | `RESET_HOURS`, `PUBLIC_URL` | Validade dos links de redefinição de senha e endereço do site usado no link gerado pelo servidor |
+| `GEAR_RECOVERY`, `RECOVERY_MAX_TRIES`, `RECOVERY_WINDOW_HOURS` | "Esqueci minha senha" pelo gear: liga/desliga (padrão ligado), tentativas por conta (3) e janela em horas (24) |
 | `TZ` | Fuso horário do backend (padrão `America/Sao_Paulo`) |
 | `WEB_PORT`, `DB_PORT` | Porta pública do site e porta local do Postgres (só 127.0.0.1) |
 
@@ -73,8 +74,15 @@ Pode rodar de novo sem duplicar nada.
 
 ## Senha esquecida
 
-As contas não têm e-mail, então a redefinição é por link de uso único:
+As contas não têm e-mail, então há dois caminhos: provar a posse da conta pelo gear, ou um link de uso único.
 
+- **Esqueci minha senha (pelo gear):** na tela de entrada, a pessoa informa a conta e responde 2 perguntas do tipo
+  "qual bota está equipada em Arby?", escolhendo entre 4 peças do mesmo slot da própria conta (de preferência com
+  o mesmo principal). As perguntas saem do último gear.txt importado na conta. Acertando as duas, segue para a tela
+  de nova senha (o mesmo fluxo do link). Cada tentativa vale 10 minutos; a conta tem `RECOVERY_MAX_TRIES` tentativas
+  (padrão 3) a cada `RECOVERY_WINDOW_HOURS` (padrão 24 h), e cada endereço IP pode abrir 10 tentativas por hora.
+  Conta sem gear importado (ou com poucos heróis equipados) não tem perguntas e precisa do link do admin.
+  `GEAR_RECOVERY=false` desliga esse caminho. As tentativas ficam na tabela `password_recoveries`.
 - **Pela aba Admin:** em "Contas e acessos", o botão **Link de senha** gera o link para a conta. O admin manda o link
   para a pessoa, que abre, escolhe a nova senha e já entra. O link vale `RESET_HOURS` (padrão 24 h), funciona uma vez
   só, e gerar outro cancela o anterior. Ao trocar a senha, as sessões abertas da conta são encerradas.

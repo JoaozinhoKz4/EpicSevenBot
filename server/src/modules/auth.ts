@@ -1,16 +1,29 @@
 // Contas e sessões (TypeORM). Perfis "user" e "admin": a primeira conta criada vira admin; ADMIN_USERS
 // também dá admin. Admin pode bloquear contas, trocar perfis e encerrar sessões (aba Admin).
-import { BadRequestException, Body, Controller, Get, Injectable, Logger, NotFoundException, OnApplicationBootstrap, Post, Req, Res } from "@nestjs/common";
+import {
+  BadRequestException, Body, Controller, Get, HttpException, HttpStatus, Injectable, Logger, NotFoundException, OnApplicationBootstrap, Post, Req, Res,
+} from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import type { Response } from "express";
 import { DataSource, In, IsNull, LessThan, MoreThan, Not } from "typeorm";
 import { checkInput, checkPassword, envAdmins, hashPassword, newSalt, newToken, ROLES, SESSION_DAYS, userKey } from "../domain/accounts.js";
 import {
-  ArenaDefense, GearFile, GvgAttack, GvgDefense, HistorySnapshot, PasswordReset, RtaDraft, Session, User, UserHero,
+  ArenaDefense, GearFile, GvgAttack, GvgDefense, HistorySnapshot, PasswordRecovery, PasswordReset, RtaDraft, Session, User, UserHero,
 } from "../database/entities.js";
 import { type AppRequest, clearSessionCookie, CurrentUser, Public, roleOf, setSessionCookie } from "../common/auth.js";
 import { hashResetToken, issueResetToken, RESET_HOURS } from "../common/password-reset.js";
 import { type AuthUser, UserStateService } from "../common/user-state.service.js";
+import { checkRecoveryAnswers, recoveryQuizFromGear } from "../domain/recovery.js";
+
+// "Esqueci minha senha" pelo gear: limites de tentativas.
+const RECOVERY_ENABLED = process.env.GEAR_RECOVERY !== "false";
+/** Tentativas que não deram certo, por conta, dentro da janela. */
+const RECOVERY_MAX_TRIES = Math.max(1, Number(process.env.RECOVERY_MAX_TRIES) || 3);
+const RECOVERY_WINDOW_HOURS = Math.max(1, Number(process.env.RECOVERY_WINDOW_HOURS) || 24);
+/** Tempo para responder as perguntas. */
+const RECOVERY_MINUTES = 10;
+/** Por endereço (IP), para ninguém sair testando várias contas. */
+const RECOVERY_PER_IP_HOUR = 10;
 
 @Injectable()
 export class AuthService implements OnApplicationBootstrap {
@@ -26,11 +39,15 @@ export class AuthService implements OnApplicationBootstrap {
   private get resets() {
     return this.db.getRepository(PasswordReset);
   }
+  private get recoveries() {
+    return this.db.getRepository(PasswordRecovery);
+  }
 
   async onApplicationBootstrap() {
     await this.ensureAdmin();
     await this.sessions.delete({ expiresAt: LessThan(new Date()) });
     await this.resets.delete({ expiresAt: LessThan(new Date(Date.now() - 7 * 864e5)) });
+    await this.recoveries.delete({ createdAt: LessThan(new Date(Date.now() - 7 * 864e5)) });
   }
 
   /** Sem nenhum admin (contas antigas, de antes dos perfis), a conta mais antiga vira admin. */
@@ -135,6 +152,83 @@ export class AuthService implements OnApplicationBootstrap {
     const others = await this.sessions.delete({ userId: u.id, token: Not(actor.token) });
     await this.resets.delete({ userId: u.id, usedAt: IsNull() });
     return { ok: true, otherSessionsClosed: others.affected || 0 };
+  }
+
+  // ---------- Esqueci minha senha (perguntas sobre o gear) ----------
+  private readonly ipTries = new Map<string, number[]>();
+
+  private limitIp(ip: string) {
+    const now = Date.now();
+    const recent = (this.ipTries.get(ip) || []).filter((t) => now - t < 3600e3);
+    if (recent.length >= RECOVERY_PER_IP_HOUR) {
+      throw new HttpException("Muitas tentativas de recuperação a partir deste endereço. Tente de novo daqui a uma hora.", HttpStatus.TOO_MANY_REQUESTS);
+    }
+    recent.push(now);
+    this.ipTries.set(ip, recent);
+    if (this.ipTries.size > 5000) for (const [k, v] of this.ipTries) if (!v.some((t) => now - t < 3600e3)) this.ipTries.delete(k);
+  }
+
+  /** Tentativas que não deram certo (erradas, ou abertas e não respondidas) dentro da janela. */
+  private async failedTries(userId: string) {
+    const since = new Date(Date.now() - RECOVERY_WINDOW_HOURS * 3600e3);
+    return this.recoveries.createQueryBuilder("r")
+      .where('r."userId" = :userId AND r."createdAt" > :since AND r."success" IS NOT TRUE', { userId, since })
+      .orderBy('r."createdAt"', "ASC").getMany();
+  }
+
+  private triesError(tries: PasswordRecovery[]) {
+    const until = new Date(tries[0].createdAt.getTime() + RECOVERY_WINDOW_HOURS * 3600e3);
+    const when = until.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+    return new HttpException(
+      `Esta conta chegou ao limite de ${RECOVERY_MAX_TRIES} tentativas de recuperação. Tente de novo depois de ${when} ou peça a um admin um link de redefinição.`,
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
+  }
+
+  /** Abre uma tentativa: sorteia as perguntas a partir do gear.txt da conta. */
+  async recoveryStart(name: string, ip: string) {
+    if (!RECOVERY_ENABLED) throw new BadRequestException("A recuperação pelo gear está desativada neste servidor. Peça a um admin um link de redefinição.");
+    this.limitIp(ip || "?");
+    const u = name ? await this.users.findOne({ where: { key: userKey(String(name)) } }) : null;
+    if (!u) throw new BadRequestException("Conta não encontrada.");
+    if (u.disabled) throw new BadRequestException("Esta conta está bloqueada. Fale com um admin.");
+    const tries = await this.failedTries(u.id);
+    if (tries.length >= RECOVERY_MAX_TRIES) throw this.triesError(tries);
+    const file = await this.db.getRepository(GearFile).findOne({ where: { userId: u.id } });
+    const quiz = file ? recoveryQuizFromGear(file.content) : null;
+    if (!quiz) {
+      throw new BadRequestException("Esta conta não tem gear importado suficiente para as perguntas (precisa de um gear.txt com heróis equipados). Peça a um admin um link de redefinição.");
+    }
+    const r = await this.recoveries.save(this.recoveries.create({
+      userId: u.id, answers: quiz.answers, ip: ip ? String(ip).slice(0, 64) : null, expiresAt: new Date(Date.now() + RECOVERY_MINUTES * 60e3),
+    }));
+    this.log.log(`Recuperação de senha pelo gear aberta para "${u.name}" (${ip || "?"}).`);
+    return {
+      id: r.id, name: u.name, gearAt: file!.uploadedAt?.getTime() || null, minutes: RECOVERY_MINUTES,
+      triesLeft: RECOVERY_MAX_TRIES - tries.length - 1, questions: quiz.questions,
+    };
+  }
+
+  /** Confere as respostas; se todas estiverem certas, devolve um token de redefinição (o mesmo do link do admin). */
+  async recoveryAnswer(id: string, answers: unknown) {
+    const r = /^[0-9a-f-]{36}$/i.test(String(id || "")) ? await this.recoveries.findOne({ where: { id: String(id) } }) : null;
+    if (!r || r.answeredAt || r.expiresAt < new Date()) throw new BadRequestException("Estas perguntas não valem mais (já foram respondidas ou o tempo acabou). Comece de novo.");
+    const taken = await this.recoveries.update({ id: r.id, answeredAt: IsNull() }, { answeredAt: new Date() });
+    if (!taken.affected) throw new BadRequestException("Estas perguntas já foram respondidas. Comece de novo.");
+    const ok = checkRecoveryAnswers(r.answers, answers);
+    await this.recoveries.update(r.id, { success: ok });
+    const u = await this.users.findOne({ where: { id: r.userId } });
+    if (!u || u.disabled) throw new BadRequestException("Esta conta está bloqueada. Fale com um admin.");
+    if (!ok) {
+      const left = RECOVERY_MAX_TRIES - (await this.failedTries(u.id)).length;
+      this.log.warn(`Recuperação de senha pelo gear de "${u.name}" com resposta errada (${left} tentativa(s) restante(s)).`);
+      throw new BadRequestException(left > 0
+        ? `Alguma resposta não confere. Restam ${left} tentativa(s) nas próximas ${RECOVERY_WINDOW_HOURS} h, com perguntas novas.`
+        : "Alguma resposta não confere e as tentativas acabaram por agora. Peça a um admin um link de redefinição.");
+    }
+    const reset = await issueResetToken(this.db, u.id, null);
+    this.log.log(`Recuperação de senha pelo gear de "${u.name}" confirmada.`);
+    return { token: reset.token };
   }
 
   hasUsers() {
@@ -245,6 +339,19 @@ export class AuthController {
     const { token, user } = await this.auth.resetPassword(String(body?.token || ""), body?.password);
     setSessionCookie(res, token);
     return { user: { name: user.name, role: user.role } };
+  }
+
+  /** Esqueci minha senha: perguntas sobre o gear equipado nos heróis da conta. */
+  @Public()
+  @Post("recover/start")
+  recoverStart(@Body() body: any, @Req() req: AppRequest) {
+    return this.auth.recoveryStart(String(body?.name || ""), req.ip || "");
+  }
+
+  @Public()
+  @Post("recover/answer")
+  recoverAnswer(@Body() body: any) {
+    return this.auth.recoveryAnswer(String(body?.id || ""), body?.answers);
   }
 
   @Post("password")

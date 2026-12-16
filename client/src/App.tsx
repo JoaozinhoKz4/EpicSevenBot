@@ -12,7 +12,7 @@ import GvgTab from "./components/gvg/GvgTab";
 import ArenaTab from "./components/arena/ArenaTab";
 import HistoryTab from "./components/history/HistoryTab";
 import Login from "./components/history/Login";
-import { ChangePasswordModal, ResetPassword, resetTokenFromUrl } from "./components/history/Password";
+import { ChangePasswordModal, RecoverPassword, ResetPassword, resetTokenFromUrl } from "./components/history/Password";
 import AdminTab from "./components/admin/AdminTab";
 import { PauseAnimationsButton } from "./components/SpineStage";
 import { SpotlightLayer } from "./components/Spotlight";
@@ -187,6 +187,7 @@ export default function App() {
     api("/api/auth/me").then(setAuth).catch(() => setAuth({ user: null, hasUsers: true, offline: true }));
   }, []);
   const [resetToken, setResetToken] = useState(resetTokenFromUrl);
+  const [recover, setRecover] = useState<string | null>(null); // nome digitado ao abrir "Esqueci minha senha"
   if (resetToken) {
     return (
       <ResetPassword
@@ -197,7 +198,12 @@ export default function App() {
     );
   }
   if (!auth) return <div className="app login-wait"><span className="spinner" /></div>;
-  if (!auth.user && !auth.offline) return <Login hasUsers={auth.hasUsers} onDone={(user) => setAuth({ user, hasUsers: true })} />;
+  if (!auth.user && !auth.offline && recover != null) {
+    return <RecoverPassword initialName={recover} onToken={(token) => { setRecover(null); setResetToken(token); }} onCancel={() => setRecover(null)} />;
+  }
+  if (!auth.user && !auth.offline) {
+    return <Login hasUsers={auth.hasUsers} onDone={(user) => setAuth({ user, hasUsers: true })} onForgot={(name: string) => setRecover(name || "")} />;
+  }
   return (
     <MainApp
       user={auth.user}

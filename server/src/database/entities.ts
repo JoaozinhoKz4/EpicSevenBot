@@ -46,6 +46,23 @@ export class PasswordReset {
   @Column({ type: "timestamptz", nullable: true }) usedAt: Date | null;
 }
 
+/**
+ * "Esqueci minha senha" pelo gear: cada tentativa guarda as respostas certas das perguntas (índice da
+ * alternativa) e o resultado. As tentativas das últimas horas contam para o limite por conta.
+ */
+@Entity("password_recoveries")
+export class PasswordRecovery {
+  @PrimaryGeneratedColumn("uuid") id: string;
+  @Index() @Column({ type: "uuid" }) userId: string;
+  @ManyToOne(() => User, { onDelete: "CASCADE" }) @JoinColumn({ name: "userId" }) user: Relation<User>;
+  @Column({ type: "jsonb" }) answers: number[];
+  @Column({ type: "varchar", length: 64, nullable: true }) ip: string | null;
+  @Index() @CreateDateColumn({ type: "timestamptz" }) createdAt: Date;
+  @Column({ type: "timestamptz" }) expiresAt: Date;
+  @Column({ type: "timestamptz", nullable: true }) answeredAt: Date | null;
+  @Column({ type: "boolean", nullable: true }) success: boolean | null;
+}
+
 /** gear.txt atual da conta (o export do Fribbels, como foi enviado). */
 @Entity("gear_files")
 export class GearFile {
@@ -217,6 +234,6 @@ export class UsageEvent {
 }
 
 export const ENTITIES = [
-  User, Session, PasswordReset, GearFile, UserHero, HeroExtras, ManualHero, ItemFix, HistorySnapshot,
+  User, Session, PasswordReset, PasswordRecovery, GearFile, UserHero, HeroExtras, ManualHero, ItemFix, HistorySnapshot,
   RtaDraft, GvgAttack, GvgDefense, ArenaDefense, ArenaRecord, UsageEvent,
 ];
