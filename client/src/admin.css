@@ -15,8 +15,7 @@
 .adm-top img, .adm-table img { width: 28px; height: 28px; border-radius: 50%; background: var(--panel2); object-fit: cover; }
 .adm-table img { width: 22px; height: 22px; vertical-align: middle; margin-right: 8px; }
 .adm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.adm-bar { height: 8px; background: var(--panel2); border-radius: 4px; overflow: hidden; }
-.adm-bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.adm-bar { background: var(--panel2); }
 .adm-top b { font-variant-numeric: tabular-nums; min-width: 2.5em; text-align: right; }
 .adm-table-wrap { overflow-x: auto; max-height: 520px; overflow-y: auto; }
 .adm-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }

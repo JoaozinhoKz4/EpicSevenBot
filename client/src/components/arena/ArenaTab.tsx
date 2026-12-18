@@ -4,8 +4,9 @@
 // os dados de GvG para os trios que estão dentro da defesa e a leitura dos kits.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, revealInPane } from "../../constants";
-import { ArtifactOptions, HeroFilter, Icon, Matchup, RateBar, Team } from "../gvg/GvgTab";
+import { ArtifactOptions, HeroFilter, Matchup, RateBar, Team } from "../gvg/GvgTab";
 import { bestFourth, keyOf, OWN_WEIGHT, rankAttacks } from "./arenaRank";
+import { HeroIcon } from "../../ui";
 
 const SEL_KEY = "e7arena-sel";
 const pct = (v, d = 1) => (v == null ? "–" : `${(v * 100).toFixed(d).replace(".", ",")}%`);
@@ -165,7 +166,7 @@ function GvgIdea({ idea, def, owned, kits, hero, pool, onUse }: any) {
         <span className="small">Trio da GvG:</span>
         <Team team={idea.trio.map(hero)} size={28} />
         {idea.left.length > 0 && (
-          <span className="small muted a-left">sobra {idea.left.map((c) => <Icon key={c} code={c} size={22} title={hero(c).name} />)} {idea.left.map((c) => hero(c).name).join(", ")}</span>
+          <span className="small muted a-left">sobra {idea.left.map((c) => <HeroIcon key={c} code={c} size={22} title={hero(c).name} />)} {idea.left.map((c) => hero(c).name).join(", ")}</span>
         )}
         <span className="grow" />
         {idea.rank ? <span className="chip small">GvG #{idea.rank} · segura {pct(idea.holdRate)}</span> : <span className="chip small">fora do top 50</span>}
@@ -191,7 +192,7 @@ function GvgIdea({ idea, def, owned, kits, hero, pool, onUse }: any) {
                       <div className="a-fourth">
                         {fourth.map((f) => (
                           <button key={f.code} className="a-fourth-item" onClick={() => onUse([...c.heroes.map((h) => h.code), f.code])} title="Usar esse time no registro">
-                            <Icon code={f.code} size={30} />
+                            <HeroIcon code={f.code} size={30} />
                             <span className="grow">{hero(f.code).name}</span>
                             <KitTag kit={f} />
                           </button>

@@ -1,0 +1,4 @@
+.hero { border-radius: 50%; background: #000; flex: none; object-fit: cover; vertical-align: middle; }
+.art { border-radius: 4px; background: #0005; flex: none; object-fit: cover; vertical-align: middle; }
+.empty { background: var(--panel); outline: 1px dashed var(--line); outline-offset: -1px; color: var(--muted); }
+.dim { filter: grayscale(1) brightness(.6); }

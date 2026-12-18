@@ -9,7 +9,8 @@ import { SetsInUse, StatStrip } from "../Results";
 import ExtrasEditor from "../ExtrasEditor";
 import { UpgradePanel } from "./UpgradePanel";
 import { openGearImport } from "../GearImport";
-import { ICON, className, elementName } from "../draft/draftLogic";
+import { className, elementName } from "../draft/draftLogic";
+import { HeroIcon, ProgressBar } from "../../ui";
 
 const OVERRIDE_KEY = "e7prioridade-manual";
 const HIDE_LOW_KEY = "e7prioridade-esconder3";
@@ -53,20 +54,11 @@ const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyl
 const fmtInt = (n) => (n == null ? "–" : Number(n).toLocaleString("pt-BR"));
 const level = (v) => (v >= 55 ? "good" : v >= 25 ? "mid" : "low");
 
-function Icon({ code, size = 40 }: any) {
-  const [err, setErr] = useState(false);
-  return err ? (
-    <span className="d-icon empty" style={{ width: size, height: size }}>?</span>
-  ) : (
-    <img className="d-icon" src={ICON(code)} alt="" width={size} height={size} loading="lazy" onError={() => setErr(true)} />
-  );
-}
-
 function Bar({ label, value }: any) {
   return (
     <div className="p-bar" title={`${label}: ${value} de 100`}>
       <span className="p-bar-label">{label}</span>
-      <span className="p-bar-track"><span className={`p-bar-fill ${level(value)}`} style={{ width: `${Math.max(2, value)}%` }} /></span>
+      <ProgressBar className="p-bar-track" tone={level(value)} value={value} minVisible={2} />
       <span className="p-bar-n">{value}</span>
     </div>
   );
@@ -88,7 +80,7 @@ function HeroDetail({ hero, tiers, manualTier, onMove, onExtras, stageRef, focus
         <span className={`p-stage-tier t-${shown}`}>{tierLabel(shown)}</span>
       </div>
       <div className="p-detail-head">
-        <Icon code={hero.code} size={36} />
+        <HeroIcon code={hero.code} size={36} />
         <div className="grow">
           <div className="p-detail-name">{hero.name}</div>
           <div className="muted small">
@@ -151,7 +143,7 @@ function HeroDetail({ hero, tiers, manualTier, onMove, onExtras, stageRef, focus
 function Tile({ hero, manual, selected, onSelect, focus }: any) {
   return (
     <button className={`p-tile ${selected ? "sel" : ""}`} onClick={() => onSelect(hero.code)} title={hero.why.map((w) => w.text).join("\n") || "Sem uso registrado"}>
-      <Icon code={hero.code} size={44} />
+      <HeroIcon code={hero.code} size={44} />
       <span className="p-tile-name">{hero.name}</span>
       <span className="p-tile-nums">
         <span className={`p-chip rta ${focus === "rta" ? "on" : ""}`} title="Nota no RTA">R {hero.rtaScore}</span>

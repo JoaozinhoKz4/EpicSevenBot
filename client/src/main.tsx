@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { TooltipProvider } from "./ui";
 import { applyMeta } from "./components/draft/draftLogic";
 import "./ui/tokens.css";
 import "./styles.css";
@@ -20,7 +21,9 @@ const wait = new Promise((r) => setTimeout(r, 1500));
 Promise.race([meta, wait]).finally(() =>
   createRoot(document.getElementById("root")).render(
     <StrictMode>
-      <App />
+      <TooltipProvider>
+        <App />
+      </TooltipProvider>
     </StrictMode>,
   ),
 );

@@ -3,9 +3,10 @@ import { api, revealInPane } from "../../constants";
 import SpineStage, { useAnimationsPaused } from "../SpineStage";
 import { spotlight } from "../Spotlight";
 import {
-  DEFAULT_SETUP, ELEMENT_PT, ICON, className, elementName, PHASES, actionFor, deriveState, phaseOf, takenSet, turnText,
+  DEFAULT_SETUP, ELEMENT_PT, className, elementName, PHASES, actionFor, deriveState, phaseOf, takenSet, turnText,
 } from "./draftLogic";
 import DraftHistory, { DraftResult } from "./DraftHistory";
+import { HeroIcon, ProgressBar } from "../../ui";
 
 const SAVE_KEY = "e7draft";
 
@@ -20,16 +21,6 @@ function loadSaved() {
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "–");
 const fmtInt = (n) => (n == null ? "–" : Number(n).toLocaleString("pt-BR"));
 const wpClass = (p) => (p >= 55 ? "good" : p <= 45 ? "bad" : "mid");
-
-function Icon({ code, size = 36, dim = false }: any) {
-  const [err, setErr] = useState(false);
-  if (!code) return <span className="d-icon empty" style={{ width: size, height: size }} />;
-  return err ? (
-    <span className="d-icon empty" style={{ width: size, height: size }}>?</span>
-  ) : (
-    <img className={`d-icon ${dim ? "dim" : ""}`} src={ICON(code)} alt="" width={size} height={size} loading="lazy" onError={() => setErr(true)} />
-  );
-}
 
 /* ---------------- Dados (temporada + atualização) ---------------- */
 
@@ -63,12 +54,9 @@ function DataBar({ status, info, season, setSeason, onUpdate }: any) {
         </button>
       </div>
       {job?.running && (
-        <div className="d-progress">
-          <div style={{ width: `${job.total ? (100 * job.done) / job.total : 3}%` }} />
-          <span className="small">
-            {job.total ? `Baixando heróis ${job.done}/${job.total}${job.current ? ` · ${job.current}` : ""}` : "Lendo a lista de heróis..."}
-          </span>
-        </div>
+        <ProgressBar className="d-progress" size="lg" tone="info" value={job.total ? (100 * job.done) / job.total : 0} minVisible={3} label="Download dos dados de RTA">
+          {job.total ? `Baixando heróis ${job.done}/${job.total}${job.current ? ` · ${job.current}` : ""}` : "Lendo a lista de heróis..."}
+        </ProgressBar>
       )}
       {!job?.running && job?.error && <p className="warn">Último download: {job.error}</p>}
     </section>
@@ -81,7 +69,7 @@ function Slot({ code, hero, label, tag, banned, onRemove, active, focused, onFoc
   return (
     <div className={`d-slot ${code ? "filled" : ""} ${active ? "active" : ""} ${banned ? "banned" : ""} ${focused ? "focused" : ""}`} onClick={code ? onFocus : undefined}>
       <span className="d-slot-n">{label}</span>
-      <Icon code={code} size={40} dim={banned} />
+      <HeroIcon code={code} size={40} dim={banned} />
       <div className="d-slot-txt">
         <div className="d-slot-name">{code ? hero?.name || code : active ? "Escolhendo..." : "–"}</div>
         {tag && <div className="d-slot-tag">{tag}</div>}
@@ -132,7 +120,7 @@ function TeamColumn({ side, s, ph, heroes, removeFrom, contrib }: any) {
         <span className="muted small">Pré-bans</span>
         {Array.from({ length: s.prebanCount }, (_, i) => (
           <span key={i} title={prebans[i] ? heroes.get(prebans[i])?.name || prebans[i] : "Pré-ban"} className={`d-preban ${ph.phase === "preban" && ph.turn === side && i === prebans.length ? "active" : ""}`}>
-            <Icon code={prebans[i]} size={30} dim />
+            <HeroIcon code={prebans[i]} size={30} dim />
             {prebans[i] && (
               <button className="icon tiny" title="Remover" onClick={() => removeFrom({ type: "preban", side, code: prebans[i] })}>×</button>
             )}
@@ -169,11 +157,18 @@ function TeamColumn({ side, s, ph, heroes, removeFrom, contrib }: any) {
 function WinBar({ p, label }: any) {
   if (p == null) return null;
   return (
-    <div className="d-winbar" title="Chance estimada pelo modelo com as estatísticas de RTA">
-      <div className="d-winbar-me" style={{ width: `${p}%` }}>{p.toFixed(1)}%</div>
-      <div className="d-winbar-opp">{(100 - p).toFixed(1)}%</div>
+    <ProgressBar
+      className="d-winbar"
+      fillClassName="d-winbar-me"
+      size="lg"
+      value={p}
+      label="Chance de vitória"
+      title="Chance estimada pelo modelo com as estatísticas de RTA"
+    >
+      <b>{p.toFixed(1)}%</b>
       <span className="d-winbar-label">{label}</span>
-    </div>
+      <b>{(100 - p).toFixed(1)}%</b>
+    </ProgressBar>
   );
 }
 
@@ -197,7 +192,7 @@ function SuggestionList({ items, onPick, showWin = true, owned }: any) {
       {items.map((h, i) => (
         <button key={h.code} className="d-sug" onClick={() => onPick(h.code)} title="Clique para escolher">
           <span className="d-rank">{i + 1}</span>
-          <Icon code={h.code} size={38} />
+          <HeroIcon code={h.code} size={38} />
           <div className="d-sug-body">
             <div className="d-sug-name">
               {h.name} {owned?.has(h.code) && <span className="tick" title="Na sua conta">✓</span>}
@@ -239,7 +234,7 @@ function Advice({ rec, ph, s, act, owned, heroes, filterLabel }: any) {
         {rec.pair && (
           <div className="d-pair">
             <span className="muted small">{meTurn ? "Melhor dupla:" : "Dupla mais forte para ele:"}</span>
-            {rec.pair.codes.map((c) => <Icon key={c} code={c} size={28} />)}
+            {rec.pair.codes.map((c) => <HeroIcon key={c} code={c} size={28} />)}
             <b>{rec.pair.names.join(" + ")}</b>
             <span className={`pct ${wpClass(meTurn ? rec.pair.winProb : 100 - rec.pair.winProb)}`}>
               {meTurn ? rec.pair.winProb : (100 - rec.pair.winProb).toFixed(1)}% p/ você
@@ -266,7 +261,7 @@ function Advice({ rec, ph, s, act, owned, heroes, filterLabel }: any) {
           {pb.myOptions.map((h, i) => (
             <button key={h.code} className={`d-sug ${s.postban.me === h.code ? "chosen" : ""}`} disabled={ph.phase !== "postban" || ph.turn !== "me"} onClick={() => act(h.code)}>
               <span className="d-rank">{i + 1}</span>
-              <Icon code={h.code} size={34} />
+              <HeroIcon code={h.code} size={34} />
               <div className="d-sug-body"><div className="d-sug-name">{h.name}</div><div className="muted small">pós-ban histórico {h.postbanRate ?? "–"}%</div></div>
               <span className={`d-sug-wp pct ${wpClass(h.myWinProb)}`}>{h.myWinProb}%</span>
             </button>
@@ -277,7 +272,7 @@ function Advice({ rec, ph, s, act, owned, heroes, filterLabel }: any) {
           {pb.theirOptions.map((h, i) => (
             <button key={h.code} className={`d-sug ${s.postban.opp === h.code ? "chosen" : ""}`} disabled={ph.phase !== "postban" || ph.turn !== "opp"} onClick={() => act(h.code)}>
               <span className="d-rank">{i + 1}</span>
-              <Icon code={h.code} size={34} />
+              <HeroIcon code={h.code} size={34} />
               <div className="d-sug-body"><div className="d-sug-name">{h.name}</div><div className="muted small">pós-ban histórico {h.postbanRate ?? "–"}%</div></div>
               <span className={`d-sug-wp pct ${wpClass(h.myWinProb)}`}>{h.myWinProb}%</span>
             </button>
@@ -334,7 +329,7 @@ function HeroGrid({ list, s, ph, act, owned, onlyOwned }: any) {
               onClick={() => a && act(h.code)}
               title={`${h.name}${h.element ? ` · ${elementName(h.element)}` : ""}${h.cls ? ` · ${className(h.cls)}` : ""}${h.known ? `\nWR ${h.wr}% · pick/ban ${h.presence}% · pré-ban ${h.prebanRate}%` : "\nsem dados nesta temporada"}`}
             >
-              <Icon code={h.code} size={44} dim={isTaken} />
+              <HeroIcon code={h.code} size={44} dim={isTaken} />
               <span className="d-tile-name">{h.name}</span>
               {h.known && <span className={`d-tile-wr pct ${wpClass(h.wr)}`}>{h.wr}%</span>}
               {owned.has(h.code) && <span className="tick">✓</span>}

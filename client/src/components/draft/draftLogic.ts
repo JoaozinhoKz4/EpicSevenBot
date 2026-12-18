@@ -2,7 +2,7 @@
 // assim "desfazer" é só remover a última ação.
 
 // Ícones servidos pelo próprio backend (com cache local).
-export const ICON = (code) => `/api/icon/${encodeURIComponent(code)}`;
+export { heroIconUrl as ICON } from "../../ui/HeroIcon";
 
 // Tipos do jogo. O servidor (/api/meta) completa estas listas com qualquer elemento/classe novo
 // que aparecer nos dados (applyMeta); o que ainda não tiver nome aparece com o nome cru.

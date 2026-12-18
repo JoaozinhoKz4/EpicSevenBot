@@ -24,12 +24,13 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
       "no-empty": ["error", { allowEmptyCatch: true }],
-      // Etapa 5: aviso; vira erro na etapa 6, quando os casos dinâmicos passam para os componentes de src/ui.
-      "react/forbid-dom-props": ["warn", { forbid: [{ propName: "style", message: "Use classes (CSS Modules/tokens) em vez de estilo inline." }] }],
+      // Estilo inline é erro, tanto em elementos (<div style>) quanto em componentes (<Foo style>).
+      "react/forbid-dom-props": ["error", { forbid: [{ propName: "style", message: "Use classes (CSS Modules/tokens) em vez de estilo inline." }] }],
+      "react/forbid-component-props": ["error", { forbid: [{ propName: "style", message: "Use classes (CSS Modules/tokens) em vez de estilo inline." }] }],
     },
   },
   {
     files: ["src/ui/ProgressBar.tsx"],
-    rules: { "react/forbid-dom-props": "off" },
+    rules: { "react/forbid-dom-props": "off", "react/forbid-component-props": "off" },
   },
 );

@@ -1,0 +1,7 @@
+.card { border: 1px solid var(--line); min-width: 0; }
+.panel { background: var(--panel); border-radius: var(--radius); padding: var(--space-4); }
+.inset { background: var(--panel2); border-radius: var(--radius-md); padding: var(--space-3); }
+.head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3); }
+.title { font-size: 15px; margin: 0; display: flex; align-items: center; gap: var(--space-2); flex: 1; }
+.step { background: var(--accent); color: var(--on-accent); border-radius: 50%; width: 22px; height: 22px; display: inline-grid; place-items: center; font-size: var(--fs-sm); font-weight: 700; }
+.actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }

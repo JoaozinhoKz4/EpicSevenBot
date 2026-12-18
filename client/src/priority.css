@@ -19,11 +19,7 @@ main.priority { max-width: 1320px; }
 .p-bars { display: grid; gap: 6px; }
 .p-bar { display: grid; grid-template-columns: 34px minmax(0, 1fr) 28px; gap: 8px; align-items: center; font-size: 12px; }
 .p-bar-label { color: var(--muted); font-weight: 600; }
-.p-bar-track { height: 8px; background: var(--panel); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
-.p-bar-fill { display: block; height: 100%; border-radius: 999px; transition: width .5s ease; }
-.p-bar-fill.good { background: var(--good); }
-.p-bar-fill.mid { background: var(--warn); }
-.p-bar-fill.low { background: #59607a; }
+.p-bar-track { background: var(--panel); border: 1px solid var(--line); }
 .p-bar-n { text-align: right; font-variant-numeric: tabular-nums; }
 
 .p-why { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 12px; }
