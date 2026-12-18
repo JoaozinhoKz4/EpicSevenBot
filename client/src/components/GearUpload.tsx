@@ -1,6 +1,10 @@
 import { useRef, useState } from "react";
 import { SET_PT, SLOT_PT } from "../constants";
 import { gearApi } from "../api";
+import styles from "./GearUpload.module.css";
+import { bindStyles } from "../ui";
+
+const cx = bindStyles(styles);
 
 export default function GearUpload({ gear, onLoaded }: any) {
   const input = useRef(null);
@@ -26,7 +30,7 @@ export default function GearUpload({ gear, onLoaded }: any) {
   return (
     <>
       <div
-        className={`drop ${over ? "over" : ""}`}
+        className={cx(`drop ${over ? "over" : ""}`)}
         onClick={() => input.current?.click()}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
@@ -35,22 +39,22 @@ export default function GearUpload({ gear, onLoaded }: any) {
         Arraste aqui o <b>gear.txt</b> do Fribbels/scanner ou clique para escolher
         <input ref={input} type="file" accept=".txt,.json" hidden onChange={(e) => upload(e.target.files[0])} />
       </div>
-      <div className="chips">
-        {status === "loading" && <span className="muted small"><span className="spinner" /> Lendo arquivo...</span>}
-        {status && status !== "loading" && <span className="err">{status}</span>}
-        {!status && !gear?.total && <span className="muted small">Nenhum arquivo carregado.</span>}
+      <div className={cx("chips")}>
+        {status === "loading" && <span className={cx("muted small")}><span className={cx("spinner")} /> Lendo arquivo...</span>}
+        {status && status !== "loading" && <span className={cx("err")}>{status}</span>}
+        {!status && !gear?.total && <span className={cx("muted small")}>Nenhum arquivo carregado.</span>}
         {!status && gear?.total > 0 && (
           <>
-            {hist?.saved && <span className="chip hist-ok">✓ Guardado no histórico</span>}
-            {hist?.duplicate && <span className="chip">Igual a uma importação do histórico</span>}
-            <span className="chip">Arquivo <b>{gear.file}</b></span>
-            <span className="chip">Itens <b>{gear.total}</b></span>
-            <span className="chip">+15 <b>{gear.plus15}</b></span>
-            <span className="chip">Equipados <b>{gear.equipped}</b></span>
-            {gear.owned?.length > 0 && <span className="chip">Heróis na conta <b>{gear.owned.length}</b></span>}
-            {gear.skipped > 0 && <span className="chip">Ignorados <b>{gear.skipped}</b></span>}
-            {Object.entries<number>(gear.bySlot).map(([s, n]) => <span key={s} className="chip">{SLOT_PT[s]} <b>{n}</b></span>)}
-            {sets.map(([s, n]) => <span key={s} className="chip">{SET_PT[s] || s} <b>{n}</b></span>)}
+            {hist?.saved && <span className={cx("chip hist-ok")}>✓ Guardado no histórico</span>}
+            {hist?.duplicate && <span className={cx("chip")}>Igual a uma importação do histórico</span>}
+            <span className={cx("chip")}>Arquivo <b>{gear.file}</b></span>
+            <span className={cx("chip")}>Itens <b>{gear.total}</b></span>
+            <span className={cx("chip")}>+15 <b>{gear.plus15}</b></span>
+            <span className={cx("chip")}>Equipados <b>{gear.equipped}</b></span>
+            {gear.owned?.length > 0 && <span className={cx("chip")}>Heróis na conta <b>{gear.owned.length}</b></span>}
+            {gear.skipped > 0 && <span className={cx("chip")}>Ignorados <b>{gear.skipped}</b></span>}
+            {Object.entries<number>(gear.bySlot).map(([s, n]) => <span key={s} className={cx("chip")}>{SLOT_PT[s]} <b>{n}</b></span>)}
+            {sets.map(([s, n]) => <span key={s} className={cx("chip")}>{SET_PT[s] || s} <b>{n}</b></span>)}
           </>
         )}
       </div>

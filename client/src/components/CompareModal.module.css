@@ -1,0 +1,12 @@
+.cmp-card { max-width: 900px; width: 95vw; max-height: 90vh; overflow: auto; }
+.cmp-side h3 { margin: 14px 0 6px; }
+.cmp-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; margin-bottom: 6px; }
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cmp-table th, .cmp-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cmp-table tr:global(.same) td { opacity: 0.6; }
+.cmp-table .diff-cell { font-weight: 600; }
+.cmp-sub { margin-right: 8px; white-space: nowrap; }
+@media (max-width: 640px) {  .cmp-table { font-size: 12px; }
+  .cmp-table th:nth-child(4), .cmp-table td:nth-child(4) { min-width: 120px; }
+
+}

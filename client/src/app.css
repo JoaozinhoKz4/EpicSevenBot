@@ -1,37 +1,19 @@
-/* Casca do app: marca, importação de gear no cabeçalho, modal e página inicial */
+/* Casca do app: marca, importação de gear no cabeçalho e textos das janelas (o Modal fica em ui/Modal) */
 .brand-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; padding: 2px 4px; }
 .brand-btn:hover .brand-mark { transform: rotate(45deg); }
 .brand-btn:focus-visible { outline: 2px solid var(--accent); }
 .brand-mark { transition: transform .3s ease; display: inline-block; }
 
-.gear-head { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; max-width: 320px; text-align: left; }
-.gear-head-ico { font-size: 15px; line-height: 1; }
-.gear-head-txt { display: grid; line-height: 1.2; min-width: 0; }
-.gear-head-txt b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gear-head-txt .muted { font-size: 11px; }
-.gear-head.ok .gear-head-ico { color: var(--good); }
-.gear-head.missing { border-color: var(--accent); color: var(--accent); animation: gear-pulse 2.4s ease-in-out infinite; }
-.gear-head.loading { visibility: hidden; }
-@keyframes gear-pulse { 0%, 100% { box-shadow: 0 0 0 0 #6aa8ff00; } 50% { box-shadow: 0 0 0 4px #6aa8ff33; } }
-
 button.linkish { all: unset; color: var(--accent); cursor: pointer; text-decoration: underline; }
 
-.modal { position: fixed; inset: 0; z-index: 60; background: #070910b3; backdrop-filter: blur(3px); display: grid; place-items: center; padding: 16px; animation: modal-fade .18s ease; }
-.modal-card { width: min(620px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: var(--radius); padding: 18px; box-shadow: 0 20px 60px #0009; animation: modal-pop .22s cubic-bezier(.2, .9, .3, 1.2); }
-.modal-head { display: flex; align-items: center; gap: 8px; }
-.modal-head h2 { margin: 0; flex: 1; }
 .modal-sub { margin: 6px 0 14px; }
-.modal-card .drop { padding: 34px 18px; }
 .modal-ok { color: var(--good); margin: 10px 0 0; font-weight: 600; }
 .modal-foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-@keyframes modal-fade { from { opacity: 0; } }
-@keyframes modal-pop { from { opacity: 0; transform: translateY(10px) scale(.97); } }
 
 main.home { max-width: 1080px; }
 
 @media (max-width: 640px) {
   header { padding: 12px 16px; gap: 10px; }
-  .gear-head { max-width: 100%; }
 }
 
 /* Filtros de status (aba Builds) */
@@ -51,57 +33,12 @@ main.home { max-width: 1080px; }
 .x-pill.on { background: #1d2c44; }
 .hero-extras { border-top: 1px solid var(--line); padding: 12px; background: var(--panel); border-radius: 0 0 var(--radius) var(--radius); animation: modal-fade .2s ease; }
 
-/* Gear manual */
-.mg-card { width: min(1100px, 100%); }
-.mg-body { display: grid; grid-template-columns: 220px 1fr; gap: 14px; min-height: 0; }
-.mg-side { display: flex; flex-direction: column; gap: 4px; }
-.mg-found { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
-.mg-hero { display: flex; align-items: center; gap: 6px; text-align: left; padding: 4px 8px; }
-.mg-hero img, .mg-face { width: 28px; height: 28px; border-radius: 50%; }
-.mg-hero.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel2)); }
-.mg-main { min-width: 0; }
-.mg-slots { align-items: start; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; max-height: 60vh; overflow: auto; }
-.mg-slot { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; background: var(--panel2); }
-.mg-slot.none { opacity: .75; }
-.mg-slot-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-.mg-slot-head img { width: 22px; height: 22px; }
-.mg-modes { display: inline-flex; gap: 2px; }
-.mg-modes button { padding: 2px 6px; font-size: 12px; }
-.mg-modes button.on { border-color: var(--accent); color: var(--accent); }
-.mg-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.mg-form label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 2px; }
-.mg-pair { display: flex; gap: 4px; }
-.mg-pair select { flex: 1; min-width: 0; }
-.mg-pair input { width: 70px; }
-.mg-line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.mg-line img { width: 16px; height: 16px; }
-.mg-chosen { padding: 4px 6px; border: 1px solid var(--good); border-radius: 8px; margin-bottom: 6px; }
-.mg-inv-list { display: flex; flex-direction: column; gap: 3px; max-height: 220px; overflow: auto; }
-.mg-inv-item { text-align: left; padding: 4px 6px; display: flex; flex-direction: column; }
-.mg-inv-item.on { border-color: var(--good); }
-.mg-who { margin-top: 1px; }
-@media (max-width: 760px) { .mg-body { grid-template-columns: 1fr; } }
-.mg-share { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding: 10px; border: 1px dashed var(--line); border-radius: var(--radius); }
-.mg-share textarea { font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px; resize: vertical; word-break: break-all; }
-
 /* Reforja (lv85 -> 90): dica na build, selo na peça e ganho em cada sub. */
 .reforge-tip { margin: 6px 0; padding: 6px 10px; border: 1px dashed var(--accent); border-radius: 8px; font-size: 13px; }
 .reforge-badge { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 11px; }
 .reforge-gain { color: var(--accent); font-size: 12px; }
-.cmp-card { max-width: 900px; width: 95vw; max-height: 90vh; overflow: auto; }
-.cmp-side h3 { margin: 14px 0 6px; }
-.cmp-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; margin-bottom: 6px; }
-.cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.cmp-table th, .cmp-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.cmp-table tr.same td { opacity: 0.6; }
-.cmp-table .diff-cell { font-weight: 600; }
-.cmp-sub { margin-right: 8px; white-space: nowrap; }
 .up { color: #3fa66b; }
 .down { color: #d0604b; }
-@media (max-width: 640px) {
-  .cmp-table { font-size: 12px; }
-  .cmp-table th:nth-child(4), .cmp-table td:nth-child(4) { min-width: 120px; }
-}
 
 /* Cabeçalho: marca e ícones das abas */
 .brand { display: inline-flex; align-items: center; gap: 8px; letter-spacing: .01em; }
