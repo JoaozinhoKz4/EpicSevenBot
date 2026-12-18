@@ -1,0 +1,12 @@
+.gear-head { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; max-width: 320px; text-align: left; }
+.gear-head-ico { font-size: 15px; line-height: 1; }
+.gear-head-txt { display: grid; line-height: 1.2; min-width: 0; }
+.gear-head-txt b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gear-head-txt :global(.muted) { font-size: 11px; }
+.gear-head:global(.ok) .gear-head-ico { color: var(--good); }
+.gear-head:global(.missing) { border-color: var(--accent); color: var(--accent); animation: gear-pulse 2.4s ease-in-out infinite; }
+.gear-head:global(.loading) { visibility: hidden; }
+@media (max-width: 640px) {  .gear-head { max-width: 100%; }
+
+}
+@keyframes gear-pulse { 0%, 100% { box-shadow: 0 0 0 0 #6aa8ff00; } 50% { box-shadow: 0 0 0 4px #6aa8ff33; } }

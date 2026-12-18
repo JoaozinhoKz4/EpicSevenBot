@@ -4,11 +4,15 @@
 // Clique ou Esc pulam direto para o fim.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import SpineStage, { useAnimationsPaused } from "./SpineStage";
+import styles from "./Spotlight.module.css";
+import { bindStyles } from "../ui";
+
+const cx = bindStyles(styles);
 
 const HOLD_MS = 1100; // tempo parado no centro
 const FLY_MS = 650; // viagem até o palco
 
-let current = null; // { id, code, name, target }
+let current: any = null; // { id, code, name, target }
 let seq = 0;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
@@ -16,7 +20,7 @@ const emit = () => listeners.forEach((fn) => fn());
 /**
  * Abre o destaque. `target` é o elemento do palco final (ou uma função que o devolve).
  */
-export function spotlight(code, { name = "", target = null } = {}) {
+export function spotlight(code: string, { name = "", target = null }: { name?: string; target?: (() => Element | null) | null } = {}) {
   if (!code) return;
   current = { id: ++seq, code, name, target };
   emit();
@@ -45,16 +49,16 @@ export function useSpotlightOnChange(code, name, targetRef, enabled = true) {
 export function SpotlightLayer() {
   const cur = useCurrent();
   const paused = useAnimationsPaused();
-  const card = useRef(null);
-  const backdrop = useRef(null);
+  const card = useRef<any>(null);
+  const backdrop = useRef<any>(null);
   const [phase, setPhase] = useState("in"); // in | fly
 
   useEffect(() => {
     if (!cur) return undefined;
     if (paused) { current = null; emit(); return undefined; }
     setPhase("in");
-    let anim = null;
-    let hidden = null;
+    let anim: any = null;
+    let hidden: any = null;
     const finish = () => {
       if (hidden) hidden.style.visibility = "";
       if (current?.id === cur.id) { current = null; emit(); }
@@ -95,11 +99,11 @@ export function SpotlightLayer() {
 
   if (!cur || paused) return null;
   return (
-    <div className="spot" aria-hidden="true">
-      <div ref={backdrop} className="spot-backdrop" />
-      <div ref={card} className={`spot-card ${phase}`} onClick={() => { current = null; emit(); }}>
-        <SpineStage key={cur.id} code={cur.code} className="spot-stage" />
-        {cur.name && <span className="spot-name">{cur.name}</span>}
+    <div className={cx("spot")} aria-hidden="true">
+      <div ref={backdrop} className={cx("spot-backdrop")} />
+      <div ref={card} className={cx(`spot-card ${phase}`)} onClick={() => { current = null; emit(); }}>
+        <SpineStage key={cur.id} code={cur.code} className={cx("spot-stage")} />
+        {cur.name && <span className={cx("spot-name")}>{cur.name}</span>}
       </div>
     </div>
   );

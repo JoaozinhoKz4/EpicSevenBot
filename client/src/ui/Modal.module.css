@@ -1,3 +1,4 @@
+@layer ui {
 .overlay { position: fixed; inset: 0; z-index: 200; background: #0b1020cc; animation: fade .15s ease-out; }
 .content {
   position: fixed;
@@ -30,3 +31,4 @@
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: translate(-50%, -48%) scale(.97); } }
 @media (prefers-reduced-motion: reduce) { .overlay, .content { animation: none; } }
+}

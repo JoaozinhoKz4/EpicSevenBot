@@ -4,11 +4,15 @@ import { MAIN_OPTS, SET_PT, SLOT_PT, STATS, STAT_PT, fmt, mainsText, setsText } 
 import ExtrasEditor, { bonusText } from "./ExtrasEditor";
 import { openManualGear } from "./ManualGear";
 import { gearApi } from "../api";
+import styles from "./SelectedHeroes.module.css";
+import { Button, Input, Select, bindStyles } from "../ui";
+
+const cx = bindStyles(styles);
 
 export default function SelectedHeroes({ targets, setTargets, owned }: any) {
-  const [open, setOpen] = useState(null);
-  const [extrasOpen, setExtrasOpen] = useState(null);
-  const [extrasInfo, setExtrasInfo] = useState({}); // code -> resposta de /api/extras
+  const [open, setOpen] = useState<any>(null);
+  const [extrasOpen, setExtrasOpen] = useState<any>(null);
+  const [extrasInfo, setExtrasInfo] = useState<Record<string, any>>({}); // code -> resposta de /api/extras
 
   // Artefato/imprint/EE salvos (podem ter sido escolhidos na aba Prioridades).
   const codes = targets.map((t) => t.code).join(",");
@@ -29,7 +33,7 @@ export default function SelectedHeroes({ targets, setTargets, owned }: any) {
     } catch { /* mantém o que estava */ }
   }
 
-  if (!targets.length) return <p className="muted small">Nenhum herói selecionado.</p>;
+  if (!targets.length) return <p className={cx("muted small")}>Nenhum herói selecionado.</p>;
 
   const update = (i, patch) => setTargets((ts) => ts.map((t, j) => (j === i ? { ...t, ...patch } : t)));
   const move = (i, d) =>
@@ -43,50 +47,50 @@ export default function SelectedHeroes({ targets, setTargets, owned }: any) {
   const remove = (i) => setTargets((ts) => ts.filter((_, j) => j !== i));
 
   return (
-    <div className="selected">
-      <p className="muted small">A ordem é a prioridade: o primeiro herói escolhe os itens primeiro e um item não se repete entre heróis.</p>
+    <div className={cx("selected")}>
+      <p className={cx("muted small")}>A ordem é a prioridade: o primeiro herói escolhe os itens primeiro e um item não se repete entre heróis.</p>
       {targets.map((t, i) => (
-        <div key={t.code} className={`hero ${open === t.code ? "open" : ""}`}>
-          <div className="hero-head">
-            <span className="muted">{i + 1}.</span>
+        <div key={t.code} className={cx(`hero ${open === t.code ? "open" : ""}`)}>
+          <div className={cx("hero-head")}>
+            <span className={cx("muted")}>{i + 1}.</span>
             {t.icon && <img src={t.icon} alt="" />}
-            <div className="grow">
-              <div className="name">{t.name}</div>
-              <div className="muted small">{setsText(t)} · {mainsText(t)}</div>
-              <button
-                className={`x-pill ${extrasInfo[t.code]?.label ? "set" : ""} ${extrasOpen === t.code ? "on" : ""}`}
+            <div className={cx("grow")}>
+              <div className={cx("name")}>{t.name}</div>
+              <div className={cx("muted small")}>{setsText(t)} · {mainsText(t)}</div>
+              <Button
+                className={cx(`x-pill ${extrasInfo[t.code]?.label ? "set" : ""} ${extrasOpen === t.code ? "on" : ""}`)}
                 onClick={() => setExtrasOpen(extrasOpen === t.code ? null : t.code)}
                 title="Artefato, imprint, EE e outros bônus fora do gear. Entram no cálculo das builds."
               >
                 <span aria-hidden="true">◈</span>
                 {extrasInfo[t.code]?.label || (t.source === "samuh" ? "Artefato, imprint e EE: usando os da build do Samuh · trocar" : "+ Artefato, imprint e EE")}
-              </button>
+              </Button>
             </div>
-            {owned.has(t.code) && <span className="badge">na sua conta</span>}
+            {owned.has(t.code) && <span className={cx("badge")}>na sua conta</span>}
             <FilterChips t={t} />
-            <span className={`badge ${t.source === "samuh" ? "ref" : "man"}`}>{t.source === "samuh" ? "Build do Samuh" : "Alvo manual"}</span>
-            <button className="icon" onClick={() => openManualGear(t.code)} title="Cadastrar à mão o equipamento atual (para herói que o gear.txt ainda não traz)">✎ Gear</button>
-            <button className="icon" onClick={() => setOpen(open === t.code ? null : t.code)}>{open === t.code ? "Fechar" : "Ajustar"}</button>
-            <button className="icon" onClick={() => move(i, -1)} title="Subir">▲</button>
-            <button className="icon" onClick={() => move(i, 1)} title="Descer">▼</button>
-            <button className="icon" onClick={() => remove(i)} title="Remover">✕</button>
+            <span className={cx(`badge ${t.source === "samuh" ? "ref" : "man"}`)}>{t.source === "samuh" ? "Build do Samuh" : "Alvo manual"}</span>
+            <Button size="icon" onClick={() => openManualGear(t.code)} title="Cadastrar à mão o equipamento atual (para herói que o gear.txt ainda não traz)">✎ Gear</Button>
+            <Button size="icon" onClick={() => setOpen(open === t.code ? null : t.code)}>{open === t.code ? "Fechar" : "Ajustar"}</Button>
+            <Button size="icon" onClick={() => move(i, -1)} title="Subir">▲</Button>
+            <Button size="icon" onClick={() => move(i, 1)} title="Descer">▼</Button>
+            <Button size="icon" onClick={() => remove(i)} title="Remover">✕</Button>
           </div>
           {extrasOpen === t.code && (
-            <div className="hero-extras">
+            <div className={cx("hero-extras")}>
               <ExtrasEditor
                 code={t.code}
                 suggest={t.artifact}
                 fallback={t.source === "samuh" && !extrasInfo[t.code]?.selected ? bonusText(t.bonus) : ""}
                 onSaved={(info) => extrasSaved(t.code, info)}
               />
-              <p className="muted small x-note">
+              <p className={cx("muted small x-note")}>
                 Salvo para este herói: entra no cálculo ao clicar em <b>Gerar builds</b> e também nos status da aba Prioridades.
               </p>
             </div>
           )}
           {open === t.code && (
-            <div className="hero-open">
-              <SpineStage code={t.code} className="edit-stage" />
+            <div className={cx("hero-open")}>
+              <SpineStage code={t.code} className={cx("edit-stage")} />
               <TargetEditor t={t} onChange={(patch) => update(i, patch)} />
             </div>
           )}
@@ -113,38 +117,38 @@ function TargetEditor({ t, onChange }: any) {
   };
 
   return (
-    <div className="hero-body">
-      <div className="grid2">
-        <div className="box">
+    <div className={cx("hero-body")}>
+      <div className={cx("grid2")}>
+        <div className={cx("box")}>
           <h4>Sets exigidos</h4>
           {sets.map((s, r) => (
-            <div className="row" key={r}>
-              <select value={s.set} onChange={(e) => changeSet(r, { set: e.target.value, pieces: s.pieces || 2 })}>
+            <div className={cx("row")} key={r}>
+              <Select value={s.set} onChange={(e) => changeSet(r, { set: e.target.value, pieces: s.pieces || 2 })}>
                 <option value="">—</option>
                 {Object.entries(SET_PT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
-              <select value={s.pieces} onChange={(e) => changeSet(r, { pieces: +e.target.value })}>
+              </Select>
+              <Select value={s.pieces} onChange={(e) => changeSet(r, { pieces: +e.target.value })}>
                 {[2, 4, 6].map((p) => <option key={p}>{p}</option>)}
-              </select>
-              <span className="muted small">peças</span>
+              </Select>
+              <span className={cx("muted small")}>peças</span>
             </div>
           ))}
-          <h4 className="mains-title">Status principal</h4>
+          <h4 className={cx("mains-title")}>Status principal</h4>
           {["necklace", "ring", "boots"].map((slot) => (
-            <div className="row" key={slot}>
-              <span className="mains-slot">{SLOT_PT[slot]}</span>
-              <select
+            <div className={cx("row")} key={slot}>
+              <span className={cx("mains-slot")}>{SLOT_PT[slot]}</span>
+              <Select
                 value={t.mains?.[slot]?.[0] || ""}
                 onChange={(e) => onChange({ mains: { ...(t.mains || {}), [slot]: e.target.value ? [e.target.value] : [] } })}
               >
                 <option value="">qualquer</option>
                 {MAIN_OPTS[slot].map((m) => <option key={m} value={m}>{STAT_PT[m]}</option>)}
-              </select>
+              </Select>
             </div>
           ))}
         </div>
 
-        <div className="box">
+        <div className={cx("box")}>
           <h4>Status: base e {t.ref ? "referência" : "peso"}</h4>
           <table>
             <thead>
@@ -157,7 +161,7 @@ function TargetEditor({ t, onChange }: any) {
                   <td>{fmt(s, t.base?.[s])}</td>
                   <td>
                     {t.ref ? fmt(s, t.ref[s]) : (
-                      <input type="number" step="0.1" value={t.weights?.[s] ?? ""} placeholder="peso"
+                      <Input type="number" step="0.1" value={t.weights?.[s] ?? ""} placeholder="peso"
                         onChange={(e) => onChange({ weights: setField(t.weights, s, numOrNull(e.target.value)) })} />
                     )}
                   </td>
@@ -189,7 +193,7 @@ const FILTER_SHORT = { atk: "Atq", hp: "Vida", def: "Def", spd: "Vel", chc: "Cr�
 const isPctStat = (k) => ["chc", "chd", "eff", "efr"].includes(k);
 
 function filterList(t) {
-  const out = [];
+  const out: any[] = [];
   for (const k of [...STATS, ...Object.keys(DERIVED_PT)]) {
     const lo = t.min?.[k], hi = t.max?.[k];
     if (lo == null && hi == null) continue;
@@ -203,33 +207,33 @@ function filterList(t) {
 function FilterChips({ t }: any) {
   const list = filterList(t);
   if (!list.length) return null;
-  return <span className="badge filt" title={`Filtros: ${list.join(", ")}`}>⧩ {list.length > 2 ? `${list.slice(0, 2).join(" · ")} +${list.length - 2}` : list.join(" · ")}</span>;
+  return <span className={cx("badge filt")} title={`Filtros: ${list.join(", ")}`}>⧩ {list.length > 2 ? `${list.slice(0, 2).join(" · ")} +${list.length - 2}` : list.join(" · ")}</span>;
 }
 
 function StatFilters({ t, onChange }: any) {
   const n = filterList(t).length;
   const row = (k, label, hint?) => (
-    <div className="f-row" key={k} title={hint}>
+    <div className={cx("f-row")} key={k} title={hint}>
       <span>{label}</span>
-      <input type="number" placeholder="mín." value={t.min?.[k] ?? ""} onChange={(e) => onChange({ min: setField(t.min, k, numOrNull(e.target.value)) })} />
-      <input type="number" placeholder="máx." value={t.max?.[k] ?? ""} onChange={(e) => onChange({ max: setField(t.max, k, numOrNull(e.target.value)) })} />
+      <Input type="number" placeholder="mín." value={t.min?.[k] ?? ""} onChange={(e) => onChange({ min: setField(t.min, k, numOrNull(e.target.value)) })} />
+      <Input type="number" placeholder="máx." value={t.max?.[k] ?? ""} onChange={(e) => onChange({ max: setField(t.max, k, numOrNull(e.target.value)) })} />
     </div>
   );
   return (
-    <div className="box f-box">
+    <div className={cx("box f-box")}>
       <h4>
-        Filtros de status <span className="muted small">builds fora destes limites são descartadas (status finais, com sets e bônus)</span>
-        {n > 0 && <button className="icon f-clear" onClick={() => onChange({ min: {}, max: {} })}>Limpar {n} filtro(s)</button>}
+        Filtros de status <span className={cx("muted small")}>builds fora destes limites são descartadas (status finais, com sets e bônus)</span>
+        {n > 0 && <Button size="icon" className={cx("f-clear")} onClick={() => onChange({ min: {}, max: {} })}>Limpar {n} filtro(s)</Button>}
       </h4>
-      <div className="f-cols">
-        <div className="f-col">
-          <div className="f-row f-head"><span>Status</span><span>Mínimo</span><span>Máximo</span></div>
+      <div className={cx("f-cols")}>
+        <div className={cx("f-col")}>
+          <div className={cx("f-row f-head")}><span>Status</span><span>Mínimo</span><span>Máximo</span></div>
           {STATS.map((s) => row(s, `${STAT_PT[s]}${isPctStat(s) ? " %" : ""}`))}
         </div>
-        <div className="f-col">
-          <div className="f-row f-head"><span>Métrica</span><span>Mínimo</span><span>Máximo</span></div>
+        <div className={cx("f-col")}>
+          <div className={cx("f-row f-head")}><span>Métrica</span><span>Mínimo</span><span>Máximo</span></div>
           {Object.entries(DERIVED_PT).map(([k, label]) => row(k, label, DERIVED_HINT[k]))}
-          <p className="muted small f-tip">Ex.: velocidade mínima 200 e chance crítica mínima 100 para um DPS, ou EHP mínimo 40.000 para um tanque.</p>
+          <p className={cx("muted small f-tip")}>Ex.: velocidade mínima 200 e chance crítica mínima 100 para um DPS, ou EHP mínimo 40.000 para um tanque.</p>
         </div>
       </div>
     </div>

@@ -4,13 +4,17 @@
 // Cada palco usa um contexto WebGL: só existe enquanto está visível na tela, e há um teto.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { catalogApi } from "../api";
+import styles from "./SpineStage.module.css";
+import { Button, bindStyles } from "../ui";
+
+const cx = bindStyles(styles);
 
 const MAX_LIVE = 8;
 const PAUSE_KEY = "e7anim-pausadas";
 const live = new Set<any>(); // players montados
 
-let runtimeLoad = null;
-let manifestLoad = null;
+let runtimeLoad: any = null;
+let manifestLoad: any = null;
 
 function loadRuntime() {
   if (window.spine?.SpinePlayer) return Promise.resolve(true);
@@ -65,9 +69,9 @@ export function useAnimationsPaused() {
 export function PauseAnimationsButton() {
   const p = useAnimationsPaused();
   return (
-    <button className="anim-toggle" onClick={() => setAnimationsPaused(!p)} title="Vale para todos os personagens e fica salvo neste navegador.">
+    <Button className={cx("anim-toggle")} onClick={() => setAnimationsPaused(!p)} title="Vale para todos os personagens e fica salvo neste navegador.">
       {p ? "▶ Retomar animações" : "❚❚ Pausar animações"}
-    </button>
+    </Button>
   );
 }
 
@@ -88,7 +92,7 @@ function dispose(player, host) {
  */
 /** A altura do palco vem do CSS: a classe passada em className (ex.: .d-stage) define o tamanho. */
 export default function SpineStage({ code, className = "" }: any) {
-  const box = useRef(null);
+  const box = useRef<any>(null);
   const [visible, setVisible] = useState(false);
   const [state, setState] = useState("loading"); // loading | ok | none
 
@@ -103,7 +107,7 @@ export default function SpineStage({ code, className = "" }: any) {
   useEffect(() => {
     if (!visible || !code) return undefined;
     let alive = true;
-    let player = null;
+    let player: any = null;
     const host = document.createElement("div");
     host.className = "spine-host";
     setState("loading");
@@ -146,8 +150,8 @@ export default function SpineStage({ code, className = "" }: any) {
   }, [visible, code]);
 
   return (
-    <div ref={box} className={`spine-stage ${state} ${className}`}>
-      {state !== "ok" && code && <img className="spine-fallback" src={`/api/icon/${encodeURIComponent(code)}`} alt="" loading="lazy" />}
+    <div ref={box} className={cx(`spine-stage ${state} ${className}`)}>
+      {state !== "ok" && code && <img className={cx("spine-fallback")} src={`/api/icon/${encodeURIComponent(code)}`} alt="" loading="lazy" />}
     </div>
   );
 }

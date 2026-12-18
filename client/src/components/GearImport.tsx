@@ -3,6 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import GearUpload from "./GearUpload";
 import { openManualGear } from "./ManualGear";
+import { Button, Modal, bindStyles } from "../ui";
+import styles from "./GearImport.module.css";
+
+const cx = bindStyles(styles);
 
 const OPEN_EVENT = "e7-open-gear-import";
 export const openGearImport = () => window.dispatchEvent(new Event(OPEN_EVENT));
@@ -11,18 +15,18 @@ export const openGearImport = () => window.dispatchEvent(new Event(OPEN_EVENT));
 export function GearHeader({ gear, loaded }: any) {
   const has = gear?.total > 0;
   return (
-    <button className={`gear-head ${has ? "ok" : "missing"} ${loaded ? "" : "loading"}`} onClick={openGearImport}
+    <Button className={cx(`gear-head ${has ? "ok" : "missing"} ${loaded ? "" : "loading"}`)} onClick={openGearImport}
       title={has ? "Trocar o arquivo de gear" : "Importar o gear.txt do Fribbels"}>
-      <span className="gear-head-ico" aria-hidden="true">{has ? "▣" : "⇪"}</span>
+      <span className={cx("gear-head-ico")} aria-hidden="true">{has ? "▣" : "⇪"}</span>
       {has ? (
-        <span className="gear-head-txt">
+        <span className={cx("gear-head-txt")}>
           <b>{gear.file}</b>
-          <span className="muted">{gear.total} itens · {gear.owned?.length || 0} heróis{gear.manual?.length > 0 ? ` · ${gear.manual.length} manual` : ""}</span>
+          <span className={cx("muted")}>{gear.total} itens · {gear.owned?.length || 0} heróis{gear.manual?.length > 0 ? ` · ${gear.manual.length} manual` : ""}</span>
         </span>
       ) : (
-        <span className="gear-head-txt"><b>Importar gear.txt</b></span>
+        <span className={cx("gear-head-txt")}><b>Importar gear.txt</b></span>
       )}
-    </button>
+    </Button>
   );
 }
 
@@ -33,7 +37,7 @@ export function GearHeader({ gear, loaded }: any) {
 export function GearModal({ gear, loaded, tab, onLoaded }: any) {
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
-  const closeTimer = useRef(null);
+  const closeTimer = useRef<any>(null);
 
   useEffect(() => {
     const fn = () => { setDone(false); setOpen(true); };
@@ -51,51 +55,40 @@ export function GearModal({ gear, loaded, tab, onLoaded }: any) {
     setOpen(true);
   }, [loaded, tab, gear?.total]);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const esc = (e) => { if (e.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [open]);
-
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 
-  if (!open) return null;
+  const footer = (
+    <>
+      <span className={cx("muted small")}>{gear?.total > 0 ? "Enviar outro arquivo substitui o atual." : "Dá para importar depois pelo botão no cabeçalho."}</span>
+      <span className={cx("grow")} />
+      <Button onClick={() => { setOpen(false); openManualGear(); }}
+        title="Para herói que o gear.txt ainda não traz (ex.: lançado hoje): cadastre as peças dele aqui no site">✎ Gear manual</Button>
+      <Button onClick={() => setOpen(false)}>{gear?.total > 0 ? "Fechar" : "Agora não"}</Button>
+    </>
+  );
+  // O Modal (Radix) fecha com Esc e com clique fora.
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="gear-modal-title" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
-      <div className="modal-card">
-        <div className="modal-head">
-          <h2 id="gear-modal-title">Importar gear</h2>
-          <button className="icon" onClick={() => setOpen(false)} title="Fechar (Esc)">✕</button>
-        </div>
-        <p className="muted small modal-sub">
-          Use o <b>gear.txt</b> exportado pelo Fribbels Optimizer (ou pelo scanner). Com ele o bot sabe seus itens e
-          seus heróis, e o arquivo fica salvo mesmo reiniciando o bot.
-        </p>
-        <GearUpload
-          gear={gear}
-          onLoaded={(g) => {
-            onLoaded(g);
-            setDone(true);
-            clearTimeout(closeTimer.current);
-            closeTimer.current = setTimeout(() => setOpen(false), g?.manualPruned?.removed?.length || g?.manualPruned?.trimmed?.length ? 6000 : 1400);
-          }}
-        />
-        {done && <p className="modal-ok">✓ Gear importado. Já vale em todas as abas.</p>}
-        {done && (gear?.manualPruned?.removed?.length > 0 || gear?.manualPruned?.trimmed?.length > 0) && (
-          <p className="muted small">
-            Gear manual: {gear.manualPruned.removed.length > 0 && <>o arquivo já traz {gear.manualPruned.removed.join(", ")}, cadastro apagado. </>}
-            {gear.manualPruned.trimmed.filter((n) => !gear.manualPruned.removed.includes(n)).length > 0 && <>ficaram só as peças que não estão no arquivo de {gear.manualPruned.trimmed.filter((n) => !gear.manualPruned.removed.includes(n)).join(", ")}.</>}
-          </p>
-        )}
-        <div className="modal-foot">
-          <span className="muted small">{gear?.total > 0 ? "Enviar outro arquivo substitui o atual." : "Dá para importar depois pelo botão no cabeçalho."}</span>
-          <span className="grow" />
-          <button onClick={() => { setOpen(false); openManualGear(); }}
-            title="Para herói que o gear.txt ainda não traz (ex.: lançado hoje): cadastre as peças dele aqui no site">✎ Gear manual</button>
-          <button onClick={() => setOpen(false)}>{gear?.total > 0 ? "Fechar" : "Agora não"}</button>
-        </div>
-      </div>
-    </div>
+    <Modal open={open} onOpenChange={setOpen} title="Importar gear" footer={footer}>
+    <p className={cx("muted small modal-sub")}>
+      Use o <b>gear.txt</b> exportado pelo Fribbels Optimizer (ou pelo scanner). Com ele o bot sabe seus itens e
+      seus heróis, e o arquivo fica salvo mesmo reiniciando o bot.
+    </p>
+    <GearUpload
+      gear={gear}
+      onLoaded={(g) => {
+        onLoaded(g);
+        setDone(true);
+        clearTimeout(closeTimer.current);
+        closeTimer.current = setTimeout(() => setOpen(false), g?.manualPruned?.removed?.length || g?.manualPruned?.trimmed?.length ? 6000 : 1400);
+      }}
+    />
+    {done && <p className={cx("modal-ok")}>✓ Gear importado. Já vale em todas as abas.</p>}
+    {done && (gear?.manualPruned?.removed?.length > 0 || gear?.manualPruned?.trimmed?.length > 0) && (
+      <p className={cx("muted small")}>
+        Gear manual: {gear.manualPruned.removed.length > 0 && <>o arquivo já traz {gear.manualPruned.removed.join(", ")}, cadastro apagado. </>}
+        {gear.manualPruned.trimmed.filter((n) => !gear.manualPruned.removed.includes(n)).length > 0 && <>ficaram só as peças que não estão no arquivo de {gear.manualPruned.trimmed.filter((n) => !gear.manualPruned.removed.includes(n)).join(", ")}.</>}
+      </p>
+    )}
+    </Modal>
   );
 }

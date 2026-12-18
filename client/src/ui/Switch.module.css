@@ -1,3 +1,4 @@
+@layer ui {
 .wrap { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; user-select: none; white-space: nowrap; }
 .disabled { cursor: default; opacity: .55; }
 .track {
@@ -26,3 +27,4 @@
   transition: transform .15s;
 }
 .knob[data-state="checked"] { transform: translateX(16px); }
+}

@@ -1,9 +1,9 @@
 /* Aba Admin: métricas e contas */
-.adm { display: grid; gap: 16px; }
-.adm h2 { margin-bottom: 4px; }
+:global(.adm) { display: grid; gap: 16px; }
+:global(.adm) h2 { margin-bottom: 4px; }
 .adm-hint { margin: 0 0 10px; }
 .adm-bar-top { margin: 0; }
-.adm-bar-top button.on { border-color: var(--accent); color: var(--accent); }
+.adm-bar-top button:global(.on) { border-color: var(--accent); color: var(--accent); }
 .adm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .adm-tiles > div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: grid; }
 .adm-tiles b { font-size: 24px; }
@@ -23,3 +23,6 @@
 .adm-table th { color: var(--muted); font-weight: 500; font-size: 12px; position: sticky; top: 0; background: var(--panel); }
 .adm-table tr.adm-off td { opacity: .6; }
 .adm-actions { display: flex; gap: 6px; }
+.adm-reset { margin: 8px 0 12px; padding: 10px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--panel2); }
+.reset-link { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.reset-link input { flex: 1; font-family: ui-monospace, monospace; font-size: 12px; }

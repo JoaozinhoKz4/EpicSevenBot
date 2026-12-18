@@ -1,3 +1,7 @@
+/* Camadas: base (reset dos elementos) < ui (componentes de src/ui) < estilos das telas (sem camada).
+   Assim uma tela sempre consegue ajustar um componente com className, seja qual for a ordem dos imports. */
+@layer base, ui;
+
 /* Tokens do tema: a única fonte de cores, espaçamentos, raios e tipografia do app.
    Componentes e CSS Modules usam estas variáveis em vez de valores soltos. */
 :root {

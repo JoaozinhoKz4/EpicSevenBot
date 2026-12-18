@@ -10,3 +10,4 @@ export { Badge, type BadgeTone } from "./Badge";
 export { ProgressBar, type ProgressTone } from "./ProgressBar";
 export { HeroIcon, ArtifactIcon, heroIconUrl, artifactIconUrl } from "./HeroIcon";
 export { Spinner, EmptyState } from "./Feedback";
+export { bindStyles } from "./cx";
