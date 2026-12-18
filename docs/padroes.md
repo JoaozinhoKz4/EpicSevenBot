@@ -1,6 +1,15 @@
 # Padrões de código
 
-Guia do que se espera em código novo. As etapas 5 a 9 do plano de padronização migram o código antigo.
+Guia do que se espera em código novo. As etapas 5 a 9 do plano de padronização migraram o código antigo.
+
+## Geral
+
+- Formatação: Prettier, com a configuração na raiz (`.prettierrc.json`: 140 colunas, aspas duplas, vírgula final).
+  `npm run format` formata tudo; o CI roda `npm run format:check` e falha se algum arquivo estiver fora do padrão.
+- Lint: ESLint nos dois workspaces (`npm run lint` na raiz). Import ou variável sem uso é erro no backend;
+  parâmetro que precisa existir mas não é usado começa com `_`.
+- `.git-blame-ignore-revs` lista o commit que só formatou o código. Para o `git blame` pular esse commit:
+  `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## Frontend (client/)
 
@@ -56,3 +65,26 @@ copiando o componente.
 - `strict: true` no client. `noImplicitAny` continua desligado: muitas funções antigas recebem parâmetros sem tipo
   e os estados vindos da API são `any`. Código novo declara tipos; respostas de API ganham contrato em
   `shared/api.d.ts` conforme forem mexidas.
+
+## Backend (server/)
+
+### Organização
+- `src/modules/<assunto>.ts`: controller Nest (rotas) e, quando precisa, o service do assunto. Fino: lê a
+  requisição, chama o domain e monta a resposta.
+- `src/modules/dto/`: os corpos das rotas (`auth.dto.ts`, `game.dto.ts`).
+- `src/domain/`: as regras do jogo e do bot. Quando um arquivo mistura regra e armazenamento, a regra vai para um
+  arquivo próprio, sem I/O: `historySnapshot.ts` monta a foto do gear e `history.ts` guarda; em `gvg/notes.ts`,
+  `makeNote` monta a nota e `addNote` grava.
+- `src/common/`: o que vale para todas as rotas (sessão, erros, validação, e-mail).
+- Nomes de arquivo: camelCase no domain (`itemFixes.ts`) e kebab-case quando o arquivo é de infraestrutura do Nest
+  (`user-state.service.ts`). Os exports são nomeados; nada de `export default`.
+
+### Validação e erros
+- Toda rota com corpo recebe um DTO (classe com class-validator), nunca `body: any`. O pipe global
+  (`common/validation.ts`) valida antes do controller.
+- O DTO confere a forma (tipo dos campos, valores fechados como `"win" | "loss"`). As regras do jogo, como o
+  mínimo da senha ou os 3 heróis da defesa, ficam no domain ou no service, com as mensagens deles.
+- Campo que o formulário pode mandar como `"12"` ou `12` usa `@IsNumberish()`.
+- Toda resposta de erro tem o formato `{ "error": "mensagem em português" }`, também nos erros de validação (só a
+  primeira mensagem). Regra do domain que lança `Error` vira 400 com `rule(() => ...)`; para status e campos extras,
+  use `ApiError`.
