@@ -5,6 +5,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY server/package.json server/
 COPY client/package.json client/
+# Tipos compartilhados da API (shared/api.d.ts), usados no typecheck do build.
+COPY shared/ shared/
 RUN npm ci -w client --include=dev --no-audit --no-fund
 COPY client/ client/
 RUN npm run build -w client

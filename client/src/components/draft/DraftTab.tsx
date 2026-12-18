@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, revealInPane } from "../../constants";
+import { revealInPane } from "../../constants";
 import SpineStage, { useAnimationsPaused } from "../SpineStage";
 import { spotlight } from "../Spotlight";
 import {
@@ -7,6 +7,7 @@ import {
 } from "./draftLogic";
 import DraftHistory, { DraftResult } from "./DraftHistory";
 import { HeroIcon, ProgressBar } from "../../ui";
+import { rtaApi } from "../../api";
 
 const SAVE_KEY = "e7draft";
 
@@ -372,7 +373,7 @@ export default function DraftTab({ owned: ownedList, built: builtList = [] }: an
   }, [setup, actions, season, onlyOwned, onlyBuilt]);
 
   // Status do download (consulta a cada 1,5 s enquanto baixa).
-  const refreshStatus = useCallback(() => api("/api/rta/status").then(setStatus).catch((e) => setError(e.message)), []);
+  const refreshStatus = useCallback(() => rtaApi.status().then(setStatus).catch((e) => setError(e.message)), []);
   useEffect(() => { refreshStatus(); }, [refreshStatus]);
   const running = status?.job?.running;
   const lastFinished = status?.job?.running === false ? status?.cached?.map((c) => c.fetchedAt).join() : "";
@@ -384,8 +385,7 @@ export default function DraftTab({ owned: ownedList, built: builtList = [] }: an
 
   // Catálogo de heróis da temporada escolhida.
   useEffect(() => {
-    const q = season ? `?season=${encodeURIComponent(season)}` : "";
-    api(`/api/rta/heroes${q}`)
+    rtaApi.heroes(season)
       .then((c) => { setCatalog(c); setError(""); })
       .catch((e) => { setCatalog(null); setError(e.message); });
   }, [season, lastFinished]);
@@ -395,11 +395,7 @@ export default function DraftTab({ owned: ownedList, built: builtList = [] }: an
     if (!catalog) return undefined;
     let alive = true;
     setRec(null);
-    api("/api/rta/recommend", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ season: catalog.season, state: s, onlyOwned: onlyOwned && ownedAll.size > 0, onlyBuilt: useBuilt }),
-    })
+    rtaApi.recommend({ season: catalog.season, state: s, onlyOwned: onlyOwned && ownedAll.size > 0, onlyBuilt: useBuilt })
       .then((r) => alive && setRec(r))
       .catch((e) => alive && setError(e.message));
     return () => { alive = false; };
@@ -422,9 +418,7 @@ export default function DraftTab({ owned: ownedList, built: builtList = [] }: an
     setSetup((x) => ({ ...x, ...patch }));
     setActions([]);
   };
-  const update = (seasonCode) => api("/api/rta/update", {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ season: seasonCode }),
-  }).then((r) => setStatus(r.status)).catch((e) => setError(e.message));
+  const update = (seasonCode) => rtaApi.update(seasonCode).then((r) => setStatus(r.status)).catch((e) => setError(e.message));
 
   const hasCache = (status?.cached || []).length > 0;
   const winLabel = ph.phase === "result" ? "resultado final (4 x 4)" : "chance estimada agora";

@@ -34,5 +34,12 @@ Telas usam esses componentes em vez de `<button>`, `<select>` e `<dialog>` solto
 etapa 8). Para ajustar um componente numa tela, passe `className` com uma classe da tela; não crie variações
 copiando o componente.
 
+### Dados (src/api)
+- Nenhuma tela chama `fetch` direto: as rotas ficam em `src/api/` (`gearApi`, `rtaApi`, `gvgApi`, `authApi`...),
+  uma função por rota, e o cliente (`src/api/client.ts`) cuida do JSON, dos cabeçalhos e dos erros.
+- Erro de API sempre chega como `ApiError` (`message` com o texto do servidor e `status`; 0 = sem conexão).
+- Contratos compartilhados com o server ficam em `shared/api.d.ts` (só tipos). O server declara o retorno do
+  controller com eles e o client lê com os mesmos tipos. Rota nova ou alterada: atualize o contrato.
+
 ### Tipos
 - TypeScript com `strict: false` por enquanto; `strict: true` entra no fim da etapa 8.

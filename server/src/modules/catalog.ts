@@ -1,6 +1,7 @@
 // Dados públicos do jogo (iguais para todas as contas): heróis, tipos, artefatos, ícones e animações.
 import { Controller, Get, Param, Post, Res } from "@nestjs/common";
 import type { Response } from "express";
+import type { MetaInfo } from "../../../shared/api.js";
 import fs from "node:fs";
 import path from "node:path";
 import { heroList, loadHeroes, updateData } from "../domain/data.js";
@@ -43,7 +44,7 @@ export class CatalogController {
 
   // Tipos (elementos e classes) que o app mostra: os conhecidos + qualquer um novo que veio nos dados.
   @Get("meta")
-  meta() {
+  meta(): MetaInfo {
     const list = heroList();
     const cat = loadCatalog();
     return {

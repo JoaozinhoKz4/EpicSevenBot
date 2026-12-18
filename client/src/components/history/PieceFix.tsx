@@ -1,7 +1,8 @@
 // Ajuste de uma peça que o gear.txt trouxe errada (nível 0, principal zerado, set novo, substatus trocado).
 // O ajuste fica salvo pelo id da peça e vale em todo gear.txt novo e no histórico.
 import { useEffect, useState } from "react";
-import { SET_PT, STAT_PT, api } from "../../constants";
+import { SET_PT, STAT_PT } from "../../constants";
+import { gearApi } from "../../api";
 
 const MAINS = {
   weapon: ["atk"], helmet: ["hp"], armor: ["def"],
@@ -24,7 +25,7 @@ export default function PieceFix({ id, onDone, onCancel }: any) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api(`/api/item-fix/${encodeURIComponent(id)}`)
+    gearApi.itemFix(id)
       .then((r) => { setInfo(r); setD(toDraft(r.current || r.original)); })
       .catch((e) => setError(e.message));
   }, [id]);
@@ -39,13 +40,9 @@ export default function PieceFix({ id, onDone, onCancel }: any) {
     setBusy(true);
     setError("");
     try {
-      const r = await api(`/api/item-fix/${encodeURIComponent(id)}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          set: d.set, level: d.level, enhance: d.enhance, main: d.main,
-          subs: Object.fromEntries(d.subs.filter(([k, v]) => k && v !== "").map(([k, v]) => [k, v])),
-        }),
+      const r = await gearApi.saveItemFix(id, {
+        set: d.set, level: d.level, enhance: d.enhance, main: d.main,
+        subs: Object.fromEntries(d.subs.filter(([k, v]) => k && v !== "").map(([k, v]) => [k, v])),
       });
       onDone(r.gear);
     } catch (e) {
@@ -57,7 +54,7 @@ export default function PieceFix({ id, onDone, onCancel }: any) {
   async function undo() {
     setBusy(true);
     try {
-      const r = await api(`/api/item-fix/${encodeURIComponent(id)}`, { method: "DELETE" });
+      const r = await gearApi.removeItemFix(id);
       onDone(r.gear);
     } catch (e) {
       setError(e.message);

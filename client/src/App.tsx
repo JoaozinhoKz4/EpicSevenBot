@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, revealInPane } from "./constants";
+import { revealInPane } from "./constants";
 import { GearHeader, GearModal, openGearImport } from "./components/GearImport";
 import { ManualGearModal } from "./components/ManualGear";
 import Home from "./components/Home";
@@ -19,6 +19,7 @@ import { SharedBuildPage, sharedBuildFromUrl } from "./components/share/ShareBui
 import AdminTab from "./components/admin/AdminTab";
 import { PauseAnimationsButton } from "./components/SpineStage";
 import { SpotlightLayer } from "./components/Spotlight";
+import { authApi, catalogApi, gearApi } from "./api";
 
 const STORAGE_KEY = "e7targets";
 const TABS = [
@@ -60,7 +61,7 @@ function BuildsTab({ gear }: any) {
   const resultsPane = useRef(null);
 
   useEffect(() => {
-    api("/api/heroes").then(setHeroes).catch((e) => setError(e.message));
+    catalogApi.heroes().then(setHeroes).catch((e) => setError(e.message));
   }, []);
 
   useEffect(() => {
@@ -75,7 +76,7 @@ function BuildsTab({ gear }: any) {
     if (targets.some((t) => t.code === code)) return;
     setAdding((n) => n + 1);
     try {
-      const t = await api(`/api/target/${encodeURIComponent(code)}`);
+      const t = await gearApi.target(code);
       setTargets((ts) => (ts.some((x) => x.code === code) ? ts : [...ts, t]));
     } catch (e) {
       setError(e.message);
@@ -88,11 +89,7 @@ function BuildsTab({ gear }: any) {
     setRunning(true);
     setError("");
     try {
-      const r = await api("/api/optimize", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targets, options }),
-      });
+      const r = await gearApi.optimize(targets, options);
       setResults(r.results);
       // Resultados têm painel próprio: volta ao topo dele (no modo estreito, leva a página até eles).
       setTimeout(() => {
@@ -200,7 +197,7 @@ function loadTab() {
 export default function App() {
   const [auth, setAuth] = useState(null); // { user, hasUsers }
   useEffect(() => {
-    api("/api/auth/me").then((r) => { setPasswordMin(r.passwordMin); setAuth(r); }).catch(() => setAuth({ user: null, hasUsers: true, offline: true }));
+    authApi.me().then((r) => { setPasswordMin(r.passwordMin); setAuth(r); }).catch(() => setAuth({ user: null, hasUsers: true, offline: true }));
   }, []);
   const [resetToken, setResetToken] = useState(resetTokenFromUrl);
   const [recover, setRecover] = useState<string | null>(null); // nome digitado ao abrir "Esqueci minha senha"
@@ -229,7 +226,7 @@ export default function App() {
     <MainApp
       user={auth.user}
       onLogout={async () => {
-        await api("/api/auth/logout", { method: "POST" }).catch(() => {});
+        await authApi.logout().catch(() => {});
         setAuth({ ...auth, user: null, hasUsers: true });
       }}
     />
@@ -264,7 +261,7 @@ function MainApp({ user, onLogout }: any) {
   const [gearLoaded, setGearLoaded] = useState(false);
 
   useEffect(() => {
-    api("/api/gear").then(setGear).catch(() => {}).finally(() => setGearLoaded(true));
+    gearApi.current().then(setGear).catch(() => {}).finally(() => setGearLoaded(true));
   }, []);
 
   useEffect(() => {

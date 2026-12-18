@@ -2,11 +2,12 @@
 // estrelas, bônus manuais e multiplicadores finais. Fica salvo no servidor por herói e entra nos
 // status das abas Builds e Prioridades.
 import { useEffect, useRef, useState } from "react";
-import { PCT_STATS, STAT_PT, api } from "../constants";
+import { PCT_STATS, STAT_PT } from "../constants";
 import { CLASS_PT } from "./draft/draftLogic";
+import { catalogApi, gearApi } from "../api";
 
 let artifactsPromise = null;
-const loadArtifacts = () => (artifactsPromise ||= api("/api/artifacts").catch((e) => { artifactsPromise = null; throw e; }));
+const loadArtifacts = () => (artifactsPromise ||= catalogApi.artifacts().catch((e) => { artifactsPromise = null; throw e; }));
 
 const ORDER = ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd", "chc", "chd", "eff", "efr", "final_atk", "final_hp", "final_def"];
 const FINAL_PT = { final_atk: "Ataque final", final_hp: "Vida final", final_def: "Defesa final" };
@@ -65,7 +66,7 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
     let alive = true;
     setInfo(null);
     setError("");
-    Promise.all([api(`/api/extras/${encodeURIComponent(code)}`), loadArtifacts()])
+    Promise.all([gearApi.extras(code), loadArtifacts()])
       .then(([x, list]) => {
         if (!alive) return;
         setInfo(x);
@@ -82,11 +83,7 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
     timer.current = setTimeout(async () => {
       setState("salvando");
       try {
-        const r = await api(`/api/extras/${encodeURIComponent(code)}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(next),
-        });
+        const r = await gearApi.saveExtras(code, next);
         setInfo(r);
         setState("salvo");
         setError("");

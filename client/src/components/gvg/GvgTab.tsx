@@ -2,11 +2,12 @@
 // os times que mais as derrubam (com artefatos), suas notas de ataque e o que dá para montar
 // com os heróis da conta. O botão Sync baixa os dados de novo do E7GW e do EpicSevenBuilds.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, revealInPane } from "../../constants";
+import { revealInPane } from "../../constants";
 import { applyMeta, elementName } from "../draft/draftLogic";
 import { analyzeMatchup } from "./matchup";
 import MyGvgLog from "./MyGvgLog";
 import { ArtifactIcon, HeroIcon, ProgressBar } from "../../ui";
+import { catalogApi, gvgApi } from "../../api";
 
 const MODE_KEY = "e7gvg-modo";
 const MINE_KEY = "e7gvg-so-meus";
@@ -335,11 +336,7 @@ function NoteForm({ defId, attack, pickHeroes, arts, onSaved, onCancel, defense,
     setErr("");
     try {
       const artifacts = Object.fromEntries(Object.entries(chosen).filter(([, v]) => v));
-      const r = await api("/api/gvg/notes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ defId, attack: attack?.key, heroes: own ? heroes : undefined, text, result, artifacts }),
-      });
+      const r = await gvgApi.saveNote({ defId, attack: attack?.key, heroes: own ? heroes : undefined, text, result, artifacts });
       onSaved(r.notes);
       setText("");
       setResult(null);
@@ -481,7 +478,7 @@ function DefenseDetail({ d, data, owned, onlyMine, setOnlyMine, onSelect, pickHe
       .slice(0, 6);
   }, [d, data]);
   const delNote = useCallback(async (id) => {
-    const r = await api(`/api/gvg/notes/${encodeURIComponent(id)}`, { method: "DELETE" });
+    const r = await gvgApi.removeNote(id);
     onNotes(r.notes);
   }, [onNotes]);
 
@@ -706,11 +703,11 @@ export default function GvgTab({ gear }: any) {
     setNotes(n || []);
     if (s) setSync(s);
   }, []);
-  const reload = useCallback(() => api("/api/gvg").then(applyPayload).catch((e) => setError(e.message)), [applyPayload]);
+  const reload = useCallback(() => gvgApi.get().then(applyPayload).catch((e) => setError(e.message)), [applyPayload]);
 
   useEffect(() => {
     reload();
-    api("/api/heroes").then(setAllHeroes).catch(() => {});
+    catalogApi.heroes().then(setAllHeroes).catch(() => {});
   }, [reload]);
   useEffect(() => writeLs(MODE_KEY, mode), [mode]);
   useEffect(() => writeLs(MINE_KEY, onlyMine), [onlyMine]);
@@ -720,12 +717,12 @@ export default function GvgTab({ gear }: any) {
     if (!sync?.running) return undefined;
     const t = setInterval(async () => {
       try {
-        const s = await api("/api/gvg/sync");
+        const s = await gvgApi.syncStatus();
         setSync(s);
         if (!s.running) {
           clearInterval(t);
           reload();
-          api("/api/meta").then(applyMeta).catch(() => {}); // tipos novos que o Sync trouxe
+          catalogApi.meta().then(applyMeta).catch(() => {}); // tipos novos que o Sync trouxe
         }
       } catch { /* tenta de novo */ }
     }, 1500);
@@ -734,7 +731,7 @@ export default function GvgTab({ gear }: any) {
 
   async function startSync() {
     try {
-      const r = await api("/api/gvg/sync", { method: "POST" });
+      const r = await gvgApi.startSync();
       setSync(r.status);
     } catch (e) {
       setSync({ running: false, error: e.message });
@@ -745,7 +742,7 @@ export default function GvgTab({ gear }: any) {
     setLookingUp(true);
     setLookupErr("");
     try {
-      const r = await api("/api/gvg/lookup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ names }) });
+      const r = await gvgApi.lookup(names);
       applyPayload(r);
       if (r.id) {
         setSel(r.id);
