@@ -40,6 +40,17 @@ jobs:
       - run: npm run typecheck
       # O build vem antes dos testes: os testes de ponta a ponta sobem o backend compilado (server/dist).
       - run: npm run build
+
+      # Dados externos (herodata, builds do Samuh...) que os testes usam. O cache troca toda semana,
+      # para não baixar de novo a cada push sem ficar com dados velhos por muito tempo.
+      - id: week
+        run: echo "n=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: data
+          key: e7-data-${{ steps.week.outputs.n }}
+      - run: npm run data:download
+
       - run: npm test
         env:
           TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
