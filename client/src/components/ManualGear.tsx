@@ -56,7 +56,7 @@ function PieceLine({ it }: any) {
 function InventoryPicker({ slot, rules, onPick, current }: any) {
   const [set, setSet] = useState("");
   const [main, setMain] = useState("");
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<any>(null);
   useEffect(() => {
     manualGearApi.inventory(slot, { set, main }).then(setData).catch(() => setData({ total: 0, items: [] }));
   }, [slot, set, main]);
@@ -161,18 +161,18 @@ function SlotCard({ slot, d, rules, hasFile, onChange }: any) {
 
 export function ManualGearModal({ onSaved }: any) {
   const [open, setOpen] = useState(false);
-  const [list, setList] = useState(null); // /api/manual-gear
-  const [heroes, setHeroes] = useState([]);
-  const [code, setCode] = useState(null);
+  const [list, setList] = useState<any>(null); // /api/manual-gear
+  const [heroes, setHeroes] = useState<any[]>([]);
+  const [code, setCode] = useState<any>(null);
   const [owned, setOwned] = useState(true);
-  const [pieces, setPieces] = useState({});
+  const [pieces, setPieces] = useState<Record<string, any>>({});
   const [q, setQ] = useState("");
-  const [msg, setMsg] = useState(null);
+  const [msg, setMsg] = useState<any>(null);
   const [busy, setBusy] = useState(false);
-  const [share, setShare] = useState(null); // null | {mode: "export"|"import", text}
-  const imported = useRef(null); // peças vindas de um código, aplicadas ao abrir o herói
+  const [share, setShare] = useState<any>(null); // null | {mode: "export"|"import", text}
+  const imported = useRef<any>(null); // peças vindas de um código, aplicadas ao abrir o herói
 
-  const reload = useCallback(() => manualGearApi.list().then(setList).catch((e) => setMsg({ err: e.message })), []);
+  const reload = useCallback(() => manualGearApi.list().then(setList).catch((e: any) => setMsg({ err: e.message })), []);
 
   useEffect(() => {
     const fn = (e) => {
@@ -196,7 +196,7 @@ export function ManualGearModal({ onSaved }: any) {
       setPieces(Object.fromEntries(SLOTS.map((s) => [s, imp
         ? (imp[s] ? toDraft(s, imp[s].ref ? { ref: imp[s].ref } : imp[s], imp[s].item) : null)
         : toDraft(s, r.saved?.items?.[s], r.equipped?.[s])])));
-    }).catch((e) => setMsg({ err: e.message }));
+    }).catch((e: any) => setMsg({ err: e.message }));
   }, [open, code]);
 
   const found = useMemo(() => {
@@ -219,7 +219,7 @@ export function ManualGearModal({ onSaved }: any) {
       onSaved?.(r.gear);
       setMsg({ ok: `Salvo. ${r.name} já conta como seu, com ${Object.keys(r.equipped || {}).length} peça(s), em todas as abas.` });
       reload();
-    } catch (e) {
+    } catch (e: any) {
       setMsg({ err: e.message });
     } finally {
       setBusy(false);
@@ -231,7 +231,7 @@ export function ManualGearModal({ onSaved }: any) {
       const r = await manualGearApi.exportText(code);
       setShare({ mode: "export", text: r.text });
       navigator.clipboard?.writeText(r.text).then(() => setMsg({ ok: "Código copiado. Ele leva a build salva (salve antes se mudou algo)." })).catch(() => {});
-    } catch (e) {
+    } catch (e: any) {
       setMsg({ err: e.message });
     }
   }
@@ -247,7 +247,7 @@ export function ManualGearModal({ onSaved }: any) {
       setShare(null);
       const refs = Object.values<any>(r.pieces).filter((p) => p.ref).length;
       setMsg({ ok: `Build de ${r.name} carregada (${Object.keys(r.pieces).length} peça(s)${refs ? `, ${refs} achada(s) no seu gear.txt` : ""}). Confira e clique em Salvar.` });
-    } catch (e) {
+    } catch (e: any) {
       setMsg({ err: e.message });
     }
   }
@@ -259,7 +259,7 @@ export function ManualGearModal({ onSaved }: any) {
       setMsg({ ok: "Cadastro manual apagado." });
       setCode(null);
       reload();
-    } catch (e) {
+    } catch (e: any) {
       setMsg({ err: e.message });
     } finally {
       setBusy(false);

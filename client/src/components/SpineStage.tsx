@@ -13,8 +13,8 @@ const MAX_LIVE = 8;
 const PAUSE_KEY = "e7anim-pausadas";
 const live = new Set<any>(); // players montados
 
-let runtimeLoad = null;
-let manifestLoad = null;
+let runtimeLoad: any = null;
+let manifestLoad: any = null;
 
 function loadRuntime() {
   if (window.spine?.SpinePlayer) return Promise.resolve(true);
@@ -92,7 +92,7 @@ function dispose(player, host) {
  */
 /** A altura do palco vem do CSS: a classe passada em className (ex.: .d-stage) define o tamanho. */
 export default function SpineStage({ code, className = "" }: any) {
-  const box = useRef(null);
+  const box = useRef<any>(null);
   const [visible, setVisible] = useState(false);
   const [state, setState] = useState("loading"); // loading | ok | none
 
@@ -107,7 +107,7 @@ export default function SpineStage({ code, className = "" }: any) {
   useEffect(() => {
     if (!visible || !code) return undefined;
     let alive = true;
-    let player = null;
+    let player: any = null;
     const host = document.createElement("div");
     host.className = "spine-host";
     setState("loading");

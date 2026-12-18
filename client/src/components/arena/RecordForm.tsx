@@ -8,14 +8,14 @@ import { cx } from "./shared";
 /** Formulário de registro: copiar do Guia de Estratégia do jogo ou anotar uma luta sua. */
 export function RecordForm({ def, pickHeroes, preset, onSaved }: any) {
   const [kind, setKind] = useState("guia");
-  const [heroes, setHeroes] = useState([]);
+  const [heroes, setHeroes] = useState<any[]>([]);
   const [rate, setRate] = useState("");
   const [battles, setBattles] = useState("");
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState<any>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const box = useRef(null);
+  const box = useRef<any>(null);
 
   useEffect(() => {
     if (!preset) return;
@@ -33,7 +33,7 @@ export function RecordForm({ def, pickHeroes, preset, onSaved }: any) {
       const r = await arenaApi.saveRecord({ defId: def.id, attack: heroes, kind, rate, battles, result, text });
       onSaved(r);
       setHeroes([]); setRate(""); setBattles(""); setResult(null); setText("");
-    } catch (e) {
+    } catch (e: any) {
       setErr(e.message);
     } finally {
       setBusy(false);

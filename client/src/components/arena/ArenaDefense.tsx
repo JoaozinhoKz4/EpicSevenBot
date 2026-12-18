@@ -9,8 +9,8 @@ import { AttackRow } from "./AttackParts";
 import { GvgIdea } from "./GvgIdea";
 
 export function DefenseDetail({ def, data, owned, pickHeroes, hero, onPayload, onDelete }: any) {
-  const [open, setOpen] = useState(null);
-  const [preset, setPreset] = useState(null);
+  const [open, setOpen] = useState<any>(null);
+  const [preset, setPreset] = useState<any>(null);
   const [onlyMine, setOnlyMine] = useState(false);
   useEffect(() => { setOpen(null); setPreset(null); }, [def.id]);
   const kits = data.kits;

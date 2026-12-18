@@ -6,13 +6,13 @@ import { Period } from "./Period";
 import { cx } from "./styles";
 import { Button } from "../../ui";
 export function HeroTimeline({ id, refreshKey, onChanged }: any) {
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
   useEffect(() => {
     if (!id) return;
     let alive = true;
     setError("");
-    historyApi.hero(id).then((d) => alive && setData(d)).catch((e) => alive && setError(e.message));
+    historyApi.hero(id).then((d) => alive && setData(d)).catch((e: any) => alive && setError(e.message));
     return () => { alive = false; };
   }, [id, refreshKey]);
   if (!id) return <p className={cx("muted")}>Escolha um herói na lista para ver as builds dele ao longo do tempo.</p>;

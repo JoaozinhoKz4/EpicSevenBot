@@ -20,7 +20,7 @@ export default function Login({ hasUsers, onDone, onForgot }: any) {
     try {
       const r = await (reg ? authApi.register(name, password) : authApi.login(name, password));
       onDone(r.user);
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message);
     } finally {
       setBusy(false);

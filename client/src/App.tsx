@@ -10,7 +10,7 @@ import { MainApp } from "./MainApp";
 
 /** Login local: sem conta logada, mostra a tela de entrada antes do app. */
 export default function App() {
-  const [auth, setAuth] = useState(null); // { user, hasUsers }
+  const [auth, setAuth] = useState<any>(null); // { user, hasUsers }
   useEffect(() => {
     authApi.me().then((r) => { setPasswordMin(r.passwordMin); setAuth(r); }).catch(() => setAuth({ user: null, hasUsers: true, offline: true }));
   }, []);

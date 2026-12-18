@@ -12,7 +12,7 @@ const cx = bindStyles(styles);
 
 /** Histórico de partidas de RTA da conta: resultado de cada uma, win rate geral e por herói. */
 export default function DraftHistory({ heroes, refreshKey }: any) {
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(true);
   const [adding, setAdding] = useState(false);
@@ -21,14 +21,14 @@ export default function DraftHistory({ heroes, refreshKey }: any) {
   const [view, setView] = useState("list");
 
   const load = useCallback(() => {
-    return rtaApi.drafts(season).then((d) => { setData(d); setError(""); }).catch((e) => setError(e.message));
+    return rtaApi.drafts(season).then((d) => { setData(d); setError(""); }).catch((e: any) => setError(e.message));
   }, [season]);
   useEffect(() => { load(); }, [load, refreshKey]);
 
-  const patch = (id, body) => rtaApi.patchDraft(id, body).then(load).catch((e) => setError(e.message));
+  const patch = (id, body) => rtaApi.patchDraft(id, body).then(load).catch((e: any) => setError(e.message));
   const remove = (id) => {
     if (!window.confirm("Apagar esta partida do histórico?")) return;
-    rtaApi.removeDraft(id).then(load).catch((e) => setError(e.message));
+    rtaApi.removeDraft(id).then(load).catch((e: any) => setError(e.message));
   };
   const editNote = (d) => {
     const note = window.prompt("Nota da partida:", d.note || "");

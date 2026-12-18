@@ -7,7 +7,7 @@ import { KitTag } from "./AttackParts";
 
 /** Trio de GvG que está dentro da defesa: times que o derrubam e o 4º herói sugerido pelo kit. */
 export function GvgIdea({ idea, def, owned, kits, hero, pool, onUse }: any) {
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState<any>(null);
   const fourth = useMemo(() => {
     if (!open) return null;
     const c = idea.counters.find((x) => x.key === open);

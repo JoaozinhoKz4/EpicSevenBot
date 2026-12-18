@@ -28,7 +28,7 @@ export const TAB_KEY = "e7tab";
 export function loadTab() {
   try {
     const t = localStorage.getItem(TAB_KEY);
-    return TAB_KEYS.has(t) ? t : "home";
+    return t && TAB_KEYS.has(t) ? t : "home";
   } catch {
     return "home";
   }

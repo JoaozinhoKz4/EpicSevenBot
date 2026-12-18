@@ -10,8 +10,8 @@ import { Button, Input, Select, bindStyles } from "../ui";
 
 const cx = bindStyles(styles);
 
-let artifactsPromise = null;
-const loadArtifacts = () => (artifactsPromise ||= catalogApi.artifacts().catch((e) => { artifactsPromise = null; throw e; }));
+let artifactsPromise: any = null;
+const loadArtifacts = () => (artifactsPromise ||= catalogApi.artifacts().catch((e: any) => { artifactsPromise = null; throw e; }));
 
 const ORDER = ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd", "chc", "chd", "eff", "efr", "final_atk", "final_hp", "final_def"];
 const FINAL_PT = { final_atk: "Ataque final", final_hp: "Vida final", final_def: "Defesa final" };
@@ -57,12 +57,12 @@ function Num({ value, onChange, suffix, title }: any) {
  * `compact`: uma coluna, com bônus manuais recolhidos (painel lateral).
  */
 export default function ExtrasEditor({ code, onSaved, suggest = null, fallback = "", compact = false }: any) {
-  const [info, setInfo] = useState(null);
-  const [arts, setArts] = useState([]);
+  const [info, setInfo] = useState<any>(null);
+  const [arts, setArts] = useState<any[]>([]);
   const [sel, setSel] = useState(EMPTY);
   const [state, setState] = useState("");
   const [error, setError] = useState("");
-  const timer = useRef(null);
+  const timer = useRef<any>(null);
   const savedCb = useRef(onSaved);
   savedCb.current = onSaved;
 
@@ -77,7 +77,7 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
         setArts(list);
         setSel(fromSaved(x.selected));
       })
-      .catch((e) => alive && setError(e.message));
+      .catch((e: any) => alive && setError(e.message));
     return () => { alive = false; clearTimeout(timer.current); };
   }, [code]);
 
@@ -92,7 +92,7 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
         setState("salvo");
         setError("");
         savedCb.current?.(r);
-      } catch (e) {
+      } catch (e: any) {
         setError(e.message);
         setState("");
       }

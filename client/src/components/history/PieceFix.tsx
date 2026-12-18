@@ -20,15 +20,15 @@ function toDraft(it) {
 }
 
 export default function PieceFix({ id, onDone, onCancel }: any) {
-  const [info, setInfo] = useState(null);
-  const [d, setD] = useState(null);
+  const [info, setInfo] = useState<any>(null);
+  const [d, setD] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     gearApi.itemFix(id)
       .then((r) => { setInfo(r); setD(toDraft(r.current || r.original)); })
-      .catch((e) => setError(e.message));
+      .catch((e: any) => setError(e.message));
   }, [id]);
 
   if (error && !d) return <div className={cx("h-fix")}><p className={cx("err")}>{error}</p><Button onClick={onCancel}>Fechar</Button></div>;
@@ -46,7 +46,7 @@ export default function PieceFix({ id, onDone, onCancel }: any) {
         subs: Object.fromEntries(d.subs.filter(([k, v]) => k && v !== "").map(([k, v]) => [k, v])),
       });
       onDone(r.gear);
-    } catch (e) {
+    } catch (e: any) {
       setError(e.message);
     } finally {
       setBusy(false);
@@ -57,7 +57,7 @@ export default function PieceFix({ id, onDone, onCancel }: any) {
     try {
       const r = await gearApi.removeItemFix(id);
       onDone(r.gear);
-    } catch (e) {
+    } catch (e: any) {
       setError(e.message);
       setBusy(false);
     }

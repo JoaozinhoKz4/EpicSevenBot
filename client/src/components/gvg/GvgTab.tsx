@@ -17,14 +17,14 @@ import styles from "./gvg.module.css";
 const cx = bindStyles(styles);
 
 export default function GvgTab({ gear }: any) {
-  const [mode, setMode] = useState(() => readLs(MODE_KEY, "enemy"));
-  const [filter, setFilter] = useState([]);
+  const [mode, setMode] = useState<any>(() => readLs(MODE_KEY, "enemy"));
+  const [filter, setFilter] = useState<any[]>([]);
   const [sort, setSort] = useState("battles");
-  const [sel, setSel] = useState(null);
-  const [attSel, setAttSel] = useState(null);
-  const [onlyMine, setOnlyMine] = useState(() => readLs(MINE_KEY, false));
+  const [sel, setSel] = useState<any>(null);
+  const [attSel, setAttSel] = useState<any>(null);
+  const [onlyMine, setOnlyMine] = useState<any>(() => readLs(MINE_KEY, false));
   const { data, notes, setNotes, sync, error, startSync, lookup: lookupDefense, lookingUp, lookupErr, clearLookupErr, pickHeroes, heroesByCode } = useGvgData();
-  const detailRef = useRef(null);
+  const detailRef = useRef<any>(null);
   const owned = useMemo(() => new Set(gear?.owned || []), [gear]);
   useEffect(() => writeLs(MODE_KEY, mode), [mode]);
   useEffect(() => writeLs(MINE_KEY, onlyMine), [onlyMine]);

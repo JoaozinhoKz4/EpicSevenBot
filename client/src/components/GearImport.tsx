@@ -37,7 +37,7 @@ export function GearHeader({ gear, loaded }: any) {
 export function GearModal({ gear, loaded, tab, onLoaded }: any) {
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
-  const closeTimer = useRef(null);
+  const closeTimer = useRef<any>(null);
 
   useEffect(() => {
     const fn = () => { setDone(false); setOpen(true); };

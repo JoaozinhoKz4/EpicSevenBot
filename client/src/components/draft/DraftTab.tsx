@@ -21,9 +21,9 @@ export default function DraftTab({ owned: ownedList, built: builtList = [] }: an
   const [season, setSeason] = useState(saved.season || "");
   const [onlyOwned, setOnlyOwned] = useState(saved.onlyOwned);
   const [onlyBuilt, setOnlyBuilt] = useState(Boolean(saved.onlyBuilt));
-  const [status, setStatus] = useState(null);
-  const [catalog, setCatalog] = useState(null);
-  const [rec, setRec] = useState(null);
+  const [status, setStatus] = useState<any>(null);
+  const [catalog, setCatalog] = useState<any>(null);
+  const [rec, setRec] = useState<any>(null);
   const [error, setError] = useState("");
   const ownedAll = useMemo(() => new Set(ownedList), [ownedList]);
   const built = useMemo(() => new Set(builtList), [builtList]);
@@ -42,7 +42,7 @@ export default function DraftTab({ owned: ownedList, built: builtList = [] }: an
   }, [setup, actions, season, onlyOwned, onlyBuilt]);
 
   // Status do download (consulta a cada 1,5 s enquanto baixa).
-  const refreshStatus = useCallback(() => rtaApi.status().then(setStatus).catch((e) => setError(e.message)), []);
+  const refreshStatus = useCallback(() => rtaApi.status().then(setStatus).catch((e: any) => setError(e.message)), []);
   useEffect(() => { refreshStatus(); }, [refreshStatus]);
   const running = status?.job?.running;
   const lastFinished = status?.job?.running === false ? status?.cached?.map((c) => c.fetchedAt).join() : "";
@@ -56,7 +56,7 @@ export default function DraftTab({ owned: ownedList, built: builtList = [] }: an
   useEffect(() => {
     rtaApi.heroes(season)
       .then((c) => { setCatalog(c); setError(""); })
-      .catch((e) => { setCatalog(null); setError(e.message); });
+      .catch((e: any) => { setCatalog(null); setError(e.message); });
   }, [season, lastFinished]);
 
   // Recomendações a cada mudança.
@@ -66,7 +66,7 @@ export default function DraftTab({ owned: ownedList, built: builtList = [] }: an
     setRec(null);
     rtaApi.recommend({ season: catalog.season, state: s, onlyOwned: onlyOwned && ownedAll.size > 0, onlyBuilt: useBuilt })
       .then((r) => alive && setRec(r))
-      .catch((e) => alive && setError(e.message));
+      .catch((e: any) => alive && setError(e.message));
     return () => { alive = false; };
   }, [catalog, s, onlyOwned, useBuilt, ownedAll.size]);
 
@@ -87,7 +87,7 @@ export default function DraftTab({ owned: ownedList, built: builtList = [] }: an
     setSetup((x) => ({ ...x, ...patch }));
     setActions([]);
   };
-  const update = (seasonCode) => rtaApi.update(seasonCode).then((r) => setStatus(r.status)).catch((e) => setError(e.message));
+  const update = (seasonCode) => rtaApi.update(seasonCode).then((r) => setStatus(r.status)).catch((e: any) => setError(e.message));
 
   const hasCache = (status?.cached || []).length > 0;
   const winLabel = ph.phase === "result" ? "resultado final (4 x 4)" : "chance estimada agora";

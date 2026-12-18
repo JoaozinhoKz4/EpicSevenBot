@@ -8,7 +8,7 @@ const cx = bindStyles(styles);
 
 export function AttackerDetail({ attacker, data, owned, onSelect }: any) {
   if (!attacker) return <div className={cx("g-empty muted")}>Escolha um atacante para ver os times e as defesas que ele derruba.</div>;
-  const rows = [];
+  const rows: any[] = [];
   for (const d of data.defenses) {
     for (const c of d.counters) if (codesOf(c.heroes).includes(attacker.code)) rows.push({ d, c });
   }

@@ -15,7 +15,7 @@ export function Delta({ k, now, then }: any) {
 
 /** Etiquetas de origem da peça: corrigida na leitura, ajustada por você ou do gear manual. */
 export function PieceFlags({ it }: any) {
-  const out = [];
+  const out: any[] = [];
   if (it.manual) out.push(<span key="m" className={cx("h-flag man")} title="Peça digitada no gear manual">gear manual</span>);
   else if (it.fixed) out.push(<span key="f" className={cx("h-flag fix")} title="Você ajustou esta peça">✎ ajustada</span>);
   else if (it.noLevel || it.autoFix?.length) {
@@ -27,7 +27,7 @@ export function PieceFlags({ it }: any) {
 
 export function Period({ p, now, nowSlots, code, onChanged }: any) {
   const [open, setOpen] = useState(p.current);
-  const [fixing, setFixing] = useState(null);
+  const [fixing, setFixing] = useState<any>(null);
   const sets = activeSets(p.items);
   const toSwap = p.items.filter((it) => !it.sameAsNow);
   const gone = p.items.filter((it) => it.status === "gone").length;

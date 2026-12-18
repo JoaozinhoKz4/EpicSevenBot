@@ -12,7 +12,7 @@ export function ConfirmEmail({ token, onDone }: { token: string; onDone: () => v
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     authApi.confirmEmail(token)
       .then((r) => setResult({ ok: true, text: `E-mail ${r.email} confirmado na conta ${r.name}. Agora dá para recuperar a senha por ele.` }))
-      .catch((e) => setResult({ ok: false, text: e.message }));
+      .catch((e: any) => setResult({ ok: false, text: e.message }));
   }, [token]);
   return (
     <div className={cx("login-page")}>
@@ -35,7 +35,7 @@ export function EmailModal({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
 
-  const load = () => authApi.account().then(setInfo).catch((e) => setError(e.message));
+  const load = () => authApi.account().then(setInfo).catch((e: any) => setError(e.message));
   useEffect(() => {
     load();
   }, []);

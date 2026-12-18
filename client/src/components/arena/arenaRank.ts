@@ -44,7 +44,7 @@ export function rankAttacks(def, records, kits, hero) {
     else if (r.result === "loss") a.losses++;
     byKey.set(k, a);
   }
-  const out = [];
+  const out: any[] = [];
   for (const a of byKey.values()) {
     const team = a.codes.map(hero);
     const gN = a.guide ? a.guide.battles || GUIDE_DEFAULT_N : 0;
@@ -66,7 +66,7 @@ export function rankAttacks(def, records, kits, hero) {
 export function bestFourth(trio, defenseCodes, pool, kits, hero, top = 4) {
   const defense = defenseCodes.map(hero);
   const base = trio.map(hero);
-  const out = [];
+  const out: any[] = [];
   for (const c of pool) {
     if (trio.includes(c) || !kits?.[c]) continue;
     const kb = kitBalance([...base, hero(c)], defense, kits);

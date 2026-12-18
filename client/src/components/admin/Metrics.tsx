@@ -29,13 +29,13 @@ export function TopList({ title, hint, list, field }: any) {
 
 export function Metrics() {
   const [days, setDays] = useState(30);
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("");
 
   useEffect(() => {
     setError("");
-    adminApi.metrics(days).then(setData).catch((e) => setError(e.message));
+    adminApi.metrics(days).then(setData).catch((e: any) => setError(e.message));
   }, [days]);
 
   const rows = (data?.heroes || []).filter((h) => !filter || h.name.toLowerCase().includes(filter.toLowerCase()));

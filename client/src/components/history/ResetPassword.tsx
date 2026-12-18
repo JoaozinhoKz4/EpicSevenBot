@@ -13,7 +13,7 @@ export function ResetPassword({ token, onDone, onCancel }: { token: string; onDo
   const [error, setError] = useState("");
 
   useEffect(() => {
-    authApi.resetCheck(token).then(setInfo).catch((e) => setCheckError(e.message));
+    authApi.resetCheck(token).then(setInfo).catch((e: any) => setCheckError(e.message));
   }, [token]);
 
   async function submit(e: React.FormEvent) {

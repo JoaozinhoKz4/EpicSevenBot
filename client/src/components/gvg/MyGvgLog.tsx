@@ -13,8 +13,8 @@ const Team = ({ codes, heroesByCode }: any) => (
 
 /** Registrar uma defesa sua (o seu time na torre, quem atacou e se segurou). */
 function DefenseForm({ pickHeroes, onSaved }: any) {
-  const [heroes, setHeroes] = useState([]);
-  const [attackers, setAttackers] = useState([]);
+  const [heroes, setHeroes] = useState<any[]>([]);
+  const [attackers, setAttackers] = useState<any[]>([]);
   const [result, setResult] = useState("");
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -28,7 +28,7 @@ function DefenseForm({ pickHeroes, onSaved }: any) {
       setResult("");
       setText("");
       onSaved(r);
-    } catch (e) {
+    } catch (e: any) {
       setError(e.message);
     } finally {
       setBusy(false);
@@ -52,13 +52,13 @@ function DefenseForm({ pickHeroes, onSaved }: any) {
 
 /** Histórico da conta na GvG: as suas defesas e os seus ataques. */
 export default function MyGvgLog({ pickHeroes, heroesByCode, notes, onNotes, onSelectDefense }: any) {
-  const [defs, setDefs] = useState(null);
+  const [defs, setDefs] = useState<any>(null);
   const [error, setError] = useState("");
-  const load = useCallback(() => gvgApi.defenses().then(setDefs).catch((e) => setError(e.message)), []);
+  const load = useCallback(() => gvgApi.defenses().then(setDefs).catch((e: any) => setError(e.message)), []);
   useEffect(() => { load(); }, [load]);
 
-  const removeDef = (id) => gvgApi.removeDefense(id).then(setDefs).catch((e) => setError(e.message));
-  const removeNote = (id) => gvgApi.removeNote(id).then((r) => onNotes(r.notes)).catch((e) => setError(e.message));
+  const removeDef = (id) => gvgApi.removeDefense(id).then(setDefs).catch((e: any) => setError(e.message));
+  const removeNote = (id) => gvgApi.removeNote(id).then((r) => onNotes(r.notes)).catch((e: any) => setError(e.message));
 
   const attacks = useMemo(() => [...notes].sort((a, b) => String(b.at).localeCompare(String(a.at))), [notes]);
   const atkStats = useMemo(() => {

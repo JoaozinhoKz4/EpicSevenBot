@@ -6,10 +6,10 @@ import { applyMeta } from "../draft/draftLogic";
 import { codesOf } from "./shared";
 
 export function useGvgData() {
-  const [data, setData] = useState(null);
-  const [notes, setNotes] = useState([]);
-  const [sync, setSync] = useState(null);
-  const [allHeroes, setAllHeroes] = useState([]);
+  const [data, setData] = useState<any>(null);
+  const [notes, setNotes] = useState<any[]>([]);
+  const [sync, setSync] = useState<any>(null);
+  const [allHeroes, setAllHeroes] = useState<any[]>([]);
   const [error, setError] = useState("");
   const [lookingUp, setLookingUp] = useState(false);
   const [lookupErr, setLookupErr] = useState("");
@@ -21,7 +21,7 @@ export function useGvgData() {
     if (s) setSync(s);
   }, []);
   // Recarrega o relatório (na abertura e quando o Sync termina).
-  const reload = useCallback(() => gvgApi.get().then(applyPayload).catch((e) => setError(e.message)), [applyPayload]);
+  const reload = useCallback(() => gvgApi.get().then(applyPayload).catch((e: any) => setError(e.message)), [applyPayload]);
 
   useEffect(() => {
     reload();
@@ -49,7 +49,7 @@ export function useGvgData() {
     try {
       const r = await gvgApi.startSync();
       setSync(r.status);
-    } catch (e) {
+    } catch (e: any) {
       setSync({ running: false, error: e.message });
     }
   }
@@ -62,7 +62,7 @@ export function useGvgData() {
       const r = await gvgApi.lookup(names);
       applyPayload(r);
       return r.id || null;
-    } catch (e) {
+    } catch (e: any) {
       setLookupErr(e.message);
       return null;
     } finally {

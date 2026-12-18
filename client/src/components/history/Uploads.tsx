@@ -4,12 +4,12 @@ import { dateTxt } from "./historyShared";
 import { cx } from "./styles";
 import { Button, Input } from "../../ui";
 export function Uploads({ snapshots, onChange }: any) {
-  const input = useRef(null);
+  const input = useRef<any>(null);
   const [date, setDate] = useState("");
-  const [file, setFile] = useState(null);
+  const [file, setFile] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-  const [confirm, setConfirm] = useState(null);
+  const [confirm, setConfirm] = useState<any>(null);
 
   function pick(f) {
     if (!f) return;
@@ -25,7 +25,7 @@ export function Uploads({ snapshots, onChange }: any) {
       setMsg(r.duplicate ? `Esse arquivo já está no histórico (${dateTxt(r.entry.date, true)}).` : "✓ Arquivo antigo adicionado ao histórico.");
       setFile(null);
       onChange();
-    } catch (e) {
+    } catch (e: any) {
       setMsg(e.message);
     } finally {
       setBusy(false);
@@ -62,7 +62,7 @@ export function Uploads({ snapshots, onChange }: any) {
         <p className={cx("muted small")}>Tem exports antigos do Fribbels? Eles entram no histórico com a data que você escolher, sem trocar o gear atual.</p>
         <div className={cx("row")}>
           <Button onClick={() => input.current?.click()}>{file ? file.name : "Escolher arquivo"}</Button>
-          <input ref={input} type="file" accept=".txt,.json" hidden onChange={(e) => { pick(e.target.files[0]); e.target.value = ""; }} />
+          <input ref={input} type="file" accept=".txt,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = ""; }} />
           {file && <Input type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} title="Data do export" />}
           {file && <Button variant="primary" disabled={busy || !date} onClick={send}>{busy ? "Enviando..." : "Adicionar"}</Button>}
         </div>

@@ -1,5 +1,0 @@
-
-
-/* Destaque: herói abre grande no centro e voa até o palco */
-.spot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; pointer-events: none; }
-

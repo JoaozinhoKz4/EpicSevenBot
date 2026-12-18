@@ -18,7 +18,7 @@ import { Button, Input, bindStyles } from "../../ui";
 const cx = bindStyles({ ...draftStyles, ...styles });
 
 export default function PriorityTab({ active, gear }: any) {
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [hideLow, setHideLow] = useState(() => readJson(HIDE_LOW_KEY, true));
@@ -27,11 +27,11 @@ export default function PriorityTab({ active, gear }: any) {
     const f = readJson(FOCUS_KEY, "all");
     return FOCUS_INFO[f] ? f : "all";
   });
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState<any>(null);
   const [updating, setUpdating] = useState(false);
 
   const load = useCallback(() => {
-    priorityApi.get().then((d) => { setData(d); setError(""); }).catch((e) => setError(e.message));
+    priorityApi.get().then((d) => { setData(d); setError(""); }).catch((e: any) => setError(e.message));
   }, []);
 
   // Recarrega ao abrir a aba e quando outro gear é enviado.
@@ -76,8 +76,8 @@ export default function PriorityTab({ active, gear }: any) {
 
   // Sem clique, mostra o primeiro da faixa "buildar" da lista completa (não muda ao buscar).
   const sel = heroes.find((h) => h.code === selected) || heroes.find((h) => (overrides[h.code] || h.tier) === "build") || heroes[0] || null;
-  const stageRef = useRef(null);
-  const sideRef = useRef(null);
+  const stageRef = useRef<any>(null);
+  const sideRef = useRef<any>(null);
 
   // A animação de destaque só abre quando você clica num herói.
   function pick(code) {
@@ -103,7 +103,7 @@ export default function PriorityTab({ active, gear }: any) {
     try {
       await priorityApi.updatePve();
       load();
-    } catch (e) {
+    } catch (e: any) {
       setError(e.message);
     } finally {
       setUpdating(false);

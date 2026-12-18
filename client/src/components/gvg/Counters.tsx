@@ -51,7 +51,7 @@ export function CounterRow({ c, d, owned, arts, kits, notes, open, onToggle, pic
 }
 
 export function CounterTable({ d, counters, owned, onlyMine, ...rest }: any) {
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState<any>(null);
   useEffect(() => setOpen(null), [d.id]);
   const list = onlyMine && owned.size ? counters.filter((c) => haveCount(c.heroes, owned) === 3) : counters;
   if (!list.length) {

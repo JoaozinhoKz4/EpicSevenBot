@@ -13,7 +13,7 @@ export function MatchForm({ heroes, onSaved, onCancel }: any) {
   // postban.me = herói do oponente que eu bani; postban.opp = herói meu que o oponente baniu.
   const [postban, setPostban] = useState({ me: null, opp: null });
   const [first, setFirst] = useState("me");
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState<any>(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -38,7 +38,7 @@ export function MatchForm({ heroes, onSaved, onCancel }: any) {
     setError("");
     rtaApi.saveDraft({ picks, postban, first, result, note })
       .then(() => onSaved())
-      .catch((e) => setError(e.message))
+      .catch((e: any) => setError(e.message))
       .finally(() => setBusy(false));
   };
 

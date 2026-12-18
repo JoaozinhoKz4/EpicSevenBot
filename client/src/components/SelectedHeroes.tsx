@@ -10,9 +10,9 @@ import { Button, Input, Select, bindStyles } from "../ui";
 const cx = bindStyles(styles);
 
 export default function SelectedHeroes({ targets, setTargets, owned }: any) {
-  const [open, setOpen] = useState(null);
-  const [extrasOpen, setExtrasOpen] = useState(null);
-  const [extrasInfo, setExtrasInfo] = useState({}); // code -> resposta de /api/extras
+  const [open, setOpen] = useState<any>(null);
+  const [extrasOpen, setExtrasOpen] = useState<any>(null);
+  const [extrasInfo, setExtrasInfo] = useState<Record<string, any>>({}); // code -> resposta de /api/extras
 
   // Artefato/imprint/EE salvos (podem ter sido escolhidos na aba Prioridades).
   const codes = targets.map((t) => t.code).join(",");
@@ -193,7 +193,7 @@ const FILTER_SHORT = { atk: "Atq", hp: "Vida", def: "Def", spd: "Vel", chc: "CrÃ
 const isPctStat = (k) => ["chc", "chd", "eff", "efr"].includes(k);
 
 function filterList(t) {
-  const out = [];
+  const out: any[] = [];
   for (const k of [...STATS, ...Object.keys(DERIVED_PT)]) {
     const lo = t.min?.[k], hi = t.max?.[k];
     if (lo == null && hi == null) continue;

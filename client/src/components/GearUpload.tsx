@@ -7,10 +7,10 @@ import { bindStyles } from "../ui";
 const cx = bindStyles(styles);
 
 export default function GearUpload({ gear, onLoaded }: any) {
-  const input = useRef(null);
+  const input = useRef<any>(null);
   const [over, setOver] = useState(false);
   const [status, setStatus] = useState("");
-  const [hist, setHist] = useState(null); // resultado do histórico do último envio
+  const [hist, setHist] = useState<any>(null); // resultado do histórico do último envio
 
   async function upload(file) {
     if (!file) return;
@@ -20,7 +20,7 @@ export default function GearUpload({ gear, onLoaded }: any) {
       onLoaded(g);
       setStatus("");
       setHist(g.history || null);
-    } catch (e) {
+    } catch (e: any) {
       setStatus(e.message);
     }
   }
@@ -37,7 +37,7 @@ export default function GearUpload({ gear, onLoaded }: any) {
         onDrop={(e) => { e.preventDefault(); setOver(false); upload(e.dataTransfer.files[0]); }}
       >
         Arraste aqui o <b>gear.txt</b> do Fribbels/scanner ou clique para escolher
-        <input ref={input} type="file" accept=".txt,.json" hidden onChange={(e) => upload(e.target.files[0])} />
+        <input ref={input} type="file" accept=".txt,.json" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
       </div>
       <div className={cx("chips")}>
         {status === "loading" && <span className={cx("muted small")}><span className={cx("spinner")} /> Lendo arquivo...</span>}

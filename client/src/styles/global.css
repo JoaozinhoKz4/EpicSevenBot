@@ -1,3 +1,9 @@
+/* CSS global que sobrou da migração para CSS Modules (ver docs/padroes.md):
+   1. elementos (body, header, main, section, h2, tabelas) e o reset dos controles nativos na camada base;
+   2. utilitárias usadas em todo o app (.row, .grow, .muted, .small, .err, .warn, .chip, .badge, .el-tag...);
+   3. o visual das peças de gear (.hero, .build, .items, .item, .set-chip, .stat-pill...), dividido por Builds,
+      Histórico, Gear manual e Comparar. O próximo passo é virar um componente ItemCard em src/ui.
+   Classe nova de uma tela vai no CSS Module dela, não aqui. */
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: var(--font); }
 header { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -85,3 +91,30 @@ th { color: var(--muted); font-weight: 500; font-size: 12px; }
 .el-tag[data-el="dark"] { --el: var(--el-dark); }
 .el-tag[data-el="aether"] { --el: var(--el-aether); }
 .text-good { color: var(--good); }
+
+/* Casca do app: marca, abas e textos das janelas */
+.brand-mark { transition: transform .3s ease; display: inline-block; }
+
+button.linkish { all: unset; color: var(--accent); cursor: pointer; text-decoration: underline; }
+
+.modal-sub { margin: 6px 0 14px; }
+.modal-ok { color: var(--good); margin: 10px 0 0; font-weight: 600; }
+.modal-foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+main.home { max-width: 1080px; }
+
+@media (max-width: 640px) {
+  header { padding: 12px 16px; gap: 10px; }
+}
+.badge.filt { color: var(--accent); border-color: #2b4f80; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.up { color: #3fa66b; }
+.down { color: #d0604b; }
+
+/* Cabeçalho: marca e ícones das abas */
+.brand { display: inline-flex; align-items: center; gap: 8px; letter-spacing: .01em; }
+.brand-mark { color: var(--accent); font-size: 14px; text-shadow: 0 0 10px #6aa8ff88; }
+.tabs button { display: inline-flex; align-items: center; gap: 6px; transition: color .15s ease, background .15s ease; }
+
+/* Destaque do herói (o resto está em components/Spotlight.module.css) */
+/* Destaque: herói abre grande no centro e voa até o palco */
+.spot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; pointer-events: none; }

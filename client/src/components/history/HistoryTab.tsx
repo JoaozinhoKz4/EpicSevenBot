@@ -9,7 +9,7 @@ import { Uploads } from "./Uploads";
 import { cx } from "./styles";
 import { Button, Input } from "../../ui";
 export default function HistoryTab({ active, gear, onGear }: any) {
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
@@ -18,7 +18,7 @@ export default function HistoryTab({ active, gear, onGear }: any) {
 
   useEffect(() => {
     if (!active) return;
-    historyApi.list().then((d) => { setData(d); setError(""); }).catch((e) => setError(e.message));
+    historyApi.list().then((d) => { setData(d); setError(""); }).catch((e: any) => setError(e.message));
   }, [active, gear, tick]);
 
   useEffect(() => {

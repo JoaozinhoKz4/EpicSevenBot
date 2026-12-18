@@ -98,7 +98,7 @@ export function SharedBuildPage({ id, onClose }: { id: string; onClose: () => vo
   const [b, setB] = useState<any>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    shareApi.get(id).then(setB).catch((e) => setError(e.message));
+    shareApi.get(id).then(setB).catch((e: any) => setError(e.message));
   }, [id]);
   const close = () => {
     const url = new URL(window.location.href);

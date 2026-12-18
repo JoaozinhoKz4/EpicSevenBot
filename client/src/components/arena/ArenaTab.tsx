@@ -11,19 +11,19 @@ import { SEL_KEY, cx, pct, plural } from "./shared";
 import { DefenseDetail } from "./ArenaDefense";
 
 export default function ArenaTab({ gear }: any) {
-  const [data, setData] = useState(null);
-  const [allHeroes, setAllHeroes] = useState([]);
+  const [data, setData] = useState<any>(null);
+  const [allHeroes, setAllHeroes] = useState<any[]>([]);
   const [error, setError] = useState("");
   const [sel, setSel] = useState(() => {
     try { return localStorage.getItem(SEL_KEY); } catch { return null; }
   });
-  const [newDef, setNewDef] = useState([]);
+  const [newDef, setNewDef] = useState<any[]>([]);
   const [busy, setBusy] = useState(false);
   const [formErr, setFormErr] = useState("");
-  const detailRef = useRef(null);
+  const detailRef = useRef<any>(null);
   const owned = useMemo(() => new Set(gear?.owned || []), [gear]);
 
-  const reload = useCallback(() => arenaApi.get().then(setData).catch((e) => setError(e.message)), []);
+  const reload = useCallback(() => arenaApi.get().then(setData).catch((e: any) => setError(e.message)), []);
   useEffect(() => {
     reload();
     catalogApi.heroes().then(setAllHeroes).catch(() => {});
@@ -64,7 +64,7 @@ export default function ArenaTab({ gear }: any) {
       setData(r);
       setNewDef([]);
       open(r.id);
-    } catch (e) {
+    } catch (e: any) {
       setFormErr(e.message);
     } finally {
       setBusy(false);

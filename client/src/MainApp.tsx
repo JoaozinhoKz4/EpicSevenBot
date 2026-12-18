@@ -40,7 +40,7 @@ export function MainApp({ user, onLogout }: any) {
     return t === "admin" && !isAdmin ? "home" : t;
   });
   const navTabs = isAdmin ? [...TABS, ADMIN_TAB] : TABS;
-  const [gear, setGear] = useState(null);
+  const [gear, setGear] = useState<any>(null);
   const [gearLoaded, setGearLoaded] = useState(false);
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export function MainApp({ user, onLogout }: any) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(TAB_KEY, tab);
+      if (tab) localStorage.setItem(TAB_KEY, tab);
     } catch { /* armazenamento indisponível */ }
   }, [tab]);
 

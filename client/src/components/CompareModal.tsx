@@ -44,7 +44,7 @@ export function CompareModal({ code, name, onClose }: { code: string; name: stri
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    gearApi.compare(code).then(setData).catch((e) => setError(e.message));
+    gearApi.compare(code).then(setData).catch((e: any) => setError(e.message));
   }, [code]);
   return (
     <Modal open onOpenChange={(o) => !o && onClose()} title={`Comparar: ${name}`} size="lg" className={cx("cmp-card")}>

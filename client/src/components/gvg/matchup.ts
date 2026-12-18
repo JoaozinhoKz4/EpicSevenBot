@@ -77,10 +77,10 @@ const sk = (kits, h, tag) => {
  * @param kits    {code: {tags:{tag:[1,2,3]}, skills?:[{i,name}]}}
  */
 export function analyzeMatchup(attack, defense, kits) {
-  const counters = []; // o ataque responde algo da defesa
-  const threats = []; // a defesa pune algo do ataque
-  const doList = [];
-  const avoid = [];
+  const counters: any[] = []; // o ataque responde algo da defesa
+  const threats: any[] = []; // a defesa pune algo do ataque
+  const doList: any[] = [];
+  const avoid: any[] = [];
   const missing = [...attack, ...defense].filter((h) => !tagsOf(kits, h)).map((h) => h.name);
   const A = attack.filter((h) => tagsOf(kits, h));
   const D = defense.filter((h) => tagsOf(kits, h));
@@ -198,10 +198,10 @@ export function analyzeMatchup(attack, defense, kits) {
     crPush: any(A, "crBlock"),
   })[tag] ?? (HARD_CC.includes(tag) ? fixers.length > 0 : false);
   const WEIGHT = { revive: 3, cleanse: 2, crPush: 2, immunity: 1, barrier: 1, counter: 1, heal: 1, skillNull: 1, dispel: 0, extraTurn: 1 };
-  let focus = null;
+  let focus: any = null;
   for (const d of D) {
     let score = 0;
-    const why = [];
+    const why: any[] = [];
     for (const [tag, w] of Object.entries(WEIGHT)) {
       if (!has(kits, d, tag)) continue;
       let v = tag === "dispel" ? (A.some((a) => tagsIn(kits, a, PROTECT).length) ? 2 : 0) : w;

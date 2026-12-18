@@ -7,9 +7,9 @@ import { Button, Input, Select, bindStyles } from "../../ui";
 const cx = bindStyles(styles);
 
 export function Users({ me }: any) {
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
-  const load = useCallback(() => adminApi.users().then(setData).catch((e) => setError(e.message)), []);
+  const load = useCallback(() => adminApi.users().then(setData).catch((e: any) => setError(e.message)), []);
   useEffect(() => { load(); }, [load]);
 
   const change = async (key, body) => {
@@ -17,7 +17,7 @@ export function Users({ me }: any) {
     try {
       await adminApi.updateUser(key, body);
       load();
-    } catch (e) {
+    } catch (e: any) {
       setError(e.message);
     }
   };
@@ -26,12 +26,12 @@ export function Users({ me }: any) {
     try {
       await adminApi.logoutUser(key);
       load();
-    } catch (e) {
+    } catch (e: any) {
       setError(e.message);
     }
   };
 
-  const [link, setLink] = useState(null); // { name, url, expiresAt, hours }
+  const [link, setLink] = useState<any>(null); // { name, url, expiresAt, hours }
   const [copied, setCopied] = useState(false);
   const resetLink = async (u) => {
     if (!window.confirm(`Gerar um link de redefinição de senha para "${u.name}"? Um link anterior que ainda não foi usado deixa de valer.`)) return;
@@ -40,7 +40,7 @@ export function Users({ me }: any) {
     try {
       const r = await adminApi.resetLink(u.key);
       setLink({ ...r, url: `${window.location.origin}${r.path}` });
-    } catch (e) {
+    } catch (e: any) {
       setError(e.message);
     }
   };

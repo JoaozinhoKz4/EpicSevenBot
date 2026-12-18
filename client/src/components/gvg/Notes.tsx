@@ -34,10 +34,10 @@ export function NoteCard({ n, heroesByCode, arts, owned, onDelete, showTeam }: a
 }
 
 export function NoteForm({ defId, attack, pickHeroes, arts, onSaved, onCancel, defense, kits }: any) {
-  const [heroes, setHeroes] = useState([]);
+  const [heroes, setHeroes] = useState<any[]>([]);
   const [text, setText] = useState("");
-  const [result, setResult] = useState(null);
-  const [chosen, setChosen] = useState({});
+  const [result, setResult] = useState<any>(null);
+  const [chosen, setChosen] = useState<Record<string, any>>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const own = !attack;
@@ -53,7 +53,7 @@ export function NoteForm({ defId, attack, pickHeroes, arts, onSaved, onCancel, d
       setResult(null);
       setChosen({});
       setHeroes([]);
-    } catch (e) {
+    } catch (e: any) {
       setErr(e.message);
     } finally {
       setBusy(false);

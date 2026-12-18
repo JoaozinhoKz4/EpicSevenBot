@@ -28,17 +28,17 @@ export function TeamColumn({ side, s, ph, heroes, removeFrom, contrib }: any) {
   const picks = s.picks[side];
   const prebans = s.prebans[side];
   const bannedHere = mine ? s.postban.opp : s.postban.me; // herói deste time que levou pós-ban
-  const order = [];
+  const order: any[] = [];
   // posição de cada pick deste lado na ordem geral (1..10)
   const first = s.first === side;
   const pos = first ? [1, 4, 5, 8, 9] : [2, 3, 6, 7, 10];
   for (let i = 0; i < 5; i++) order.push(pos[i]);
   const nextIdx = ph.phase === "pick" && ph.turn === side ? picks.length : -1;
   // Palco animado: o herói clicado, ou o último escolhido.
-  const [focus, setFocus] = useState(null);
+  const [focus, setFocus] = useState<any>(null);
   const shown = picks.includes(focus) ? focus : picks[picks.length - 1] || null;
   // Destaque animado: ao entrar um pick novo ou ao clicar num pick, o herói abre no centro e vai para o palco.
-  const stageRef = useRef(null);
+  const stageRef = useRef<any>(null);
   const paused = useAnimationsPaused();
   const lastLen = useRef(picks.length);
   const showOff = (code) => {
@@ -73,10 +73,10 @@ export function TeamColumn({ side, s, ph, heroes, removeFrom, contrib }: any) {
         const code = picks[i];
         const prot = s.protectedSlot === i + 1;
         const banned = code && code === bannedHere;
-        const tags = [];
+        const tags: any[] = [];
         if (prot) tags.push("🛡 protegido");
         if (banned) tags.push("banido no pós-ban");
-        else if (code && c.has(code)) tags.push(`${c.get(code) >= 0 ? "+" : ""}${c.get(code)} pp no time`);
+        else if (code && c.has(code)) tags.push(`${(c.get(code) ?? 0) >= 0 ? "+" : ""}${c.get(code)} pp no time`);
         return (
           <Slot
             key={i}

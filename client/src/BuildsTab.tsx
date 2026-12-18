@@ -20,17 +20,17 @@ export function loadSaved() {
 }
 
 export function BuildsTab({ gear }: any) {
-  const [heroes, setHeroes] = useState([]);
+  const [heroes, setHeroes] = useState<any[]>([]);
   const [targets, setTargets] = useState(loadSaved);
   const [options, setOptions] = useState({ minEnhance: 15, forceSets: true, top: 5, reforge: false, rankBy: "" });
-  const [results, setResults] = useState(null);
+  const [results, setResults] = useState<any>(null);
   const [running, setRunning] = useState(false);
   const [adding, setAdding] = useState(0);
   const [error, setError] = useState("");
-  const resultsPane = useRef(null);
+  const resultsPane = useRef<any>(null);
 
   useEffect(() => {
-    catalogApi.heroes().then(setHeroes).catch((e) => setError(e.message));
+    catalogApi.heroes().then(setHeroes).catch((e: any) => setError(e.message));
   }, []);
 
   useEffect(() => {
@@ -47,7 +47,7 @@ export function BuildsTab({ gear }: any) {
     try {
       const t = await gearApi.target(code);
       setTargets((ts) => (ts.some((x) => x.code === code) ? ts : [...ts, t]));
-    } catch (e) {
+    } catch (e: any) {
       setError(e.message);
     } finally {
       setAdding((n) => n - 1);
@@ -67,7 +67,7 @@ export function BuildsTab({ gear }: any) {
         if (pane.scrollHeight > pane.clientHeight) pane.scrollTo({ top: 0, behavior: "smooth" });
         else revealInPane(pane, { align: "start" });
       }, 50);
-    } catch (e) {
+    } catch (e: any) {
       setError(e.message);
     } finally {
       setRunning(false);
