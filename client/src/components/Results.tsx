@@ -2,6 +2,8 @@ import { useState } from "react";
 import SpineStage from "./SpineStage";
 import { SetIcon, SlotIcon, StatIcon } from "./Icons";
 import { PCT_STATS, SET_PT, SLOT_PT, STATS, STAT_PT, fmt, mainsText, setsText } from "../constants";
+import { CompareModal } from "./CompareModal";
+import { ShareActions } from "./share/ShareBuild";
 
 const pctClass = (p) => (p == null ? "" : p >= 98 ? "good" : p >= 88 ? "mid" : "bad");
 const val = (k, v) => (PCT_STATS.has(k) ? `${Math.round(v)}%` : Math.round(v));
@@ -83,7 +85,7 @@ function HeroResult({ h }: any) {
     <div className="res-hero">
       <SpineStage code={h.code} height={230} className="res-stage" />
       <div className="res-main">
-      <h3>{h.name}</h3>
+      <h3>{h.name} <CompareButton code={h.code} name={h.name} /></h3>
       <div className="muted small">
         Alvo: {setsText(h.target)} · {mainsText(h.target)}
         {h.combos ? ` · ${h.combos.toLocaleString("pt-BR")} combinações em ${h.seconds}s` : ""}
@@ -98,12 +100,12 @@ function HeroResult({ h }: any) {
       {h.error && !h.builds?.length && <div className="err">{h.error}</div>}
       <ImprintBar imp={h.imprint} canToggle={Boolean(h.noImprint)} on={withImprint} setOn={setWithImprint} />
       {eq ? (
-        <BuildCard b={eq} kind="equipped" refStats={ref} open={open === EQ} onToggle={() => setOpen(open === EQ ? -1 : EQ)} />
+        <BuildCard b={eq} kind="equipped" refStats={ref} hero={h} open={open === EQ} onToggle={() => setOpen(open === EQ ? -1 : EQ)} />
       ) : (
         <div className="muted small eq-none">Sem equipamento neste herói no gear.txt importado.</div>
       )}
       {builds.map((b, i) => (
-        <BuildCard key={i} b={b} kind={i === 0 ? "best" : "alt"} refStats={ref} eq={eq} eqIds={eqIds}
+        <BuildCard key={i} b={b} kind={i === 0 ? "best" : "alt"} refStats={ref} eq={eq} eqIds={eqIds} hero={h}
           open={open === i} onToggle={() => setOpen(open === i ? -1 : i)} />
       ))}
       </div>
@@ -152,12 +154,23 @@ function Diff({ s, a, b }: any) {
 }
 
 /** Uma build (sugerida ou a equipada) com a tabela Build | Equipada | Referência lado a lado. */
-function BuildCard({ b, kind, refStats, eq, eqIds, open, onToggle }: any) {
+/** Botão "Comparar" ao lado do nome do herói: abre a comparação com a referência e com o histórico. */
+function CompareButton({ code, name }: { code: string; name: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className="linkish small" onClick={() => setOpen(true)} title="Comparar a build atual com a referência do Samuh e com a build anterior">Comparar</button>
+      {open && <CompareModal code={code} name={name} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function BuildCard({ b, kind, refStats, eq, eqIds, open, onToggle, hero }: any) {
   const isEq = kind === "equipped";
   const ref = refStats;
   const showEq = !isEq && eq;
   const swaps = showEq ? b.items.filter((it) => !eqIds.has(it.id)).length : null;
-  const n = (x) => x.toLocaleString("pt-BR");
+  const n = (x) => (x == null ? "–" : x.toLocaleString("pt-BR"));
   return (
     <div className={`build ${open ? "open" : ""} ${isEq ? "equipped" : ""}`}>
       <div className="build-head" onClick={onToggle}>
@@ -229,6 +242,7 @@ function BuildCard({ b, kind, refStats, eq, eqIds, open, onToggle }: any) {
               </table>
             </div>
             <SetsInUse items={b.items} />
+            {hero && <ShareActions hero={hero} b={b} />}
           </div>
           <div className="items">
             {b.items.map((it) => {

@@ -117,6 +117,27 @@ describe("API de contas (Postgres)", { skip }, () => {
     assert.equal((await client()("/api/auth/login", { name: "alice", password: "senha-nova-22" })).status, 201);
   });
 
+  test("build compartilhada: link público, só de leitura, e apagar", async () => {
+    const a = client();
+    await a("/api/auth/login", { name: "alice", password: "senha-nova-22" });
+    const build = {
+      hero: { code: "c1144", name: "Herói" }, stats: { atk: 3000 }, sets: [], damage: {},
+      items: [{ slot: "weapon", set: "speed", level: 90, enhance: 15, main: { type: "atk", value: 525 }, subs: { spd: 4 } }],
+    };
+    assert.equal((await client()("/api/share", build)).status, 401); // criar exige login
+    const made = await a("/api/share", build);
+    assert.equal(made.status, 201);
+    const anon = client();
+    const seen = await anon(`/api/share/${made.data.id}`);
+    assert.equal(seen.status, 200);
+    assert.equal(seen.data.hero.name, "Herói");
+    assert.equal(seen.data.by, "Alice");
+    assert.equal(seen.data.views, 1);
+    const del = await fetch(`${base}/api/share/${made.data.id}`, { method: "DELETE" });
+    assert.equal(del.status, 401); // apagar exige login (e ser o dono)
+    assert.equal((await anon("/api/share/AAAAAAAAAAAAAAAA")).status, 404);
+  });
+
   test("perguntas do gear não revelam se a conta existe", async () => {
     const anon = client();
     const ghost = await anon("/api/auth/recover/start", { name: "ninguem" });

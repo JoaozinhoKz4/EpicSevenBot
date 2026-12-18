@@ -15,6 +15,7 @@ import { HistoryController } from "./modules/history.js";
 import { MetricsService } from "./modules/metrics.js";
 import { PriorityController } from "./modules/priority.js";
 import { RtaController, RtaService } from "./modules/rta.js";
+import { ShareController } from "./modules/share.js";
 
 @Module({
   imports: [
@@ -23,7 +24,7 @@ import { RtaController, RtaService } from "./modules/rta.js";
   ],
   controllers: [
     AuthController, AdminController, CatalogController, DataUpdateController, GearController, HistoryController,
-    RtaController, PriorityController, GvgController, ArenaController,
+    RtaController, PriorityController, GvgController, ArenaController, ShareController,
   ],
   providers: [
     UserStateService, AuthService, MetricsService, GearService, RtaService,

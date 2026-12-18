@@ -15,6 +15,7 @@ import Login from "./components/history/Login";
 import {
   ChangePasswordModal, ConfirmEmail, confirmEmailTokenFromUrl, EmailModal, RecoverPassword, ResetPassword, resetTokenFromUrl, setPasswordMin,
 } from "./components/history/Password";
+import { SharedBuildPage, sharedBuildFromUrl } from "./components/share/ShareBuild";
 import AdminTab from "./components/admin/AdminTab";
 import { PauseAnimationsButton } from "./components/SpineStage";
 import { SpotlightLayer } from "./components/Spotlight";
@@ -204,6 +205,9 @@ export default function App() {
   const [resetToken, setResetToken] = useState(resetTokenFromUrl);
   const [recover, setRecover] = useState<string | null>(null); // nome digitado ao abrir "Esqueci minha senha"
   const [confirmToken, setConfirmToken] = useState(confirmEmailTokenFromUrl);
+  const [sharedBuild, setSharedBuild] = useState(sharedBuildFromUrl);
+  // Build compartilhada (/?build=): abre sem login, antes de qualquer outra tela.
+  if (sharedBuild) return <SharedBuildPage id={sharedBuild} onClose={() => setSharedBuild("")} />;
   if (confirmToken) return <ConfirmEmail token={confirmToken} onDone={() => setConfirmToken("")} />;
   if (resetToken) {
     return (

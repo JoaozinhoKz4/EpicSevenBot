@@ -267,3 +267,32 @@ O seletor de heróis marca **sem dados** quem ainda não tem status base em luga
 montar build) e **E7GW** quem está com status provisórios do E7GW, porque o Fribbels ainda não tem o herói. A parte
 "Heróis e tipos" do Sync agora roda sozinha um minuto depois da subida e depois uma vez por dia
 (`HEROES_SYNC_HOURS`, padrão 24; `HEROES_AUTO_SYNC=false` desliga).
+
+## Comparar builds
+
+O botão **Comparar**, ao lado do nome do herói nos resultados da aba Builds, mostra a build atual contra:
+
+- a **referência do Samuh** (a mesma cópia que o otimizador usa como alvo);
+- a **build anterior** do próprio histórico (o período antes do atual).
+
+Para cada peça aparece o set e o principal dos dois lados e a diferença de cada sub (positivo = a atual tem mais),
+e no topo a diferença dos status finais. Peças iguais aparecem como "mesma peça". API: `GET /api/compare/<código>`.
+
+## Sugestão de upgrade de gear
+
+No fim da aba Prioridades, **Sugestão de upgrade → Calcular** roda o otimizador para os 5 heróis de maior nota,
+aceitando peças de qualquer aprimoramento e com reforja, e separa:
+
+- **Aprimorar:** peças abaixo de +15 que entram nas melhores builds (mais peso para heróis mais prioritários);
+- **Reforjar:** peças lv85 que as melhores builds usam na versão reforjada;
+- **Pode vender:** peças +15 livres, sem cadeado, fora de todas essas builds e com nota de subs baixa (pesos do
+  Fribbels, abaixo de 30). Confira antes de vender: a nota não sabe de heróis fora da lista.
+
+API: `GET /api/upgrade` (ou `?heroes=c1,c2` para escolher os heróis).
+
+## Compartilhar build
+
+No cartão de cada build: **🔗 Compartilhar** cria um link público, só de leitura (`/?build=<id>`), e copia para a área
+de transferência; **🖼 Imagem** baixa um PNG da build, gerado no navegador. O link guarda uma cópia congelada só com o
+herói, status, sets, dano e as 6 peças, sem ids nem dados da conta. Quem abre não precisa de login. Cada conta
+mantém até 100 links (os mais antigos saem), e apagar a conta apaga os links dela.
