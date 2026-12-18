@@ -83,7 +83,7 @@ function HeroResult({ h }: any) {
   const EQ = "eq";
   return (
     <div className="res-hero">
-      <SpineStage code={h.code} height={230} className="res-stage" />
+      <SpineStage code={h.code} className="res-stage" />
       <div className="res-main">
       <h3>{h.name} <CompareButton code={h.code} name={h.name} /></h3>
       <div className="muted small">

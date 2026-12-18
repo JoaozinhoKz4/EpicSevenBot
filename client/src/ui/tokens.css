@@ -1,0 +1,54 @@
+/* Tokens do tema: a única fonte de cores, espaçamentos, raios e tipografia do app.
+   Componentes e CSS Modules usam estas variáveis em vez de valores soltos. */
+:root {
+  /* Superfícies e texto */
+  --bg: #14161b;
+  --panel: #1c1f26;
+  --panel2: #232731;
+  --line: #2e3340;
+  --text: #e7e9ee;
+  --muted: #9aa1b1;
+  --on-accent: #0b1020;
+
+  /* Estados */
+  --accent: #6aa8ff;
+  --good: #4fd18b;
+  --warn: #f2c14e;
+  --bad: #ff6b6b;
+  --good-line: #2f6b4c;
+  --warn-line: #6b5a2f;
+  --accent-line: #2b4f80;
+
+  /* Elementos (tipos) dos heróis; elementos novos vindos do servidor ganham regra em tempo de execução */
+  --el-neutral: #9aa3b2;
+  --el-fire: #e5533d;
+  --el-ice: #4fa3e8;
+  --el-wind: #5cb85c;
+  --el-light: #e8c547;
+  --el-dark: #a25ad8;
+  --el-aether: #4fd1c5;
+
+  /* Espaçamento (escala de 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Raios */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius: 10px;
+  --radius-pill: 999px;
+
+  /* Tipografia */
+  --font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-base: 14px;
+  --fs-lg: 16px;
+
+  color-scheme: dark;
+}

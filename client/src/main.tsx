@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { applyMeta } from "./components/draft/draftLogic";
+import "./ui/tokens.css";
 import "./styles.css";
 import "./draft.css";
 import "./spine.css";

@@ -9,7 +9,7 @@ import { SetsInUse, StatStrip } from "../Results";
 import ExtrasEditor from "../ExtrasEditor";
 import { UpgradePanel } from "./UpgradePanel";
 import { openGearImport } from "../GearImport";
-import { ICON, className, elementColor, elementName } from "../draft/draftLogic";
+import { ICON, className, elementName } from "../draft/draftLogic";
 
 const OVERRIDE_KEY = "e7prioridade-manual";
 const HIDE_LOW_KEY = "e7prioridade-esconder3";
@@ -84,7 +84,7 @@ function HeroDetail({ hero, tiers, manualTier, onMove, onExtras, stageRef, focus
   return (
     <div className="p-detail">
       <div className="p-stage-wrap" ref={stageRef}>
-        <SpineStage key={hero.code} code={hero.code} height={300} className="p-stage" />
+        <SpineStage key={hero.code} code={hero.code} className="p-stage" />
         <span className={`p-stage-tier t-${shown}`}>{tierLabel(shown)}</span>
       </div>
       <div className="p-detail-head">
@@ -93,7 +93,7 @@ function HeroDetail({ hero, tiers, manualTier, onMove, onExtras, stageRef, focus
           <div className="p-detail-name">{hero.name}</div>
           <div className="muted small">
             <Stars n={hero.rarity} />{" "}
-            {hero.attribute && <span className="el-tag" style={{ "--el": elementColor(hero.attribute) } as React.CSSProperties}>{elementName(hero.attribute)}</span>}
+            {hero.attribute && <span className="el-tag" data-el={hero.attribute}>{elementName(hero.attribute)}</span>}
             {className(hero.role) && `${hero.attribute ? " · " : ""}${className(hero.role)}`}
           </div>
         </div>

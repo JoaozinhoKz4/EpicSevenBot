@@ -98,7 +98,7 @@ export function SpotlightLayer() {
     <div className="spot" aria-hidden="true">
       <div ref={backdrop} className="spot-backdrop" />
       <div ref={card} className={`spot-card ${phase}`} onClick={() => { current = null; emit(); }}>
-        <SpineStage key={cur.id} code={cur.code} height="100%" className="spot-stage" />
+        <SpineStage key={cur.id} code={cur.code} className="spot-stage" />
         {cur.name && <span className="spot-name">{cur.name}</span>}
       </div>
     </div>

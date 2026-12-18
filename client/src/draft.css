@@ -139,3 +139,5 @@ main.draft { max-width: 1320px; }
   .d-sug-wp { min-width: 44px; font-size: 14px; }
   main.draft { padding-left: 8px; padding-right: 8px; }
 }
+
+.d-pool-title { margin: 0; }

@@ -41,6 +41,14 @@ main.home { max-width: 1080px; }
 .home-card-title { font-size: 16px; font-weight: 700; }
 .home-card-desc { font-size: 13px; }
 .home-card-go { color: var(--accent); font-size: 13px; font-weight: 600; margin-top: 4px; }
+/* Entrada em cascata dos cartões (antes era animationDelay inline) */
+.home-card:nth-child(2) { animation-delay: 70ms; }
+.home-card:nth-child(3) { animation-delay: 140ms; }
+.home-card:nth-child(4) { animation-delay: 210ms; }
+.home-card:nth-child(5) { animation-delay: 280ms; }
+.home-card:nth-child(6) { animation-delay: 350ms; }
+.home-card:nth-child(7) { animation-delay: 420ms; }
+.home-card:nth-child(n+8) { animation-delay: 490ms; }
 @keyframes card-in { from { opacity: 0; transform: translateY(8px); } }
 
 @media (max-width: 640px) {

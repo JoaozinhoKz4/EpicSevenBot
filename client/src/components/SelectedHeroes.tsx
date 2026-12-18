@@ -85,7 +85,7 @@ export default function SelectedHeroes({ targets, setTargets, owned }: any) {
           )}
           {open === t.code && (
             <div className="hero-open">
-              <SpineStage code={t.code} height={300} className="edit-stage" />
+              <SpineStage code={t.code} className="edit-stage" />
               <TargetEditor t={t} onChange={(patch) => update(i, patch)} />
             </div>
           )}
@@ -128,10 +128,10 @@ function TargetEditor({ t, onChange }: any) {
               <span className="muted small">peças</span>
             </div>
           ))}
-          <h4 style={{ marginTop: 12 }}>Status principal</h4>
+          <h4 className="mains-title">Status principal</h4>
           {["necklace", "ring", "boots"].map((slot) => (
             <div className="row" key={slot}>
-              <span style={{ width: 56 }}>{SLOT_PT[slot]}</span>
+              <span className="mains-slot">{SLOT_PT[slot]}</span>
               <select
                 value={t.mains?.[slot]?.[0] || ""}
                 onChange={(e) => onChange({ mains: { ...(t.mains || {}), [slot]: e.target.value ? [e.target.value] : [] } })}

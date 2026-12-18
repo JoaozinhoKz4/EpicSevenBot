@@ -26,7 +26,6 @@ const fmtDay = (iso) => (iso ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocale
 const fmtWhen = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "–");
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const codesOf = (team) => team.map((h) => h.code).filter(Boolean);
-const keyOf = (codes) => [...codes].sort().join("+");
 const haveCount = (team, owned) => team.filter((h) => h.code && owned.has(h.code)).length;
 const uniqSets = (sets) => [...new Set<string>(sets || [])].map((s) => SETS_PT[s] || s).join(" + ");
 
@@ -683,7 +682,7 @@ function SyncBar({ data, sync, onSync }: any) {
       {!running && sync?.error && <span className="err small" title={sync.error}>Sync falhou: {sync.error}</span>}
       {!running && !sync?.error && sync?.warnings?.length > 0 && <span className="warn small">{sync.warnings.join(" · ")}</span>}
       {!running && (sync?.heroes?.added?.length > 0 || sync?.heroes?.elements?.length > 0) && (
-        <span className="small" style={{ color: "var(--good)" }} title="A lista de heróis e tipos foi atualizada no Sync">
+        <span className="small text-good" title="A lista de heróis e tipos foi atualizada no Sync">
           {sync.heroes.added.length > 0 && <>Heróis novos: {sync.heroes.added.join(", ")}. </>}
           {sync.heroes.elements.length > 0 && <>Tipo novo: {sync.heroes.elements.map(elementName).join(", ")}.</>}
         </span>
