@@ -1,20 +1,19 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import App from "./App";
-import { catalogApi } from "./api";
-import { TooltipProvider } from "./ui";
-import { applyMeta } from "./components/draft/draftLogic";
+// CSS global primeiro: os CSS Modules das telas, importados pelo App, vêm depois.
 import "./ui/tokens.css";
 import "./styles.css";
 import "./draft.css";
 import "./spine.css";
 import "./priority.css";
 import "./app.css";
-import "./gvg.css";
 import "./history.css";
-import "./arena.css";
 import "./admin.css";
 import "./layout.css";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import { catalogApi } from "./api";
+import { TooltipProvider } from "./ui";
+import { applyMeta } from "./components/draft/draftLogic";
 
 // Elementos/classes novos (ex.: Éter) vêm do servidor; se ele demorar, abre assim mesmo.
 const meta = catalogApi.meta().then(applyMeta).catch(() => {});

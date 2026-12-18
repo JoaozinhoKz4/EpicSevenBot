@@ -7,6 +7,8 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 80px; display: grid
 section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; min-width: 0; }
 h2 { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
 h2 .n { background: var(--accent); color: #0b1020; border-radius: 50%; width: 22px; height: 22px; display: inline-grid; place-items: center; font-size: 12px; font-weight: 700; }
+/* Reset dos controles nativos; os componentes de src/ui (camada ui) e as telas passam por cima. */
+@layer base {
 button, select, input { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
 button { cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--accent); }
@@ -15,6 +17,7 @@ button.primary { background: var(--accent); color: #0b1020; border-color: var(--
 button.icon { padding: 4px 8px; }
 input[type="number"] { width: 80px; }
 input[type="checkbox"] { padding: 0; }
+}
 .grow { flex: 1; min-width: 0; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
 .muted { color: var(--muted); }

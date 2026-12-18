@@ -1,3 +1,4 @@
+@layer ui {
 .badge { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--fs-xs); border-radius: var(--radius-sm); padding: 1px 6px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .pill { border-radius: var(--radius-pill); padding: 2px 10px; font-size: var(--fs-sm); background: var(--panel2); }
 .neutral {}
@@ -5,3 +6,4 @@
 .good { color: var(--good); border-color: var(--good-line); }
 .warn { color: var(--warn); border-color: var(--warn-line); }
 .bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+}

@@ -1,3 +1,4 @@
+@layer ui {
 .btn {
   font: inherit;
   color: var(--text);
@@ -28,3 +29,4 @@
 
 .active { border-color: var(--accent); color: var(--accent); }
 .primary.active { color: var(--on-accent); }
+}
