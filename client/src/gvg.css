@@ -209,3 +209,12 @@ button.g-counter { text-align: left; width: 100%; font: inherit; color: inherit;
 .gl-row .ok { color: var(--good); }
 .gl-row button { padding: 2px 8px; }
 .gl-row button.linkish { padding: 0; border: 0; background: none; }
+
+/* Celular (revisão da Fase 4): o filtro não força largura mínima e as listas aproveitam a tela toda. */
+@media (max-width: 560px) {
+  .g-filter-box input { min-width: 0; flex: 1; }
+  .g-main { padding: 10px; }
+  .g-similar { grid-template-columns: 1fr; }
+  .g-row.att { grid-template-columns: 24px 28px minmax(0, 1fr) auto; column-gap: 6px; }
+  main.gvg { padding-left: 8px; padding-right: 8px; }
+}

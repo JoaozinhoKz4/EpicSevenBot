@@ -128,3 +128,14 @@ main.draft { max-width: 1320px; }
 .dh-bar > span.good { background: var(--good); }
 .dh-bar > span.bad { background: var(--bad); }
 @media (max-width: 760px) { .dh-form-teams { grid-template-columns: 1fr; } }
+
+/* Celular (revisão da Fase 4): a tabela do histórico rola na horizontal em vez de estourar a tela,
+   e a grade de heróis usa cards menores para caber mais por linha. */
+@media (max-width: 760px) {
+  .dh-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 560px) {
+  .d-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 4px; }
+  .d-sug-wp { min-width: 44px; font-size: 14px; }
+  main.draft { padding-left: 8px; padding-right: 8px; }
+}
