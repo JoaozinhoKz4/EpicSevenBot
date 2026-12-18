@@ -15,7 +15,8 @@ export function gvgScores(gvg) {
   const out = new Map<any, any>();
   if (!gvg?.defenses?.length) return out;
   const get = (code) => {
-    if (!out.has(code)) out.set(code, { def: 0, defHolds: 0, defTeams: 0, bestDef: null, atk: 0, atkWins: 0, atkTeams: 0, community: 0, bestAtk: null });
+    if (!out.has(code))
+      out.set(code, { def: 0, defHolds: 0, defTeams: 0, bestDef: null, atk: 0, atkWins: 0, atkTeams: 0, community: 0, bestAtk: null });
     return out.get(code);
   };
   let defTotal = 0;
@@ -40,7 +41,8 @@ export function gvgScores(gvg) {
         e.atk += n;
         e.atkWins += c.w || 0;
         e.atkTeams++;
-        if (!e.bestAtk || n > e.bestAtk.battles) e.bestAtk = { battles: n, rate: c.w / Math.max(1, n), vs: d.heroes.map((x) => x.name).join(", ") };
+        if (!e.bestAtk || n > e.bestAtk.battles)
+          e.bestAtk = { battles: n, rate: c.w / Math.max(1, n), vs: d.heroes.map((x) => x.name).join(", ") };
       }
     }
     for (const c of d.community || []) for (const h of c.heroes) if (h.code) get(h.code).community++;
@@ -76,10 +78,16 @@ export function gvgReasons(g) {
   const why = [];
   if (!g) return why;
   if (g.defPct >= 0.5) {
-    why.push({ kind: "gvg", text: `GvG defesa: em ${g.defPct}% das lutas do relatório (${g.defTeams} defesa(s), segura ${g.holdRate}%)${g.bestDef?.rank ? `; nº ${g.bestDef.rank}: ${g.bestDef.team}` : ""}` });
+    why.push({
+      kind: "gvg",
+      text: `GvG defesa: em ${g.defPct}% das lutas do relatório (${g.defTeams} defesa(s), segura ${g.holdRate}%)${g.bestDef?.rank ? `; nº ${g.bestDef.rank}: ${g.bestDef.team}` : ""}`,
+    });
   }
   if (g.atkPct >= 0.5) {
-    why.push({ kind: "gvg", text: `GvG ataque: em ${g.atkPct}% dos ataques registrados, vitória ${g.winRate}% (${g.atkTeams} time(s))${g.bestAtk ? `; mais usado contra ${g.bestAtk.vs}` : ""}` });
+    why.push({
+      kind: "gvg",
+      text: `GvG ataque: em ${g.atkPct}% dos ataques registrados, vitória ${g.winRate}% (${g.atkTeams} time(s))${g.bestAtk ? `; mais usado contra ${g.bestAtk.vs}` : ""}`,
+    });
   } else if (g.community > 0) {
     why.push({ kind: "gvg", text: `GvG ataque: aparece em ${g.community} solução(ões) da comunidade` });
   }

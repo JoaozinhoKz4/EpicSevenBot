@@ -8,16 +8,20 @@ import { fileURLToPath } from "node:url";
 import { loadHeroes, loadSamuh } from "../data.js";
 import { loadCatalog } from "../heroes.js";
 import { loadArtifacts, loadExtras } from "../extras.js";
-import { GVG_DIR, GVG_FILE, cachedLookups, countersUrl, lookupKey, readKits } from "./sync.js";
-import { clone, userData } from "../context.js";
+import { GVG_FILE, cachedLookups, countersUrl, lookupKey, readKits } from "./sync.js";
+import { loadNotes, teamKey } from "./notes.js";
+
+export { teamKey };
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT = path.join(HERE, "snapshot.json");
 const KITS_SNAPSHOT = path.join(HERE, "kits-snapshot.json");
 const TAKINHA_GVG = "https://epicseven.takinhaflix.com/gvg";
 
-const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
-export const teamKey = (codes) => [...codes].sort().join("+");
+const norm = (s) =>
+  String(s || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "");
 
 let cache = null;
 export function resetGvg() {
@@ -28,7 +32,9 @@ function readRaw() {
   for (const f of [GVG_FILE, SNAPSHOT]) {
     try {
       return { raw: JSON.parse(fs.readFileSync(f, "utf8")), file: f };
-    } catch { /* tenta a próxima */ }
+    } catch {
+      /* tenta a próxima */
+    }
   }
   throw new Error("Sem dados de GvG. Clique em Sync.");
 }
@@ -36,8 +42,10 @@ function readRaw() {
 function heroResolver() {
   const heroes = loadHeroes();
   const byName = new Map<any, any>(Object.values(heroes).map((h) => [norm(h.name), h]));
-  for (const [code, p] of Object.entries(loadSamuh())) if (p?.nome && !byName.has(norm(p.nome))) byName.set(norm(p.nome), { code, name: p.nome });
-  for (const c of Object.values(loadCatalog().heroes)) if (c?.name && !byName.has(norm(c.name))) byName.set(norm(c.name), { code: c.code, name: c.name });
+  for (const [code, p] of Object.entries(loadSamuh()))
+    if (p?.nome && !byName.has(norm(p.nome))) byName.set(norm(p.nome), { code, name: p.nome });
+  for (const c of Object.values(loadCatalog().heroes))
+    if (c?.name && !byName.has(norm(c.name))) byName.set(norm(c.name), { code: c.code, name: c.name });
   const missing = new Set<any>();
   const toHero = (name) => {
     const h = byName.get(norm(name));
@@ -56,7 +64,15 @@ function artifactOptions(defenses, heroCodes) {
     const art = byName.get(norm(name));
     const m = opts.get(hero) || new Map<any, any>();
     const k = norm(name);
-    const o = m.get(k) || { name: art?.name || name, code: art?.code || extra.code || null, gvg: 0, samuh: 0, mine: false, pt: null, examples: [] };
+    const o = m.get(k) || {
+      name: art?.name || name,
+      code: art?.code || extra.code || null,
+      gvg: 0,
+      samuh: 0,
+      mine: false,
+      pt: null,
+      examples: [],
+    };
     if (src === "gvg") {
       o.gvg++;
       const ex = { level: extra.level ?? null, spd: extra.spd ?? null, sets: extra.sets || [] };
@@ -71,7 +87,9 @@ function artifactOptions(defenses, heroCodes) {
   };
   for (const d of defenses) {
     for (const c of d.community) {
-      for (const l of c.loadout) if (l.code && l.artifact) add(l.code, l.artifact.name, "gvg", { code: l.artifact.code, level: l.artifact.level, spd: l.spd, sets: l.sets });
+      for (const l of c.loadout)
+        if (l.code && l.artifact)
+          add(l.code, l.artifact.name, "gvg", { code: l.artifact.code, level: l.artifact.level, spd: l.spd, sets: l.sets });
     }
   }
   const samuh = loadSamuh();
@@ -80,9 +98,7 @@ function artifactOptions(defenses, heroCodes) {
   }
   const out: Record<string, any> = {};
   for (const [code, m] of opts) {
-    out[code] = [...m.values()]
-      .sort((a, b) => b.gvg * 3 + b.samuh - (a.gvg * 3 + a.samuh) || Number(b.mine) - Number(a.mine))
-      .slice(0, 6);
+    out[code] = [...m.values()].sort((a, b) => b.gvg * 3 + b.samuh - (a.gvg * 3 + a.samuh) || Number(b.mine) - Number(a.mine)).slice(0, 6);
   }
   return out;
 }
@@ -93,7 +109,9 @@ function heroKits(toHero) {
   let snap = { heroes: {} };
   try {
     snap = JSON.parse(fs.readFileSync(KITS_SNAPSHOT, "utf8"));
-  } catch { /* sem cópia */ }
+  } catch {
+    /* sem cópia */
+  }
   for (const [name, t] of Object.entries(snap.heroes || {})) {
     const code = toHero(name).code;
     if (!code) continue;
@@ -103,7 +121,8 @@ function heroKits(toHero) {
   }
   for (const [name, k] of Object.entries(readKits().heroes || {})) {
     const code = toHero(name).code;
-    if (code && k?.tags) out[code] = { tags: k.tags, skills: (k.skills || []).map((s) => ({ i: s.i, name: s.name, cd: s.cd, passive: s.passive })) };
+    if (code && k?.tags)
+      out[code] = { tags: k.tags, skills: (k.skills || []).map((s) => ({ i: s.i, name: s.name, cd: s.cd, passive: s.passive })) };
   }
   return out;
 }
@@ -117,11 +136,23 @@ export function loadGvg() {
   const idOf = (names) => teamKey(team(names).map((h) => h.code || h.name));
   const counter = (c) => {
     const heroes = team(c.heroes);
-    return { heroes, key: teamKey(heroes.map((h) => h.code || h.name)), w: c.w, l: c.l, battles: c.w + c.l, rate: c.w / Math.max(1, c.w + c.l) };
+    return {
+      heroes,
+      key: teamKey(heroes.map((h) => h.code || h.name)),
+      w: c.w,
+      l: c.l,
+      battles: c.w + c.l,
+      rate: c.w / Math.max(1, c.w + c.l),
+    };
   };
   const community = (c) => {
     const heroes = team(c.heroes);
-    return { ...c, heroes, key: teamKey(heroes.map((h) => h.code || h.name)), loadout: (c.loadout || []).map((l) => ({ ...l, code: toHero(l.name).code })) };
+    return {
+      ...c,
+      heroes,
+      key: teamKey(heroes.map((h) => h.code || h.name)),
+      loadout: (c.loadout || []).map((l) => ({ ...l, code: toHero(l.name).code })),
+    };
   };
   const lookups = cachedLookups();
   const byId = new Map<any, any>();
@@ -166,7 +197,8 @@ export function loadGvg() {
 
   const codes = new Set<any>();
   for (const d of defenses) for (const h of d.heroes) if (h.code) codes.add(h.code);
-  for (const d of defenses) for (const c of [...d.counters, ...d.community, ...d.reports]) for (const h of c.heroes) if (h.code) codes.add(h.code);
+  for (const d of defenses)
+    for (const c of [...d.counters, ...d.community, ...d.reports]) for (const h of c.heroes) if (h.code) codes.add(h.code);
   if (missing.size) console.warn(`GvG: heróis sem código no herodata: ${[...missing].join(", ")}`);
   cache = {
     label: raw.label,
@@ -206,51 +238,4 @@ function withMyArtifacts(options) {
     out[code] = list.slice(0, 7);
   }
   return out;
-}
-
-// ---------- Seus ataques de GvG (por conta, no banco) ----------
-export function loadNotes() {
-  try {
-    return clone(userData().notes) || [];
-  } catch {
-    return [];
-  }
-}
-function saveNotes(list) {
-  userData().save("notes", list);
-}
-
-const okCode = (c) => /^[a-z0-9_]{2,20}$/i.test(String(c));
-
-/** Nota num ataque: `attack` = chave do time listado, ou `heroes` = seu próprio time (3 códigos). */
-export function addNote({ defId, attack, heroes, text, result, artifacts }) {
-  const t = String(text || "").trim().slice(0, 2000);
-  const def = String(defId || "").slice(0, 80);
-  if (!def) throw new Error("Defesa não informada.");
-  const own = Array.isArray(heroes) ? heroes.map(String).filter(okCode).slice(0, 3) : [];
-  const key = own.length === 3 ? teamKey(own) : String(attack || "").slice(0, 80);
-  if (!key) throw new Error("Escolha os 3 heróis do ataque.");
-  if (!t && !result) throw new Error("Escreva a nota ou marque se venceu.");
-  const arts: Record<string, any> = {};
-  for (const [code, name] of Object.entries(artifacts || {})) if (okCode(code) && name) arts[code] = String(name).slice(0, 60);
-  const note = {
-    id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
-    defId: def,
-    attack: key,
-    heroes: own.length === 3 ? own : null,
-    text: t,
-    result: result === "win" || result === "loss" ? result : null,
-    artifacts: Object.keys(arts).length ? arts : null,
-    at: new Date().toISOString(),
-  };
-  saveNotes([...loadNotes(), note]);
-  return note;
-}
-
-export function deleteNote(id) {
-  const list = loadNotes();
-  const next = list.filter((n) => n.id !== id);
-  if (next.length === list.length) return false;
-  saveNotes(next);
-  return true;
 }

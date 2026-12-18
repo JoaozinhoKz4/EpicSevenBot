@@ -8,7 +8,11 @@ const cx = bindStyles(styles);
 
 const fmt = (d) => new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 const Team = ({ codes, heroesByCode }: any) => (
-  <span className={cx("gl-team")}>{(codes || []).map((c) => <HeroIcon key={c} code={c} size={28} title={heroesByCode.get(c)?.name || c} />)}</span>
+  <span className={cx("gl-team")}>
+    {(codes || []).map((c) => (
+      <HeroIcon key={c} code={c} size={28} title={heroesByCode.get(c)?.name || c} />
+    ))}
+  </span>
 );
 
 /** Registrar uma defesa sua (o seu time na torre, quem atacou e se segurou). */
@@ -40,10 +44,22 @@ function DefenseForm({ pickHeroes, onSaved }: any) {
       <HeroFilter heroes={pickHeroes} value={heroes} onChange={setHeroes} placeholder="Seus 3 heróis na torre" />
       <HeroFilter heroes={pickHeroes} value={attackers} onChange={setAttackers} placeholder="Quem atacou (opcional)" />
       <div className={cx("row")}>
-        <Button className={cx(result === "held" ? "on held" : "")} onClick={() => setResult("held")}>🛡 Segurou</Button>
-        <Button className={cx(result === "fell" ? "on fell" : "")} onClick={() => setResult("fell")}>✗ Caiu</Button>
-        <Input className={cx("grow")} placeholder="Nota (opcional)" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} />
-        <Button variant="primary" disabled={busy || heroes.length !== 3 || !result} onClick={save}>Salvar</Button>
+        <Button className={cx(result === "held" ? "on held" : "")} onClick={() => setResult("held")}>
+          🛡 Segurou
+        </Button>
+        <Button className={cx(result === "fell" ? "on fell" : "")} onClick={() => setResult("fell")}>
+          ✗ Caiu
+        </Button>
+        <Input
+          className={cx("grow")}
+          placeholder="Nota (opcional)"
+          value={text}
+          maxLength={2000}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <Button variant="primary" disabled={busy || heroes.length !== 3 || !result} onClick={save}>
+          Salvar
+        </Button>
       </div>
       {error && <p className={cx("err small")}>{error}</p>}
     </section>
@@ -54,11 +70,28 @@ function DefenseForm({ pickHeroes, onSaved }: any) {
 export default function MyGvgLog({ pickHeroes, heroesByCode, notes, onNotes, onSelectDefense }: any) {
   const [defs, setDefs] = useState<any>(null);
   const [error, setError] = useState("");
-  const load = useCallback(() => gvgApi.defenses().then(setDefs).catch((e: any) => setError(e.message)), []);
-  useEffect(() => { load(); }, [load]);
+  const load = useCallback(
+    () =>
+      gvgApi
+        .defenses()
+        .then(setDefs)
+        .catch((e: any) => setError(e.message)),
+    [],
+  );
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const removeDef = (id) => gvgApi.removeDefense(id).then(setDefs).catch((e: any) => setError(e.message));
-  const removeNote = (id) => gvgApi.removeNote(id).then((r) => onNotes(r.notes)).catch((e: any) => setError(e.message));
+  const removeDef = (id) =>
+    gvgApi
+      .removeDefense(id)
+      .then(setDefs)
+      .catch((e: any) => setError(e.message));
+  const removeNote = (id) =>
+    gvgApi
+      .removeNote(id)
+      .then((r) => onNotes(r.notes))
+      .catch((e: any) => setError(e.message));
 
   const attacks = useMemo(() => [...notes].sort((a, b) => String(b.at).localeCompare(String(a.at))), [notes]);
   const atkStats = useMemo(() => {
@@ -66,7 +99,10 @@ export default function MyGvgLog({ pickHeroes, heroesByCode, notes, onNotes, onS
     const l = attacks.filter((n) => n.result === "loss").length;
     return { w, l };
   }, [attacks]);
-  const defTeam = (id) => String(id || "").split("+").filter((c) => /^[a-z0-9_]+$/i.test(c));
+  const defTeam = (id) =>
+    String(id || "")
+      .split("+")
+      .filter((c) => /^[a-z0-9_]+$/i.test(c));
 
   return (
     <div className={cx("gl")}>
@@ -83,7 +119,9 @@ export default function MyGvgLog({ pickHeroes, heroesByCode, notes, onNotes, onS
             {defs.teams.map((t) => (
               <div key={t.key} className={cx("gl-teamstat")}>
                 <Team codes={t.heroes} heroesByCode={heroesByCode} />
-                <span><b>{t.held}</b> seguraram · <b>{t.fell}</b> caíram</span>
+                <span>
+                  <b>{t.held}</b> seguraram · <b>{t.fell}</b> caíram
+                </span>
                 <span className={cx("muted small")}>{Math.round(t.rate * 100)}% segurando</span>
               </div>
             ))}
@@ -99,15 +137,25 @@ export default function MyGvgLog({ pickHeroes, heroesByCode, notes, onNotes, onS
               <Team codes={d.attackers} heroesByCode={heroesByCode} />
               <span className={cx(d.result === "held" ? "ok" : "err")}>{d.result === "held" ? "Segurou" : "Caiu"}</span>
               <span className={cx("small grow")}>{d.text}</span>
-              <Button onClick={() => removeDef(d.id)} title="Apagar">🗑</Button>
+              <Button onClick={() => removeDef(d.id)} title="Apagar">
+                🗑
+              </Button>
             </div>
           ))}
         </div>
       </section>
 
       <section>
-        <h3>Meus ataques <span className={cx("muted small")}>({attacks.length}{atkStats.w + atkStats.l ? ` · ${atkStats.w} vitórias, ${atkStats.l} derrotas` : ""})</span></h3>
-        <p className={cx("muted small")}>Ataques que você registrou na lista de cada defesa (aba Atacar → defesa → "Adicionar meu ataque").</p>
+        <h3>
+          Meus ataques{" "}
+          <span className={cx("muted small")}>
+            ({attacks.length}
+            {atkStats.w + atkStats.l ? ` · ${atkStats.w} vitórias, ${atkStats.l} derrotas` : ""})
+          </span>
+        </h3>
+        <p className={cx("muted small")}>
+          Ataques que você registrou na lista de cada defesa (aba Atacar → defesa → "Adicionar meu ataque").
+        </p>
         {!attacks.length && <p className={cx("muted small")}>Nenhum ataque registrado.</p>}
         <div className={cx("gl-list")}>
           {attacks.map((n) => (
@@ -115,10 +163,16 @@ export default function MyGvgLog({ pickHeroes, heroesByCode, notes, onNotes, onS
               <span className={cx("small muted")}>{fmt(n.at)}</span>
               <Team codes={n.heroes || defTeam(n.attack)} heroesByCode={heroesByCode} />
               <span className={cx("muted small")}>contra</span>
-              <Button className={cx("linkish")} onClick={() => onSelectDefense(n.defId)} title="Abrir a defesa"><Team codes={defTeam(n.defId)} heroesByCode={heroesByCode} /></Button>
-              <span className={cx(n.result === "win" ? "ok" : n.result === "loss" ? "err" : "muted")}>{n.result === "win" ? "Venci" : n.result === "loss" ? "Perdi" : "Nota"}</span>
+              <Button className={cx("linkish")} onClick={() => onSelectDefense(n.defId)} title="Abrir a defesa">
+                <Team codes={defTeam(n.defId)} heroesByCode={heroesByCode} />
+              </Button>
+              <span className={cx(n.result === "win" ? "ok" : n.result === "loss" ? "err" : "muted")}>
+                {n.result === "win" ? "Venci" : n.result === "loss" ? "Perdi" : "Nota"}
+              </span>
               <span className={cx("small grow")}>{n.text}</span>
-              <Button onClick={() => removeNote(n.id)} title="Apagar">🗑</Button>
+              <Button onClick={() => removeNote(n.id)} title="Apagar">
+                🗑
+              </Button>
             </div>
           ))}
         </div>

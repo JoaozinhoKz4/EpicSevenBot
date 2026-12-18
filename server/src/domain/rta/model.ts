@@ -237,7 +237,15 @@ function postbanAnalysis(m, s) {
   const myTeamAfter = s.picks.me.filter((x) => x !== assumedOppBan);
   const myOptions = s.picks.opp
     .filter((c) => c !== protOpp)
-    .map((c) => ({ ...heroInfo(m, c), myWinProb: pct(m.winProb(myTeamAfter, s.picks.opp.filter((x) => x !== c))) }))
+    .map((c) => ({
+      ...heroInfo(m, c),
+      myWinProb: pct(
+        m.winProb(
+          myTeamAfter,
+          s.picks.opp.filter((x) => x !== c),
+        ),
+      ),
+    }))
     .sort((a, b) => b.myWinProb - a.myWinProb);
   return { myOptions, theirOptions, assumedOppBan, protected: { me: protMe, opp: protOpp } };
 }
@@ -245,7 +253,17 @@ function postbanAnalysis(m, s) {
 /** Contribuição de cada herói da sua equipe (quanto a chance cai sem ele). */
 function contributions(m, A, B) {
   const p = m.winProb(A, B);
-  return A.map((c) => ({ code: c, name: m.name(c), pp: pct(p - m.winProb(A.filter((x) => x !== c), B)) }));
+  return A.map((c) => ({
+    code: c,
+    name: m.name(c),
+    pp: pct(
+      p -
+        m.winProb(
+          A.filter((x) => x !== c),
+          B,
+        ),
+    ),
+  }));
 }
 
 function clean(s) {
@@ -290,7 +308,10 @@ export function recommend(m, rawState, { owned = null, onlyOwned = false } = {})
     if (ph.picksLeftInTurn >= 2) out.pair = bestPair(m, s, side, out.suggestions.slice(0, 10));
     // Do outro lado: o que o oponente deve querer (ou o que você quer, se for a vez dele).
     out.threats = rankPicks(m, s, other, {
-      oppPicksLeft: leftFor(side), slot: s.picks[other].length + 1, pool: other === "me" ? pool : null, limit: 6,
+      oppPicksLeft: leftFor(side),
+      slot: s.picks[other].length + 1,
+      pool: other === "me" ? pool : null,
+      limit: 6,
     });
   }
   if (ph.phase === "postban" || ph.phase === "result") out.postban = postbanAnalysis(m, s);
@@ -300,7 +321,5 @@ export function recommend(m, rawState, { owned = null, onlyOwned = false } = {})
 /** Lista de heróis para o seletor (todos do site, com estatísticas quando houver). */
 export function heroCatalog(m) {
   const codes = new Set<any>([...m.names.keys(), ...m.heroes.keys()]);
-  return [...codes]
-    .map((c) => heroInfo(m, c))
-    .sort((a, b) => (b.presence ?? -1) - (a.presence ?? -1) || a.name.localeCompare(b.name));
+  return [...codes].map((c) => heroInfo(m, c)).sort((a, b) => (b.presence ?? -1) - (a.presence ?? -1) || a.name.localeCompare(b.name));
 }

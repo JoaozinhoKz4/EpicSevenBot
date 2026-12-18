@@ -30,10 +30,37 @@ export default function Login({ hasUsers, onDone, onForgot }: any) {
   return (
     <div className={cx("login-page")}>
       <form className={cx("login-card")} onSubmit={submit}>
-        <div className={cx("login-brand")}><span className={cx("brand-mark")} aria-hidden="true">◆</span>Planejador E7</div>
+        <div className={cx("login-brand")}>
+          <span className={cx("brand-mark")} aria-hidden="true">
+            ◆
+          </span>
+          Planejador E7
+        </div>
         <div className={cx("login-tabs")} role="tablist">
-          <Button type="button" role="tab" aria-selected={!reg} className={cx(reg ? "" : "on")} onClick={() => { setMode("login"); setError(""); }}>Entrar</Button>
-          <Button type="button" role="tab" aria-selected={reg} className={cx(reg ? "on" : "")} onClick={() => { setMode("register"); setError(""); }}>Criar conta</Button>
+          <Button
+            type="button"
+            role="tab"
+            aria-selected={!reg}
+            className={cx(reg ? "" : "on")}
+            onClick={() => {
+              setMode("login");
+              setError("");
+            }}
+          >
+            Entrar
+          </Button>
+          <Button
+            type="button"
+            role="tab"
+            aria-selected={reg}
+            className={cx(reg ? "on" : "")}
+            onClick={() => {
+              setMode("register");
+              setError("");
+            }}
+          >
+            Criar conta
+          </Button>
         </div>
         <p className={cx("muted small login-sub")}>
           {reg
@@ -46,7 +73,13 @@ export default function Login({ hasUsers, onDone, onForgot }: any) {
         </label>
         <label className={cx("login-field")}>
           <span>Senha</span>
-          <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={reg ? "new-password" : "current-password"} required />
+          <Input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete={reg ? "new-password" : "current-password"}
+            required
+          />
         </label>
         {reg && (
           <label className={cx("login-field")}>
@@ -56,11 +89,21 @@ export default function Login({ hasUsers, onDone, onForgot }: any) {
         )}
         {error && <p className={cx("err")}>{error}</p>}
         <Button type="submit" variant="primary" className={cx("login-go")} disabled={busy || !name.trim() || !password}>
-          {busy ? <><span className={cx("spinner")} /> Aguarde...</> : reg ? "Criar conta e entrar" : "Entrar"}
+          {busy ? (
+            <>
+              <span className={cx("spinner")} /> Aguarde...
+            </>
+          ) : reg ? (
+            "Criar conta e entrar"
+          ) : (
+            "Entrar"
+          )}
         </Button>
         {!reg && (
           <p className={cx("muted small login-foot")}>
-            <Button type="button" className={cx("linkish")} onClick={() => onForgot?.(name)}>Esqueci minha senha</Button>
+            <Button type="button" className={cx("linkish")} onClick={() => onForgot?.(name)}>
+              Esqueci minha senha
+            </Button>
           </p>
         )}
         <p className={cx("muted small login-foot")}>Sua conta e o histórico de gear ficam guardados no servidor do bot.</p>

@@ -1,40 +1,149 @@
-.results { display: grid; gap: 16px; }
-.res-hero { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
-.res-hero h3 { margin: 0 0 4px; font-size: 16px; }
-.build-head { display: flex; gap: 12px; align-items: center; padding: 8px 10px; cursor: pointer; flex-wrap: wrap; }
-.build-body { padding: 10px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
-:global(.item) .eq { color: var(--warn); margin-top: 4px; }
-.stat-name { display: inline-flex; align-items: center; }
-.sets-use { display: grid; gap: 8px; }
-.set-row { display: flex; gap: 8px; align-items: center; }
-.set-row:global(.inactive) { opacity: .55; }
-.set-name { font-weight: 600; }
+.results {
+  display: grid;
+  gap: 16px;
+}
+.res-hero {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+.res-hero h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.build-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 10px;
+  cursor: pointer;
+  flex-wrap: wrap;
+}
+.build-body {
+  padding: 10px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
+}
+:global(.item) .eq {
+  color: var(--warn);
+  margin-top: 4px;
+}
+.stat-name {
+  display: inline-flex;
+  align-items: center;
+}
+.sets-use {
+  display: grid;
+  gap: 8px;
+}
+.set-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.set-row:global(.inactive) {
+  opacity: 0.55;
+}
+.set-name {
+  font-weight: 600;
+}
 /* Build equipada agora, para comparar com a possível e a referência */
-:global(.build).equipped { border-style: dashed; background: transparent; }
-.eq-none { margin-top: 10px; }
-table:global(.cmp) .diff { font-size: 11px; margin-left: 4px; }
-.diff:global(.up) { color: var(--good); }
-.diff:global(.down) { color: var(--bad, #e06c6c); }
-.diff:global(.zero) { color: var(--muted); }
-table:global(.cmp) .score-row td { border-top: 1px solid var(--line); }
-:global(.item) .eq:global(.same) { color: var(--muted); }
-:global(.item) .eq:global(.free) { color: var(--good); }
-.imprint-bar { display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap;
-  margin-top: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); }
-.imprint-bar .imp-text { display: flex; flex-direction: column; gap: 2px; }
-.imprint-bar:global(.off) .imp-text b { text-decoration: line-through; color: var(--muted); }
-.res-hero { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; align-items: start; }
-.res-main { min-width: 0; }
-.res-stage { height: 230px; }
-@media (max-width: 700px) {  .res-hero, :global(.hero-open) { grid-template-columns: 1fr; }
-  .res-stage { height: 200px; }
-
+:global(.build).equipped {
+  border-style: dashed;
+  background: transparent;
+}
+.eq-none {
+  margin-top: 10px;
+}
+table:global(.cmp) .diff {
+  font-size: 11px;
+  margin-left: 4px;
+}
+.diff:global(.up) {
+  color: var(--good);
+}
+.diff:global(.down) {
+  color: var(--bad, #e06c6c);
+}
+.diff:global(.zero) {
+  color: var(--muted);
+}
+table:global(.cmp) .score-row td {
+  border-top: 1px solid var(--line);
+}
+:global(.item) .eq:global(.same) {
+  color: var(--muted);
+}
+:global(.item) .eq:global(.free) {
+  color: var(--good);
+}
+.imprint-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel2);
+}
+.imprint-bar .imp-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.imprint-bar:global(.off) .imp-text b {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.res-hero {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.res-main {
+  min-width: 0;
+}
+.res-stage {
+  height: 230px;
+}
+@media (max-width: 700px) {
+  .res-hero,
+  :global(.hero-open) {
+    grid-template-columns: 1fr;
+  }
+  .res-stage {
+    height: 200px;
+  }
 }
 /* Reforja (lv85 -> 90): dica na build, selo na peça e ganho em cada sub. */
-.reforge-tip { margin: 6px 0; padding: 6px 10px; border: 1px dashed var(--accent); border-radius: 8px; font-size: 13px; }
-.reforge-badge { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 11px; }
-.reforge-gain { color: var(--accent); font-size: 12px; }
+.reforge-tip {
+  margin: 6px 0;
+  padding: 6px 10px;
+  border: 1px dashed var(--accent);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.reforge-badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+}
+.reforge-gain {
+  color: var(--accent);
+  font-size: 12px;
+}
 /* -------- Modo "cabe na tela": janelas largas e altas o bastante -------- */
-@media (min-width: 1100px) and (min-height: 600px) {  :global(.view):global(.fit) :global(.b-right) .results { gap: 12px; }
-
+@media (min-width: 1100px) and (min-height: 600px) {
+  :global(.view):global(.fit) :global(.b-right) .results {
+    gap: 12px;
+  }
 }

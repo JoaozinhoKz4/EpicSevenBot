@@ -56,12 +56,30 @@ export class PriorityController {
    */
   @Get("upgrade")
   upgrade(@State() s: UserState, @Query("heroes") heroes?: string) {
-    let codes = String(heroes || "").split(",").map((c) => c.trim()).filter(Boolean).slice(0, 8);
+    let codes = String(heroes || "")
+      .split(",")
+      .map((c) => c.trim())
+      .filter(Boolean)
+      .slice(0, 8);
     if (!codes.length) {
       let gvg = null;
-      try { gvg = loadGvg(); } catch { /* sem dados de GvG */ }
-      const list: any[] = buildPriority({ owned: s.gear.state.owned, geared: s.gear.state.geared, catalog: loadHeroes(), rta: loadSeason(null), pve: loadPve(), gvg });
-      codes = list.sort((a, b) => b.score - a.score).slice(0, 5).map((h) => h.code);
+      try {
+        gvg = loadGvg();
+      } catch {
+        /* sem dados de GvG */
+      }
+      const list: any[] = buildPriority({
+        owned: s.gear.state.owned,
+        geared: s.gear.state.geared,
+        catalog: loadHeroes(),
+        rta: loadSeason(null),
+        pve: loadPve(),
+        gvg,
+      });
+      codes = list
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5)
+        .map((h) => h.code);
     }
     return suggestUpgrades(s.gear.state.items || [], { heroes: codes });
   }
@@ -72,7 +90,11 @@ export class PriorityController {
     const pve = loadPve();
     const catalog = loadHeroes();
     let gvg = null;
-    try { gvg = loadGvg(); } catch { /* sem dados de GvG */ }
+    try {
+      gvg = loadGvg();
+    } catch {
+      /* sem dados de GvG */
+    }
     const heroes: any[] = buildPriority({ owned: s.gear.state.owned, geared: s.gear.state.geared, catalog, rta, pve, gvg });
     const builds = currentBuilds(s, catalog);
     for (const h of heroes) h.build = builds[h.code] || null;

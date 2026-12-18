@@ -12,7 +12,10 @@ export function DefenseDetail({ def, data, owned, pickHeroes, hero, onPayload, o
   const [open, setOpen] = useState<any>(null);
   const [preset, setPreset] = useState<any>(null);
   const [onlyMine, setOnlyMine] = useState(false);
-  useEffect(() => { setOpen(null); setPreset(null); }, [def.id]);
+  useEffect(() => {
+    setOpen(null);
+    setPreset(null);
+  }, [def.id]);
   const kits = data.kits;
   const arts = data.artifacts || {};
   const ranked = useMemo(() => rankAttacks(def, data.records, kits, hero), [def, data.records, kits, hero]);
@@ -23,7 +26,9 @@ export function DefenseDetail({ def, data, owned, pickHeroes, hero, onPayload, o
   async function quick(codes, result) {
     try {
       onPayload(await arenaApi.saveRecord({ defId: def.id, attack: codes, kind: "luta", result }));
-    } catch { /* o formulário mostra os erros */ }
+    } catch {
+      /* o formulário mostra os erros */
+    }
   }
   async function del(id) {
     onPayload(await arenaApi.removeRecord(id));
@@ -33,10 +38,21 @@ export function DefenseDetail({ def, data, owned, pickHeroes, hero, onPayload, o
       <div className={cx("g-detail-head")}>
         <Team team={full.team} owned={owned} size={60} names />
         <div className={cx("g-detail-stats")}>
-          <span className={cx("chip")}>Ataques registrados: <b>{ranked.length}</b></span>
-          {owned.size > 0 && <span className={cx("chip")}>Você tem: <b>{def.heroes.filter((c) => owned.has(c)).length}/{def.heroes.length}</b></span>}
+          <span className={cx("chip")}>
+            Ataques registrados: <b>{ranked.length}</b>
+          </span>
+          {owned.size > 0 && (
+            <span className={cx("chip")}>
+              Você tem:{" "}
+              <b>
+                {def.heroes.filter((c) => owned.has(c)).length}/{def.heroes.length}
+              </b>
+            </span>
+          )}
           <span className={cx("grow")} />
-          <Button className={cx("g-link")} onClick={() => onDelete(def.id)} title="Apaga a defesa e os registros dela">🗑 Apagar defesa</Button>
+          <Button className={cx("g-link")} onClick={() => onDelete(def.id)} title="Apaga a defesa e os registros dela">
+            🗑 Apagar defesa
+          </Button>
         </div>
       </div>
 
@@ -44,29 +60,47 @@ export function DefenseDetail({ def, data, owned, pickHeroes, hero, onPayload, o
         <div className={cx("row")}>
           <h3 className={cx("grow")}>Melhores ataques</h3>
           {owned.size > 0 && ranked.length > 0 && (
-            <label className={cx("small")}><input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} /> Só os que eu consigo montar</label>
+            <label className={cx("small")}>
+              <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} /> Só os que eu consigo montar
+            </label>
           )}
         </div>
         <p className={cx("muted small g-note")}>
-          Ordenados pela chance de vitória com margem de segurança: muitas lutas valem mais que poucas. Os números do Guia do jogo entram como estão;
-          cada luta sua vale {OWN_WEIGHT} lutas do guia. A leitura dos kits (✔ counters, ⚠ ameaças) só desempata.
+          Ordenados pela chance de vitória com margem de segurança: muitas lutas valem mais que poucas. Os números do Guia do jogo entram
+          como estão; cada luta sua vale {OWN_WEIGHT} lutas do guia. A leitura dos kits (✔ counters, ⚠ ameaças) só desempata.
         </p>
         {list.length ? (
           <div className={cx("g-counters")}>
             {list.map((a, i) => (
-              <AttackRow key={a.key} a={a} i={i} def={full} owned={owned} arts={arts} kits={kits} open={open === a.key} onToggle={() => setOpen(open === a.key ? null : a.key)} onQuick={quick} onDelete={del} />
+              <AttackRow
+                key={a.key}
+                a={a}
+                i={i}
+                def={full}
+                owned={owned}
+                arts={arts}
+                kits={kits}
+                open={open === a.key}
+                onToggle={() => setOpen(open === a.key ? null : a.key)}
+                onQuick={quick}
+                onDelete={del}
+              />
             ))}
           </div>
         ) : (
-          <p className={cx("muted small")}>{ranked.length ? "Nenhum desses times dá para montar com a sua conta." : "Nenhum ataque registrado ainda. Copie os times do Guia de Estratégia do jogo no formulário abaixo."}</p>
+          <p className={cx("muted small")}>
+            {ranked.length
+              ? "Nenhum desses times dá para montar com a sua conta."
+              : "Nenhum ataque registrado ainda. Copie os times do Guia de Estratégia do jogo no formulário abaixo."}
+          </p>
         )}
       </section>
 
       <section className={cx("g-block")}>
         <h3>Registrar ataque</h3>
         <p className={cx("muted small g-note")}>
-          No jogo, abra essa defesa na Arena e toque em <b>Guia de Estratégia</b> (aparece abaixo da liga Lenda). Copie aqui cada time com a % de vitória e o nº de lutas.
-          Depois de lutar, marque se venceu.
+          No jogo, abra essa defesa na Arena e toque em <b>Guia de Estratégia</b> (aparece abaixo da liga Lenda). Copie aqui cada time com a
+          % de vitória e o nº de lutas. Depois de lutar, marque se venceu.
         </p>
         <RecordForm def={def} pickHeroes={pickHeroes} preset={preset} onSaved={onPayload} />
       </section>
@@ -80,11 +114,22 @@ export function DefenseDetail({ def, data, owned, pickHeroes, hero, onPayload, o
         {def.gvg?.length ? (
           <div className={cx("g-tips")}>
             {def.gvg.map((idea) => (
-              <GvgIdea key={idea.defId} idea={idea} def={def} owned={owned} kits={kits} hero={hero} pool={pool} onUse={(codes) => setPreset({ codes, kind: "luta", t: Date.now() })} />
+              <GvgIdea
+                key={idea.defId}
+                idea={idea}
+                def={def}
+                owned={owned}
+                kits={kits}
+                hero={hero}
+                pool={pool}
+                onUse={(codes) => setPreset({ codes, kind: "luta", t: Date.now() })}
+              />
             ))}
           </div>
         ) : (
-          <p className={cx("muted small")}>Nenhum trio dessa defesa está nos dados de GvG. Rode o Sync na aba GvG ou busque o trio por lá.</p>
+          <p className={cx("muted small")}>
+            Nenhum trio dessa defesa está nos dados de GvG. Rode o Sync na aba GvG ou busque o trio por lá.
+          </p>
         )}
       </section>
     </div>

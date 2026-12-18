@@ -49,13 +49,26 @@ export function suggestUpgrades(items: any[], { heroes, top = 3 }: UpgradeOption
 
   const byId = new Map(items.map((it) => [it.id, it]));
   const piece = (it: any) => ({
-    id: it.id, slot: it.slot, set: it.set, level: it.level, enhance: it.enhance, rank: it.rank, main: it.main, subs: it.subs,
-    equippedBy: it.equippedBy || null, gearScore: gearScore(it),
+    id: it.id,
+    slot: it.slot,
+    set: it.set,
+    level: it.level,
+    enhance: it.enhance,
+    rank: it.rank,
+    main: it.main,
+    subs: it.subs,
+    equippedBy: it.equippedBy || null,
+    gearScore: gearScore(it),
   });
-  const used = [...uses.entries()].map(([id, u]) => ({ it: byId.get(id), ...u })).filter((u) => u.it).sort((a, b) => b.score - a.score);
+  const used = [...uses.entries()]
+    .map(([id, u]) => ({ it: byId.get(id), ...u }))
+    .filter((u) => u.it)
+    .sort((a, b) => b.score - a.score);
 
   const enhance = used.filter((u) => u.it.enhance < 15).map((u) => ({ ...piece(u.it), heroes: [...u.heroes], weight: u.score }));
-  const reforge = used.filter((u) => u.reforge && u.it.level === 85).map((u) => ({ ...piece(u.it), heroes: [...u.heroes], weight: u.score }));
+  const reforge = used
+    .filter((u) => u.reforge && u.it.level === 85)
+    .map((u) => ({ ...piece(u.it), heroes: [...u.heroes], weight: u.score }));
   const sell = items
     .filter((it) => !uses.has(it.id) && !it.equippedBy && !it.equippedId && !it.locked && it.enhance >= 15 && gearScore(it) < SELL_BELOW)
     .map(piece)

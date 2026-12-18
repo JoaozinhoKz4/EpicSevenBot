@@ -2,16 +2,14 @@
 // principal zerado, set novo, substatus trocado), você corrige a peça uma vez e o ajuste vale para
 // sempre: fica em data/item-fixes.json pelo id da peça no jogo, que não muda entre exports.
 // É aplicado em todo gear.txt lido (atual, novos envios e o histórico).
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { SLOTS } from "./gear.js";
-import { DATA_DIR } from "./paths.js";
 import { clone, userData } from "./context.js";
 
 const SUB_KEYS = ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd", "chc", "chd", "eff", "efr"];
 const MAINS = {
-  weapon: ["atk"], helmet: ["hp"], armor: ["def"],
+  weapon: ["atk"],
+  helmet: ["hp"],
+  armor: ["def"],
   necklace: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "chc", "chd"],
   ring: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "eff", "efr"],
   boots: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd"],
@@ -95,7 +93,14 @@ export function applyFixes(parsed, fixes = loadFixes()) {
     const f = fixes[it.id];
     if (!f) return it;
     const { updatedAt, ...rest } = f;
-    return { ...it, ...rest, main: rest.main ? { ...rest.main } : it.main, subs: rest.subs ? { ...rest.subs } : it.subs, fixed: true, fixedAt: updatedAt };
+    return {
+      ...it,
+      ...rest,
+      main: rest.main ? { ...rest.main } : it.main,
+      subs: rest.subs ? { ...rest.subs } : it.subs,
+      fixed: true,
+      fixedAt: updatedAt,
+    };
   });
   return { ...parsed, items };
 }

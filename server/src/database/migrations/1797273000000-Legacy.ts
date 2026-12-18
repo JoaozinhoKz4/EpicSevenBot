@@ -21,7 +21,9 @@ export class Legacy1797273000000 implements MigrationInterface {
   }
 
   public async down(q: QueryRunner): Promise<void> {
-    const old = await q.query(`SELECT 1 FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'legacy_usage_events'`);
+    const old = await q.query(
+      `SELECT 1 FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'legacy_usage_events'`,
+    );
     if (old.length) await q.query(`ALTER TABLE "legacy_usage_events" RENAME TO "usage_events"`);
   }
 }

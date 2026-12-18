@@ -19,12 +19,17 @@ export function NoteCard({ n, heroesByCode, arts, owned, onDelete, showTeam }: a
         {n.result === "win" && <span className={cx("g-res win")}>✓ Venci</span>}
         {n.result === "loss" && <span className={cx("g-res loss")}>✗ Perdi</span>}
         <span className={cx("muted small")}>{fmtWhen(n.at)}</span>
-        <Button className={cx("g-x")} onClick={() => onDelete(n.id)} title="Apagar nota">×</Button>
+        <Button className={cx("g-x")} onClick={() => onDelete(n.id)} title="Apagar nota">
+          ×
+        </Button>
       </div>
       {!showTeam && n.artifacts && (
         <div className={cx("g-note-arts")}>
           {Object.entries(n.artifacts).map(([code, name]) => (
-            <span key={code} className={cx("g-note-art")}><HeroIcon code={code} size={18} /> <ArtChip opt={(arts[code] || []).find((o) => o.name === name) || { name, code: null }} compact /></span>
+            <span key={code} className={cx("g-note-art")}>
+              <HeroIcon code={code} size={18} />{" "}
+              <ArtChip opt={(arts[code] || []).find((o) => o.name === name) || { name, code: null }} compact />
+            </span>
           ))}
         </div>
       )}
@@ -61,7 +66,9 @@ export function NoteForm({ defId, attack, pickHeroes, arts, onSaved, onCancel, d
   }
   return (
     <div className={cx("g-noteform")}>
-      {own && <HeroFilter heroes={pickHeroes} value={heroes} onChange={setHeroes} placeholder="Os 3 heróis do seu ataque (nome em inglês)" />}
+      {own && (
+        <HeroFilter heroes={pickHeroes} value={heroes} onChange={setHeroes} placeholder="Os 3 heróis do seu ataque (nome em inglês)" />
+      )}
       {team.length === 3 && (
         <>
           <p className={cx("muted small g-note")}>Artefatos sugeridos (clique para guardar na nota o que você usou):</p>
@@ -74,10 +81,22 @@ export function NoteForm({ defId, attack, pickHeroes, arts, onSaved, onCancel, d
           )}
         </>
       )}
-      <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="Ordem das skills, velocidades, quem cortar primeiro, o que deu errado..." />
+      <textarea
+        rows={3}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Ordem das skills, velocidades, quem cortar primeiro, o que deu errado..."
+      />
       <div className={cx("row")}>
-        <Button className={cx(`g-resbtn ${result === "win" ? "on win" : ""}`)} onClick={() => setResult(result === "win" ? null : "win")}>✓ Venci</Button>
-        <Button className={cx(`g-resbtn ${result === "loss" ? "on loss" : ""}`)} onClick={() => setResult(result === "loss" ? null : "loss")}>✗ Perdi</Button>
+        <Button className={cx(`g-resbtn ${result === "win" ? "on win" : ""}`)} onClick={() => setResult(result === "win" ? null : "win")}>
+          ✓ Venci
+        </Button>
+        <Button
+          className={cx(`g-resbtn ${result === "loss" ? "on loss" : ""}`)}
+          onClick={() => setResult(result === "loss" ? null : "loss")}
+        >
+          ✗ Perdi
+        </Button>
         <span className={cx("grow")} />
         {onCancel && <Button onClick={onCancel}>Cancelar</Button>}
         <Button variant="primary" disabled={busy || (own && heroes.length < 3) || (!text.trim() && !result)} onClick={save}>

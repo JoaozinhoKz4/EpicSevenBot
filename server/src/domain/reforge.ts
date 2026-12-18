@@ -10,7 +10,17 @@
 
 /** Principal de uma peça lv90 +15, por tipo de status. */
 const MAIN_LV90: Record<string, number> = {
-  atk: 525, hp: 2835, def: 310, chd: 70, chc: 60, hp_pct: 65, def_pct: 65, atk_pct: 65, eff: 65, efr: 65, spd: 45,
+  atk: 525,
+  hp: 2835,
+  def: 310,
+  chd: 70,
+  chc: 60,
+  hp_pct: 65,
+  def_pct: 65,
+  atk_pct: 65,
+  eff: 65,
+  efr: 65,
+  spd: 45,
 };
 
 /** Quanto o sub ganha na reforja, pelo número de rolls (índice = rolls, de 1 a 6). */
@@ -97,8 +107,17 @@ export function subGain(stat: string, rolls: number) {
  * 1 ponto de ataque% vale 1, 1 de velocidade vale 2, e assim por diante.
  */
 export const STAT_WEIGHT: Record<string, number> = {
-  atk_pct: 1, def_pct: 1, hp_pct: 1, eff: 1, efr: 1,
-  atk: 3.46 / 39, hp: 3.09 / 174, def: 4.99 / 31, chd: 8 / 7, chc: 8 / 5, spd: 2,
+  atk_pct: 1,
+  def_pct: 1,
+  hp_pct: 1,
+  eff: 1,
+  efr: 1,
+  atk: 3.46 / 39,
+  hp: 3.09 / 174,
+  def: 4.99 / 31,
+  chd: 8 / 7,
+  chc: 8 / 5,
+  spd: 2,
 };
 
 /**
@@ -138,12 +157,11 @@ export function reforgeCandidates(items: any[], useful?: Set<string>) {
     .map((r: any) => {
       const score = useful
         ? Object.entries(r.reforged.gain as Record<string, number>).reduce((n, [k, g]) => {
-          const stat = k.replace(/^main:/, "");
-          return n + (useful.has(stat.replace(/_pct$/, "")) ? g * (STAT_WEIGHT[stat] || 0) : 0);
-        }, 0)
+            const stat = k.replace(/^main:/, "");
+            return n + (useful.has(stat.replace(/_pct$/, "")) ? g * (STAT_WEIGHT[stat] || 0) : 0);
+          }, 0)
         : r.reforged.score;
       return { item: r, score: Math.round(score * 10) / 10 };
     })
     .sort((a, b) => b.score - a.score);
 }
-

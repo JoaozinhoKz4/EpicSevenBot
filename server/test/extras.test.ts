@@ -21,7 +21,14 @@ test("imprint e EE vêm do herodata, convertidos para as chaves de status", () =
 
 test("soma artefato + imprint + EE + bônus manual + multiplicador final", () => {
   const c = code("Abigail");
-  const bonus = extrasBonus(c, { artifact: "Alexa's Basket", artifactLevel: 30, imprint: "SSS", ee: 14, manual: { spd: 5, atk: 10 }, final: { atk: 10 } });
+  const bonus = extrasBonus(c, {
+    artifact: "Alexa's Basket",
+    artifactLevel: 30,
+    imprint: "SSS",
+    ee: 14,
+    manual: { spd: 5, atk: 10 },
+    final: { atk: 10 },
+  });
   assert.deepEqual(bonus, { atk: 283, hp: 416, chc: 18, eff: 14, spd: 5, final_atk: 10 });
   const base = heroBase(c, 6);
   const st = compute(base, [], bonus);

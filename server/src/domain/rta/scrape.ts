@@ -18,7 +18,9 @@ export function rscValues(html) {
     if (body[0] !== "[" && body[0] !== "{") continue;
     try {
       out.push(JSON.parse(body));
-    } catch { /* linha que não é JSON puro */ }
+    } catch {
+      /* linha que não é JSON puro */
+    }
   }
   return out;
 }
@@ -47,9 +49,7 @@ export function parseHeroesPage(html) {
     const arr = Object.values(o).find((x) => Array.isArray(x) && x.length > 50 && x[0]?.code && x[0]?.element && x[0]?.class);
     return Boolean(arr);
   });
-  const allHeroes = listObj
-    ? Object.values(listObj).find((x) => Array.isArray(x) && x[0]?.code && x[0]?.element)
-    : [];
+  const allHeroes = listObj ? Object.values(listObj).find((x) => Array.isArray(x) && x[0]?.code && x[0]?.element) : [];
   return {
     season: table.data[0]?.season_code ?? null,
     gamesCount: Number(table.gamesCount),
@@ -57,8 +57,13 @@ export function parseHeroesPage(html) {
     heroes: table.data.map((d) => {
       const [wins, losses] = wl(d);
       return {
-        code: d.hero_code, name: d.hero_name, appearances: Number(d.total_games) || 0,
-        wins, losses, postbans: Number(d.total_bans) || 0, prebans: Number(d.total_prebans) || 0,
+        code: d.hero_code,
+        name: d.hero_name,
+        appearances: Number(d.total_games) || 0,
+        wins,
+        losses,
+        postbans: Number(d.total_bans) || 0,
+        prebans: Number(d.total_prebans) || 0,
       };
     }),
     allHeroes: allHeroes.map((h) => ({ code: h.code, name: h.name, element: h.element, cls: h.class })),
@@ -95,7 +100,10 @@ export async function fetchHtml(url, fetchImpl = fetch) {
  * Baixa tudo de uma temporada (season = null usa a atual).
  * onProgress(feitos, total, nome) é chamado a cada herói.
  */
-export async function scrapeSeason(season, { onProgress = (_done: number, _total: number, _name?: string) => {}, concurrency = 3, delayMs = 250, fetchImpl = fetch }: any = {}) {
+export async function scrapeSeason(
+  season,
+  { onProgress = (_done: number, _total: number, _name?: string) => {}, concurrency = 3, delayMs = 250, fetchImpl = fetch }: any = {},
+) {
   const q = season ? `?season=${encodeURIComponent(season)}` : "";
   const list = parseHeroesPage(await fetchHtml(`${RTA_SITE}/heroes${q}`, fetchImpl));
   const seasonCode = list.season || season;

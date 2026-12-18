@@ -1,7 +1,6 @@
 // Dados de heróis (Fribbels) e builds de referência (Samuh / takinhaflix).
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { normSet, normSlot, normStat, setNeed } from "./gear.js";
 import { loadCatalog, resetCatalog } from "./heroes.js";
 
@@ -87,11 +86,18 @@ export function loadHeroes() {
       code: h.code,
       name: h.name || name,
       base: {
-        atk: st.atk, hp: st.hp, def: st.def, spd: st.spd,
-        chc: Math.round(st.chc * 10000) / 100, chd: Math.round(st.chd * 10000) / 100,
-        eff: Math.round(st.eff * 10000) / 100, efr: Math.round(st.efr * 10000) / 100,
+        atk: st.atk,
+        hp: st.hp,
+        def: st.def,
+        spd: st.spd,
+        chc: Math.round(st.chc * 10000) / 100,
+        chd: Math.round(st.chd * 10000) / 100,
+        eff: Math.round(st.eff * 10000) / 100,
+        efr: Math.round(st.efr * 10000) / 100,
       },
-      rarity: h.rarity ?? null, role: h.role ?? null, attribute: h.attribute ?? null,
+      rarity: h.rarity ?? null,
+      role: h.role ?? null,
+      attribute: h.attribute ?? null,
       icon: `/api/icon/${h.code}`, // servido pelo backend local (com cache)
       iconSrc: h.assets?.icon ?? null,
     };
@@ -107,8 +113,15 @@ export function loadHeroes() {
     }
     if (!c.base) continue;
     heroesCache[c.code] = {
-      code: c.code, name: c.name, base: { ...c.base }, rarity: c.rarity ?? null, role: c.cls || null, attribute: c.element || null,
-      icon: `/api/icon/${c.code}`, iconSrc: null, fromCatalog: true,
+      code: c.code,
+      name: c.name,
+      base: { ...c.base },
+      rarity: c.rarity ?? null,
+      role: c.cls || null,
+      attribute: c.element || null,
+      icon: `/api/icon/${c.code}`,
+      iconSrc: null,
+      fromCatalog: true,
     };
   }
   return heroesCache;
@@ -142,14 +155,18 @@ export function referenceTarget(code) {
     try {
       const key = normSet(s.chave);
       sets.push({ set: key, pieces: setNeed(key) * s.ativos });
-    } catch { /* set desconhecido */ }
+    } catch {
+      /* set desconhecido */
+    }
   }
   const mains: Record<string, any> = {};
   for (const pc of c.pecas || []) {
     try {
       const slot = normSlot(pc.slot);
       if (["necklace", "ring", "boots"].includes(slot)) mains[slot] = [normStat(pc.main_stat.type)];
-    } catch { /* ignora */ }
+    } catch {
+      /* ignora */
+    }
   }
   return {
     complete: Boolean(c.completa),
@@ -160,7 +177,9 @@ export function referenceTarget(code) {
     bonus: sumBonus(c),
     artifact: c.artefatos?.[0]?.nome ?? null,
     // Imprint usado na build (grau, modo "proprio"/"time"/null e se já veio somado em bonus_imprint).
-    imprint: c.imprint?.grau ? { grade: c.imprint.grau, mode: c.imprint.modo || null, counted: Boolean(c.imprint.contabilizado), bonus: c.bonus_imprint || {} } : null,
+    imprint: c.imprint?.grau
+      ? { grade: c.imprint.grau, mode: c.imprint.modo || null, counted: Boolean(c.imprint.contabilizado), bonus: c.bonus_imprint || {} }
+      : null,
   };
 }
 
@@ -168,7 +187,12 @@ export function heroList() {
   const heroes = loadHeroes();
   const samuh = loadSamuh();
   const out: any[] = Object.values(heroes).map((h) => ({
-    code: h.code, name: h.name, rarity: h.rarity, role: h.role, attribute: h.attribute, icon: h.icon,
+    code: h.code,
+    name: h.name,
+    rarity: h.rarity,
+    role: h.role,
+    attribute: h.attribute,
+    icon: h.icon,
     hasRef: Boolean(samuh[h.code]),
     // Status base que veio do E7GW (o Fribbels ainda não tem o herói): a tela avisa que é provisório.
     ...(h.fromCatalog ? { baseFrom: "e7gw" } : {}),
@@ -180,14 +204,19 @@ export function heroList() {
     const c = catalog[code];
     if (c && !c.element && !samuh[code]) continue; // ainda não anunciado
     out.push({
-      code, name: c?.name || samuh[code]?.nome || code, rarity: c?.rarity ?? null, role: c?.cls || null, attribute: c?.element || null,
-      icon: `/api/icon/${code}`, hasRef: Boolean(samuh[code]),
+      code,
+      name: c?.name || samuh[code]?.nome || code,
+      rarity: c?.rarity ?? null,
+      role: c?.cls || null,
+      attribute: c?.element || null,
+      icon: `/api/icon/${code}`,
+      hasRef: Boolean(samuh[code]),
       // Sem status base em lugar nenhum (nem Fribbels, nem E7GW, nem Samuh): o otimizador não consegue montar build.
       ...(samuh[code] ? {} : { noData: true }),
     });
   }
   for (const h of out) if (catalog[h.code]?.isNew) h.isNew = true;
-  return out.sort((a, b) => (Number(b.hasRef) - Number(a.hasRef)) || a.name.localeCompare(b.name));
+  return out.sort((a, b) => Number(b.hasRef) - Number(a.hasRef) || a.name.localeCompare(b.name));
 }
 
 /** Alvo inicial do herói: a build do Samuh se existir, senão um alvo manual para editar. */
@@ -199,9 +228,18 @@ export function defaultTarget(code) {
   const name = h?.name || loadSamuh()[code]?.nome || code;
   const common = { code, name, icon: `/api/icon/${code}`, base, min: {}, max: {} };
   if (ref) {
-    return { ...common, bonus: ref.bonus, sets: ref.sets, mains: ref.mains, ref: ref.ref,
-      artifact: ref.artifact, imprint: ref.imprint, complete: ref.complete, source: "samuh", weights: null };
+    return {
+      ...common,
+      bonus: ref.bonus,
+      sets: ref.sets,
+      mains: ref.mains,
+      ref: ref.ref,
+      artifact: ref.artifact,
+      imprint: ref.imprint,
+      complete: ref.complete,
+      source: "samuh",
+      weights: null,
+    };
   }
-  return { ...common, bonus: {}, sets: [], mains: {}, ref: null, artifact: null, complete: false,
-    source: "manual", weights: { spd: 1 } };
+  return { ...common, bonus: {}, sets: [], mains: {}, ref: null, artifact: null, complete: false, source: "manual", weights: { spd: 1 } };
 }

@@ -83,6 +83,10 @@ describe("API de contas (Postgres)", { skip }, () => {
 
     const b = client();
     assert.equal((await b("/api/auth/login", { name: "alice", password: "errada" })).status, 400);
+    // Corpo com tipo errado: barrado pelo DTO, no formato único de erro da API.
+    const bad = await b("/api/auth/login", { name: 123, password: ["x"] });
+    assert.equal(bad.status, 400);
+    assert.deepEqual(bad.data, { error: "Preencha os campos com texto." });
     assert.equal((await b("/api/auth/login", { name: "alice", password: "senha-forte-1" })).status, 201);
   });
 
@@ -121,7 +125,10 @@ describe("API de contas (Postgres)", { skip }, () => {
     const a = client();
     await a("/api/auth/login", { name: "alice", password: "senha-nova-22" });
     const build = {
-      hero: { code: "c1144", name: "Herói" }, stats: { atk: 3000 }, sets: [], damage: {},
+      hero: { code: "c1144", name: "Herói" },
+      stats: { atk: 3000 },
+      sets: [],
+      damage: {},
       items: [{ slot: "weapon", set: "speed", level: 90, enhance: 15, main: { type: "atk", value: 525 }, subs: { spd: 4 } }],
     };
     assert.equal((await client()("/api/share", build)).status, 401); // criar exige login

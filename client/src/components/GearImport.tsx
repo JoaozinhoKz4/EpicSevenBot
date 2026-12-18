@@ -15,16 +15,25 @@ export const openGearImport = () => window.dispatchEvent(new Event(OPEN_EVENT));
 export function GearHeader({ gear, loaded }: any) {
   const has = gear?.total > 0;
   return (
-    <Button className={cx(`gear-head ${has ? "ok" : "missing"} ${loaded ? "" : "loading"}`)} onClick={openGearImport}
-      title={has ? "Trocar o arquivo de gear" : "Importar o gear.txt do Fribbels"}>
-      <span className={cx("gear-head-ico")} aria-hidden="true">{has ? "▣" : "⇪"}</span>
+    <Button
+      className={cx(`gear-head ${has ? "ok" : "missing"} ${loaded ? "" : "loading"}`)}
+      onClick={openGearImport}
+      title={has ? "Trocar o arquivo de gear" : "Importar o gear.txt do Fribbels"}
+    >
+      <span className={cx("gear-head-ico")} aria-hidden="true">
+        {has ? "▣" : "⇪"}
+      </span>
       {has ? (
         <span className={cx("gear-head-txt")}>
           <b>{gear.file}</b>
-          <span className={cx("muted")}>{gear.total} itens · {gear.owned?.length || 0} heróis{gear.manual?.length > 0 ? ` · ${gear.manual.length} manual` : ""}</span>
+          <span className={cx("muted")}>
+            {gear.total} itens · {gear.owned?.length || 0} heróis{gear.manual?.length > 0 ? ` · ${gear.manual.length} manual` : ""}
+          </span>
         </span>
       ) : (
-        <span className={cx("gear-head-txt")}><b>Importar gear.txt</b></span>
+        <span className={cx("gear-head-txt")}>
+          <b>Importar gear.txt</b>
+        </span>
       )}
     </Button>
   );
@@ -40,7 +49,10 @@ export function GearModal({ gear, loaded, tab, onLoaded }: any) {
   const closeTimer = useRef<any>(null);
 
   useEffect(() => {
-    const fn = () => { setDone(false); setOpen(true); };
+    const fn = () => {
+      setDone(false);
+      setOpen(true);
+    };
     window.addEventListener(OPEN_EVENT, fn);
     return () => window.removeEventListener(OPEN_EVENT, fn);
   }, []);
@@ -48,9 +60,17 @@ export function GearModal({ gear, loaded, tab, onLoaded }: any) {
   useEffect(() => {
     if (!loaded || tab === "home" || gear?.total > 0) return;
     let asked = false;
-    try { asked = sessionStorage.getItem("e7gear-asked") === "1"; } catch { /* sem armazenamento */ }
+    try {
+      asked = sessionStorage.getItem("e7gear-asked") === "1";
+    } catch {
+      /* sem armazenamento */
+    }
     if (asked) return;
-    try { sessionStorage.setItem("e7gear-asked", "1"); } catch { /* sem armazenamento */ }
+    try {
+      sessionStorage.setItem("e7gear-asked", "1");
+    } catch {
+      /* sem armazenamento */
+    }
     setDone(false);
     setOpen(true);
   }, [loaded, tab, gear?.total]);
@@ -59,36 +79,54 @@ export function GearModal({ gear, loaded, tab, onLoaded }: any) {
 
   const footer = (
     <>
-      <span className={cx("muted small")}>{gear?.total > 0 ? "Enviar outro arquivo substitui o atual." : "Dá para importar depois pelo botão no cabeçalho."}</span>
+      <span className={cx("muted small")}>
+        {gear?.total > 0 ? "Enviar outro arquivo substitui o atual." : "Dá para importar depois pelo botão no cabeçalho."}
+      </span>
       <span className={cx("grow")} />
-      <Button onClick={() => { setOpen(false); openManualGear(); }}
-        title="Para herói que o gear.txt ainda não traz (ex.: lançado hoje): cadastre as peças dele aqui no site">✎ Gear manual</Button>
+      <Button
+        onClick={() => {
+          setOpen(false);
+          openManualGear();
+        }}
+        title="Para herói que o gear.txt ainda não traz (ex.: lançado hoje): cadastre as peças dele aqui no site"
+      >
+        ✎ Gear manual
+      </Button>
       <Button onClick={() => setOpen(false)}>{gear?.total > 0 ? "Fechar" : "Agora não"}</Button>
     </>
   );
   // O Modal (Radix) fecha com Esc e com clique fora.
   return (
     <Modal open={open} onOpenChange={setOpen} title="Importar gear" footer={footer}>
-    <p className={cx("muted small modal-sub")}>
-      Use o <b>gear.txt</b> exportado pelo Fribbels Optimizer (ou pelo scanner). Com ele o bot sabe seus itens e
-      seus heróis, e o arquivo fica salvo mesmo reiniciando o bot.
-    </p>
-    <GearUpload
-      gear={gear}
-      onLoaded={(g) => {
-        onLoaded(g);
-        setDone(true);
-        clearTimeout(closeTimer.current);
-        closeTimer.current = setTimeout(() => setOpen(false), g?.manualPruned?.removed?.length || g?.manualPruned?.trimmed?.length ? 6000 : 1400);
-      }}
-    />
-    {done && <p className={cx("modal-ok")}>✓ Gear importado. Já vale em todas as abas.</p>}
-    {done && (gear?.manualPruned?.removed?.length > 0 || gear?.manualPruned?.trimmed?.length > 0) && (
-      <p className={cx("muted small")}>
-        Gear manual: {gear.manualPruned.removed.length > 0 && <>o arquivo já traz {gear.manualPruned.removed.join(", ")}, cadastro apagado. </>}
-        {gear.manualPruned.trimmed.filter((n) => !gear.manualPruned.removed.includes(n)).length > 0 && <>ficaram só as peças que não estão no arquivo de {gear.manualPruned.trimmed.filter((n) => !gear.manualPruned.removed.includes(n)).join(", ")}.</>}
+      <p className={cx("muted small modal-sub")}>
+        Use o <b>gear.txt</b> exportado pelo Fribbels Optimizer (ou pelo scanner). Com ele o bot sabe seus itens e seus heróis, e o arquivo
+        fica salvo mesmo reiniciando o bot.
       </p>
-    )}
+      <GearUpload
+        gear={gear}
+        onLoaded={(g) => {
+          onLoaded(g);
+          setDone(true);
+          clearTimeout(closeTimer.current);
+          closeTimer.current = setTimeout(
+            () => setOpen(false),
+            g?.manualPruned?.removed?.length || g?.manualPruned?.trimmed?.length ? 6000 : 1400,
+          );
+        }}
+      />
+      {done && <p className={cx("modal-ok")}>✓ Gear importado. Já vale em todas as abas.</p>}
+      {done && (gear?.manualPruned?.removed?.length > 0 || gear?.manualPruned?.trimmed?.length > 0) && (
+        <p className={cx("muted small")}>
+          Gear manual:{" "}
+          {gear.manualPruned.removed.length > 0 && <>o arquivo já traz {gear.manualPruned.removed.join(", ")}, cadastro apagado. </>}
+          {gear.manualPruned.trimmed.filter((n) => !gear.manualPruned.removed.includes(n)).length > 0 && (
+            <>
+              ficaram só as peças que não estão no arquivo de{" "}
+              {gear.manualPruned.trimmed.filter((n) => !gear.manualPruned.removed.includes(n)).join(", ")}.
+            </>
+          )}
+        </p>
+      )}
     </Modal>
   );
 }

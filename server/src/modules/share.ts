@@ -8,6 +8,7 @@ import { SharedBuild } from "../database/entities.js";
 import { CurrentUser, Public } from "../common/auth.js";
 import type { AuthUser } from "../common/user-state.service.js";
 import { sanitizeBuild } from "../domain/share.js";
+import { ShareBuildDto } from "./dto/game.dto.js";
 
 /** Links por conta (os mais antigos saem quando passa disso). */
 const MAX_PER_USER = 100;
@@ -21,7 +22,7 @@ export class ShareController {
 
   /** Cria o link de uma build. Devolve o id (o link é /?build=<id>). */
   @Post()
-  async create(@Body() body: any, @CurrentUser() u: AuthUser) {
+  async create(@Body() body: ShareBuildDto, @CurrentUser() u: AuthUser) {
     const payload = { ...sanitizeBuild(body), by: u.name, sharedAt: new Date().toISOString() };
     const id = crypto.randomBytes(12).toString("base64url"); // 16 caracteres, impossível de adivinhar
     await this.repo.insert({ id, userId: u.id, payload: payload as any }); // jsonb: o TypeORM não tipa o conteúdo

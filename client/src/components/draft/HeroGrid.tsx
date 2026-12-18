@@ -13,10 +13,9 @@ export function HeroGrid({ list, s, ph, act, owned, onlyOwned }: any) {
   const taken = takenSet(s);
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
-    return list.filter((h) =>
-      (!query || h.name.toLowerCase().includes(query)) &&
-      (!el || h.element === el) &&
-      (!onlyMeta || query || h.known));
+    return list.filter(
+      (h) => (!query || h.name.toLowerCase().includes(query)) && (!el || h.element === el) && (!onlyMeta || query || h.known),
+    );
   }, [list, q, el, onlyMeta]);
   const myTurnPick = ph.phase === "pick" && ph.turn === "me";
   // Na sua vez de escolher, com o filtro ligado, a grade mostra só os heróis do filtro.
@@ -30,10 +29,14 @@ export function HeroGrid({ list, s, ph, act, owned, onlyOwned }: any) {
         <Select value={el} onChange={(e) => setEl(e.target.value)}>
           <option value="">Todos os elementos</option>
           {[...new Set([...Object.keys(ELEMENT_PT), ...list.map((h) => h.element).filter(Boolean)])].map((k) => (
-            <option key={k} value={k}>{elementName(k)}</option>
+            <option key={k} value={k}>
+              {elementName(k)}
+            </option>
           ))}
         </Select>
-        <label><input type="checkbox" checked={onlyMeta} onChange={(e) => setOnlyMeta(e.target.checked)} /> Só heróis com dados</label>
+        <label>
+          <input type="checkbox" checked={onlyMeta} onChange={(e) => setOnlyMeta(e.target.checked)} /> Só heróis com dados
+        </label>
       </div>
       <p className={cx("muted small")}>{turnText(ph)} Clique num herói para marcar. Ordenados pela taxa de pick/ban.</p>
       <div className={cx("d-grid pane")}>
@@ -57,7 +60,10 @@ export function HeroGrid({ list, s, ph, act, owned, onlyOwned }: any) {
           );
         })}
       </div>
-      <p className={cx("muted small")}>{shown.length} herói(s){hideOthers ? " (só os do filtro, na sua vez)" : ""}. ✓ = na sua conta (ou montado, com o filtro de montados ligado).</p>
+      <p className={cx("muted small")}>
+        {shown.length} herói(s){hideOthers ? " (só os do filtro, na sua vez)" : ""}. ✓ = na sua conta (ou montado, com o filtro de montados
+        ligado).
+      </p>
     </section>
   );
 }

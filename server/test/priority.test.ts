@@ -16,10 +16,23 @@ function fakePage(obj) {
 test("lê o objeto de times do payload da página e resume por herói", () => {
   const html = fakePage({
     mode: "expedition",
-    groups: [{ label: "Boss {A}", slug: "a", stages: [
-      { key: "a-1", sub: "Stage 1", heroes: [["c1", 1, 80], ["c2", 2, 20]] },
-      { key: "a-2", sub: "Stage 2", heroes: [["c1", 1, 40]] },
-    ] }],
+    groups: [
+      {
+        label: "Boss {A}",
+        slug: "a",
+        stages: [
+          {
+            key: "a-1",
+            sub: "Stage 1",
+            heroes: [
+              ["c1", 1, 80],
+              ["c2", 2, 20],
+            ],
+          },
+          { key: "a-2", sub: "Stage 2", heroes: [["c1", 1, 40]] },
+        ],
+      },
+    ],
     heroes: {},
   });
   const page = parsePvePage(html);
@@ -76,8 +89,43 @@ test("Provação das Constelações: todos os nomes existem e peça-chave vai pa
 test("GvG: herói forte em defesa vai para buildar no foco GvG", () => {
   const gvg = {
     defenses: [
-      { rank: 1, heroes: [{ code: "cDef", name: "Def" }, { code: "cX", name: "X" }, { code: "cY", name: "Y" }], battles: 900, holds: 90, counters: [{ heroes: [{ code: "cAtk", name: "Atk" }, { code: "cZ", name: "Z" }, { code: "cW", name: "W" }], w: 95, l: 5, battles: 100 }], community: [], reports: [] },
-      { rank: 2, heroes: [{ code: "cA", name: "A" }, { code: "cB", name: "B" }, { code: "cC", name: "C" }], battles: 9100, holds: 500, counters: [], community: [], reports: [] },
+      {
+        rank: 1,
+        heroes: [
+          { code: "cDef", name: "Def" },
+          { code: "cX", name: "X" },
+          { code: "cY", name: "Y" },
+        ],
+        battles: 900,
+        holds: 90,
+        counters: [
+          {
+            heroes: [
+              { code: "cAtk", name: "Atk" },
+              { code: "cZ", name: "Z" },
+              { code: "cW", name: "W" },
+            ],
+            w: 95,
+            l: 5,
+            battles: 100,
+          },
+        ],
+        community: [],
+        reports: [],
+      },
+      {
+        rank: 2,
+        heroes: [
+          { code: "cA", name: "A" },
+          { code: "cB", name: "B" },
+          { code: "cC", name: "C" },
+        ],
+        battles: 9100,
+        holds: 500,
+        counters: [],
+        community: [],
+        reports: [],
+      },
     ],
   };
   const list = buildPriority({ owned: ["cDef", "cAtk", "cNada"], catalog: {}, rta: null, pve: null, gvg });

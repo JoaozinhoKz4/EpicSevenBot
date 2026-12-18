@@ -1,25 +1,40 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { test } from "node:test";
 import { applyManual, deleteManualHero, loadManual, saveManualHero } from "../src/domain/manualGear.js";
 import { resetUserData } from "../src/domain/context.js";
 
 resetUserData();
-const item = (id, slot, equippedId = null) => ({ id, slot, set: "speed", level: 88, enhance: 15, rank: "Epic", main: { type: slot === "weapon" ? "atk" : "spd", value: 100 }, subs: { spd: 10 }, equippedId, equippedBy: equippedId ? "Velha" : null });
+const item = (id, slot, equippedId = null) => ({
+  id,
+  slot,
+  set: "speed",
+  level: 88,
+  enhance: 15,
+  rank: "Epic",
+  main: { type: slot === "weapon" ? "atk" : "spd", value: 100 },
+  subs: { spd: 10 },
+  equippedId,
+  equippedBy: equippedId ? "Velha" : null,
+});
 const parsed = {
   items: [item("1", "weapon", "h9"), item("2", "boots"), item("3", "ring", "h9")],
-  owned: ["c1001"], geared: { c1001: 2 }, heroCodeById: { h9: "c1001" }, skipped: 0,
+  owned: ["c1001"],
+  geared: { c1001: 2 },
+  heroCodeById: { h9: "c1001" },
+  skipped: 0,
 };
 
 test("gear manual: peça do inventário + peça digitada", () => {
-  saveManualHero("c2188", {
-    items: {
-      weapon: { ref: "1" },
-      helmet: { set: "health", main: { type: "hp", value: "2700" }, enhance: 15, subs: { spd: "18", hp_pct: "20,5", chc: "" } },
+  saveManualHero(
+    "c2188",
+    {
+      items: {
+        weapon: { ref: "1" },
+        helmet: { set: "health", main: { type: "hp", value: "2700" }, enhance: 15, subs: { spd: "18", hp_pct: "20,5", chc: "" } },
+      },
     },
-  }, new Set(["1", "2", "3"]));
+    new Set(["1", "2", "3"]),
+  );
   const g = applyManual(parsed, loadManual(), () => "Psyche");
   assert.ok(g.owned.includes("c2188"));
   assert.equal(g.geared.c2188, 2);
@@ -34,8 +49,14 @@ test("gear manual: peça do inventário + peça digitada", () => {
 
 test("gear manual: validações", () => {
   assert.throws(() => saveManualHero("c2188", { items: { ring: { ref: "999" } } }, new Set(["1"])), /não está no gear/);
-  assert.throws(() => saveManualHero("c2188", { items: { weapon: { set: "speed", main: { type: "spd", value: 40 } } } }), /principal inválido/);
-  assert.throws(() => saveManualHero("c2188", { items: { boots: { set: "speed", main: { type: "spd", value: 45 }, subs: { spd: 5 } } } }), /repetir/);
+  assert.throws(
+    () => saveManualHero("c2188", { items: { weapon: { set: "speed", main: { type: "spd", value: 40 } } } }),
+    /principal inválido/,
+  );
+  assert.throws(
+    () => saveManualHero("c2188", { items: { boots: { set: "speed", main: { type: "spd", value: 45 }, subs: { spd: 5 } } } }),
+    /repetir/,
+  );
   assert.throws(() => saveManualHero("c2188", { items: { boots: { set: "xx", main: { type: "spd", value: 45 } } } }), /conjunto/);
 });
 
@@ -49,11 +70,16 @@ test("gear manual: só marcar que tem o herói e apagar", () => {
 test("gear manual: gear.txt novo descarta o que já traz", async () => {
   const { pruneManual } = await import("../src/domain/manualGear.js");
   const typed = { set: "speed", main: { type: "spd", value: 45 }, subs: { chc: 12 } };
-  saveManualHero("c2188", { items: { weapon: { ref: "1" }, boots: typed, ring: { set: "hit", main: { type: "eff", value: 65 }, subs: { spd: 10 } } } }, new Set(["1"]));
+  saveManualHero(
+    "c2188",
+    { items: { weapon: { ref: "1" }, boots: typed, ring: { set: "hit", main: { type: "eff", value: 65 }, subs: { spd: 10 } } } },
+    new Set(["1"]),
+  );
   saveManualHero("c1189", { items: { boots: typed } });
   const novo = {
     items: [{ id: "77", slot: "boots", set: "speed", main: { type: "spd", value: 45 }, subs: { chc: 12 } }],
-    owned: ["c1189"], heroCodeById: { h1: "c1189" },
+    owned: ["c1189"],
+    heroCodeById: { h1: "c1189" },
   };
   const r = pruneManual(novo);
   assert.deepEqual(r.removed, ["c1189"]); // o arquivo já traz a Nil

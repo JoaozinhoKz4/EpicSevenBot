@@ -17,13 +17,17 @@ export default function Home({ tabs, gear, loaded, onGo }: any) {
         <div className={cx(`home-gear ${has ? "ok" : ""}`)}>
           {has ? (
             <>
-              <span>✓ Gear carregado: <b>{gear.file}</b> · {gear.total} itens · {gear.owned?.length || 0} heróis</span>
+              <span>
+                ✓ Gear carregado: <b>{gear.file}</b> · {gear.total} itens · {gear.owned?.length || 0} heróis
+              </span>
               <Button onClick={openGearImport}>Trocar arquivo</Button>
             </>
           ) : (
             <>
               <span>{loaded ? "Comece importando o gear.txt do Fribbels." : "Verificando o gear salvo..."}</span>
-              <Button variant="primary" onClick={openGearImport}>Importar gear.txt</Button>
+              <Button variant="primary" onClick={openGearImport}>
+                Importar gear.txt
+              </Button>
             </>
           )}
         </div>
@@ -32,7 +36,9 @@ export default function Home({ tabs, gear, loaded, onGo }: any) {
       <div className={cx("home-cards")}>
         {tabs.map((t, i) => (
           <Button key={t.key} className={cx("home-card")} onClick={() => onGo(t.key)}>
-            <span className={cx("home-card-ico")} aria-hidden="true">{t.icon}</span>
+            <span className={cx("home-card-ico")} aria-hidden="true">
+              {t.icon}
+            </span>
             <span className={cx("home-card-step muted small")}>Passo {i + 1}</span>
             <span className={cx("home-card-title")}>{t.label}</span>
             <span className={cx("home-card-desc muted")}>{t.desc}</span>

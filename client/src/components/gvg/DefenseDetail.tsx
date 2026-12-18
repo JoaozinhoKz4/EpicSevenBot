@@ -10,7 +10,20 @@ import { Button, bindStyles } from "../../ui";
 
 const cx = bindStyles(styles);
 
-export function DefenseDetail({ d, data, owned, onlyMine, setOnlyMine, onSelect, pickHeroes, heroesByCode, notes, onNotes, onLookup, lookingUp }: any) {
+export function DefenseDetail({
+  d,
+  data,
+  owned,
+  onlyMine,
+  setOnlyMine,
+  onSelect,
+  pickHeroes,
+  heroesByCode,
+  notes,
+  onNotes,
+  onLookup,
+  lookingUp,
+}: any) {
   const [adding, setAdding] = useState(false);
   useEffect(() => setAdding(false), [d?.id]);
   const similar = useMemo(() => {
@@ -21,10 +34,13 @@ export function DefenseDetail({ d, data, owned, onlyMine, setOnlyMine, onSelect,
       .filter((x) => x.counters.length || x.community.length)
       .slice(0, 6);
   }, [d, data]);
-  const delNote = useCallback(async (id) => {
-    const r = await gvgApi.removeNote(id);
-    onNotes(r.notes);
-  }, [onNotes]);
+  const delNote = useCallback(
+    async (id) => {
+      const r = await gvgApi.removeNote(id);
+      onNotes(r.notes);
+    },
+    [onNotes],
+  );
 
   if (!d) return <div className={cx("g-empty muted")}>Escolha uma defesa na lista para ver os times que a derrubam.</div>;
   const arts = data.artifacts || {};
@@ -38,24 +54,63 @@ export function DefenseDetail({ d, data, owned, onlyMine, setOnlyMine, onSelect,
       <div className={cx("g-detail-head")}>
         <Team team={d.heroes} owned={owned} size={60} names />
         <div className={cx("g-detail-stats")}>
-          {d.rank ? <span className={cx("chip")}>Top 50: <b>#{d.rank}</b></span> : <span className={cx("chip")}>Fora do top 50</span>}
-          {d.battles != null && <span className={cx("chip")}>Lutas: <b>{fmtInt(d.battles)}</b></span>}
-          {d.holdRate != null && <span className={cx("chip")} title="Defesas que seguraram o ataque">Segurou: <b>{pct(d.holdRate)}</b> ({fmtInt(d.holds)})</span>}
-          {d.bestRate != null && !d.battles && <span className={cx("chip")}>Melhor ataque: <b>{pct(d.bestRate)}</b></span>}
-          {owned.size > 0 && <span className={cx("chip")}>Você tem: <b>{haveCount(d.heroes, owned)}/3</b></span>}
+          {d.rank ? (
+            <span className={cx("chip")}>
+              Top 50: <b>#{d.rank}</b>
+            </span>
+          ) : (
+            <span className={cx("chip")}>Fora do top 50</span>
+          )}
+          {d.battles != null && (
+            <span className={cx("chip")}>
+              Lutas: <b>{fmtInt(d.battles)}</b>
+            </span>
+          )}
+          {d.holdRate != null && (
+            <span className={cx("chip")} title="Defesas que seguraram o ataque">
+              Segurou: <b>{pct(d.holdRate)}</b> ({fmtInt(d.holds)})
+            </span>
+          )}
+          {d.bestRate != null && !d.battles && (
+            <span className={cx("chip")}>
+              Melhor ataque: <b>{pct(d.bestRate)}</b>
+            </span>
+          )}
+          {owned.size > 0 && (
+            <span className={cx("chip")}>
+              Você tem: <b>{haveCount(d.heroes, owned)}/3</b>
+            </span>
+          )}
         </div>
         <div className={cx("row g-links")}>
-          <a className={cx("g-link")} href={d.url} target="_blank" rel="noreferrer">Ver no E7GW ↗</a>
-          <a className={cx("g-link")} href={TAKINHA_GVG} target="_blank" rel="noreferrer">Relatos no EpicSevenBuilds ↗</a>
-          <Button className={cx("g-link")} disabled={lookingUp} onClick={() => onLookup(d.heroes.map((h) => h.name))} title="Baixa só essa defesa do E7GW agora">
-            {lookingUp ? <><span className={cx("spinner")} /> Buscando...</> : "↻ Buscar essa defesa no E7GW"}
+          <a className={cx("g-link")} href={d.url} target="_blank" rel="noreferrer">
+            Ver no E7GW ↗
+          </a>
+          <a className={cx("g-link")} href={TAKINHA_GVG} target="_blank" rel="noreferrer">
+            Relatos no EpicSevenBuilds ↗
+          </a>
+          <Button
+            className={cx("g-link")}
+            disabled={lookingUp}
+            onClick={() => onLookup(d.heroes.map((h) => h.name))}
+            title="Baixa só essa defesa do E7GW agora"
+          >
+            {lookingUp ? (
+              <>
+                <span className={cx("spinner")} /> Buscando...
+              </>
+            ) : (
+              "↻ Buscar essa defesa no E7GW"
+            )}
           </Button>
         </div>
       </div>
 
       {nothing && (
         <p className={cx("warn")}>
-          {d.fetched ? "O E7GW não tem times registrados para essa defesa." : "Essa defesa ainda não foi baixada. Clique em “Buscar essa defesa no E7GW”."}
+          {d.fetched
+            ? "O E7GW não tem times registrados para essa defesa."
+            : "Essa defesa ainda não foi baixada. Clique em “Buscar essa defesa no E7GW”."}
         </p>
       )}
 
@@ -64,12 +119,14 @@ export function DefenseDetail({ d, data, owned, onlyMine, setOnlyMine, onSelect,
           <div className={cx("row")}>
             <h3 className={cx("grow")}>Times que derrubam essa defesa</h3>
             {owned.size > 0 && (
-              <label className={cx("small")}><input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} /> Só os que eu consigo montar</label>
+              <label className={cx("small")}>
+                <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} /> Só os que eu consigo montar
+              </label>
             )}
           </div>
           <p className={cx("muted small g-note")}>
-            Placar real de Guerra de Guildas (relatório do e7bot{d.captured ? ` de ${fmtDay(d.captured)}` : ""}), dos mais usados para os menos.
-            Embaixo de cada herói vai o artefato mais usado. Clique num time para ver as outras opções de artefato e anotar como foi.
+            Placar real de Guerra de Guildas (relatório do e7bot{d.captured ? ` de ${fmtDay(d.captured)}` : ""}), dos mais usados para os
+            menos. Embaixo de cada herói vai o artefato mais usado. Clique num time para ver as outras opções de artefato e anotar como foi.
           </p>
           <CounterTable d={d} counters={d.counters} onlyMine={onlyMine} {...shared} />
         </section>
@@ -81,21 +138,39 @@ export function DefenseDetail({ d, data, owned, onlyMine, setOnlyMine, onSelect,
           {!adding && <Button onClick={() => setAdding(true)}>+ Adicionar meu ataque</Button>}
         </div>
         {!ownNotes.length && !adding && (
-          <p className={cx("muted small g-note")}>Anote um ataque que você usou contra essa defesa (time, artefatos, ordem das skills). Notas de um time da lista ficam dentro dele.</p>
+          <p className={cx("muted small g-note")}>
+            Anote um ataque que você usou contra essa defesa (time, artefatos, ordem das skills). Notas de um time da lista ficam dentro
+            dele.
+          </p>
         )}
         <div className={cx("g-tips")}>
           {ownNotes.map((n) => (
             <NoteCard key={n.id} n={n} heroesByCode={heroesByCode} arts={arts} owned={owned} onDelete={delNote} showTeam />
           ))}
         </div>
-        {adding && <NoteForm defId={d.id} defense={d.heroes} kits={data.kits} pickHeroes={pickHeroes} arts={arts} onSaved={(n) => { onNotes(n); setAdding(false); }} onCancel={() => setAdding(false)} />}
+        {adding && (
+          <NoteForm
+            defId={d.id}
+            defense={d.heroes}
+            kits={data.kits}
+            pickHeroes={pickHeroes}
+            arts={arts}
+            onSaved={(n) => {
+              onNotes(n);
+              setAdding(false);
+            }}
+            onCancel={() => setAdding(false)}
+          />
+        )}
       </section>
 
       {d.community.length > 0 && (
         <section className={cx("g-block")}>
           <h3>Dicas da comunidade (E7GW)</h3>
           <div className={cx("g-tips")}>
-            {d.community.map((c) => <CommunityCard key={c.id} c={c} owned={owned} arts={arts} defense={d.heroes} kits={data.kits} />)}
+            {d.community.map((c) => (
+              <CommunityCard key={c.id} c={c} owned={owned} arts={arts} defense={d.heroes} kits={data.kits} />
+            ))}
           </div>
         </section>
       )}
@@ -108,11 +183,15 @@ export function DefenseDetail({ d, data, owned, onlyMine, setOnlyMine, onSelect,
             {d.reports.map((r) => (
               <div key={r.key} className={cx("g-counter static")}>
                 <Team team={r.heroes} owned={owned} size={32} names arts={arts} />
-                <span className={cx("g-wl")}>{fmtInt(r.w)}–{fmtInt(r.l)}</span>
+                <span className={cx("g-wl")}>
+                  {fmtInt(r.w)}–{fmtInt(r.l)}
+                </span>
                 <RateBar rate={r.rate} battles={r.battles} />
                 <Have team={r.heroes} owned={owned} />
                 {r.notes && <p className={cx("g-rep-note small")}>{r.notes}</p>}
-                <div className={cx("g-rep-mu")}><MatchupToggle attack={r.heroes} defense={d.heroes} kits={data.kits} /></div>
+                <div className={cx("g-rep-mu")}>
+                  <MatchupToggle attack={r.heroes} defense={d.heroes} kits={data.kits} />
+                </div>
               </div>
             ))}
           </div>

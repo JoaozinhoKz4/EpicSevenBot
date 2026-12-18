@@ -7,14 +7,17 @@ import { PasswordReset } from "../database/entities.js";
 import { newToken } from "../domain/accounts.js";
 
 export const RESET_HOURS = Math.max(1, Number(process.env.RESET_HOURS) || 24);
-export const hashResetToken = (token: string) => crypto.createHash("sha256").update(String(token || "")).digest("hex");
+export const hashResetToken = (token: string) =>
+  crypto
+    .createHash("sha256")
+    .update(String(token || ""))
+    .digest("hex");
 
 /** Caminho do link (o site lê ?reset= na tela de entrada). */
 export const resetPath = (token: string) => `/?reset=${token}`;
 
 /** Endereço público do site, para o comando no servidor montar o link completo. */
-export const publicUrl = () =>
-  String(process.env.PUBLIC_URL || `http://localhost:${process.env.WEB_PORT || 8080}`).replace(/\/+$/, "");
+export const publicUrl = () => String(process.env.PUBLIC_URL || `http://localhost:${process.env.WEB_PORT || 8080}`).replace(/\/+$/, "");
 
 export async function issueResetToken(db: DataSource, userId: string, createdBy: string | null = null) {
   const repo = db.getRepository(PasswordReset);

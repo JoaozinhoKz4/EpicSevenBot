@@ -6,7 +6,9 @@ import { gearApi } from "../../api";
 import { cx } from "./styles";
 import { Button, Input, Select } from "../../ui";
 const MAINS = {
-  weapon: ["atk"], helmet: ["hp"], armor: ["def"],
+  weapon: ["atk"],
+  helmet: ["hp"],
+  armor: ["def"],
   necklace: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "chc", "chd"],
   ring: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "eff", "efr"],
   boots: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd"],
@@ -16,7 +18,13 @@ const SUB_KEYS = ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd", "ch
 function toDraft(it) {
   const subs = Object.entries(it.subs || {}).map(([k, v]) => [k, String(v)]);
   while (subs.length < 4) subs.push(["", ""]);
-  return { set: it.set, level: it.level ? String(it.level) : "", enhance: String(it.enhance), main: { type: it.main.type, value: String(it.main.value) }, subs };
+  return {
+    set: it.set,
+    level: it.level ? String(it.level) : "",
+    enhance: String(it.enhance),
+    main: { type: it.main.type, value: String(it.main.value) },
+    subs,
+  };
 }
 
 export default function PieceFix({ id, onDone, onCancel }: any) {
@@ -26,13 +34,28 @@ export default function PieceFix({ id, onDone, onCancel }: any) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    gearApi.itemFix(id)
-      .then((r) => { setInfo(r); setD(toDraft(r.current || r.original)); })
+    gearApi
+      .itemFix(id)
+      .then((r) => {
+        setInfo(r);
+        setD(toDraft(r.current || r.original));
+      })
       .catch((e: any) => setError(e.message));
   }, [id]);
 
-  if (error && !d) return <div className={cx("h-fix")}><p className={cx("err")}>{error}</p><Button onClick={onCancel}>Fechar</Button></div>;
-  if (!d) return <div className={cx("h-fix")}><span className={cx("spinner")} /></div>;
+  if (error && !d)
+    return (
+      <div className={cx("h-fix")}>
+        <p className={cx("err")}>{error}</p>
+        <Button onClick={onCancel}>Fechar</Button>
+      </div>
+    );
+  if (!d)
+    return (
+      <div className={cx("h-fix")}>
+        <span className={cx("spinner")} />
+      </div>
+    );
   const o = info.original;
   const sets = [...new Set([...Object.keys(SET_PT), o.set, d.set])];
   const setSub = (i, k, v) => setD({ ...d, subs: d.subs.map((s, j) => (j === i ? (k === 0 ? [v, s[1]] : [s[0], v]) : s)) });
@@ -42,7 +65,10 @@ export default function PieceFix({ id, onDone, onCancel }: any) {
     setError("");
     try {
       const r = await gearApi.saveItemFix(id, {
-        set: d.set, level: d.level, enhance: d.enhance, main: d.main,
+        set: d.set,
+        level: d.level,
+        enhance: d.enhance,
+        main: d.main,
         subs: Object.fromEntries(d.subs.filter(([k, v]) => k && v !== "").map(([k, v]) => [k, v])),
       });
       onDone(r.gear);
@@ -74,33 +100,64 @@ export default function PieceFix({ id, onDone, onCancel }: any) {
         </span>
       </div>
       <div className={cx("h-fix-grid")}>
-        <label>Set
+        <label>
+          Set
           <Select value={d.set} onChange={(e) => setD({ ...d, set: e.target.value })}>
-            {sets.map((s) => <option key={s} value={s}>{SET_PT[s] || `${s} (novo)`}</option>)}
+            {sets.map((s) => (
+              <option key={s} value={s}>
+                {SET_PT[s] || `${s} (novo)`}
+              </option>
+            ))}
           </Select>
         </label>
-        <label>Nível
+        <label>
+          Nível
           <Input type="number" min={1} max={100} placeholder="?" value={d.level} onChange={(e) => setD({ ...d, level: e.target.value })} />
         </label>
-        <label>Aprimor.
+        <label>
+          Aprimor.
           <Select value={d.enhance} onChange={(e) => setD({ ...d, enhance: e.target.value })}>
-            {Array.from({ length: 16 }, (_, i) => <option key={i} value={i}>+{i}</option>)}
+            {Array.from({ length: 16 }, (_, i) => (
+              <option key={i} value={i}>
+                +{i}
+              </option>
+            ))}
           </Select>
         </label>
-        <label className={cx("wide")}>Principal
+        <label className={cx("wide")}>
+          Principal
           <span className={cx("h-fix-pair")}>
-            <Select value={d.main.type} onChange={(e) => setD({ ...d, main: { ...d.main, type: e.target.value } })} disabled={MAINS[o.slot].length === 1}>
-              {MAINS[o.slot].map((k) => <option key={k} value={k}>{STAT_PT[k]}</option>)}
+            <Select
+              value={d.main.type}
+              onChange={(e) => setD({ ...d, main: { ...d.main, type: e.target.value } })}
+              disabled={MAINS[o.slot].length === 1}
+            >
+              {MAINS[o.slot].map((k) => (
+                <option key={k} value={k}>
+                  {STAT_PT[k]}
+                </option>
+              ))}
             </Select>
-            <Input type="number" min={0} step="any" value={d.main.value} onChange={(e) => setD({ ...d, main: { ...d.main, value: e.target.value } })} />
+            <Input
+              type="number"
+              min={0}
+              step="any"
+              value={d.main.value}
+              onChange={(e) => setD({ ...d, main: { ...d.main, value: e.target.value } })}
+            />
           </span>
         </label>
         {d.subs.map(([k, v], i) => (
-          <label key={i} className={cx("wide")}>Substatus {i + 1}
+          <label key={i} className={cx("wide")}>
+            Substatus {i + 1}
             <span className={cx("h-fix-pair")}>
               <Select value={k} onChange={(e) => setSub(i, 0, e.target.value)}>
                 <option value="">—</option>
-                {SUB_KEYS.filter((s) => s !== d.main.type).map((s) => <option key={s} value={s}>{STAT_PT[s]}</option>)}
+                {SUB_KEYS.filter((s) => s !== d.main.type).map((s) => (
+                  <option key={s} value={s}>
+                    {STAT_PT[s]}
+                  </option>
+                ))}
               </Select>
               <Input type="number" min={0} step="any" value={v} onChange={(e) => setSub(i, 1, e.target.value)} disabled={!k} />
             </span>
@@ -109,9 +166,17 @@ export default function PieceFix({ id, onDone, onCancel }: any) {
       </div>
       {error && <p className={cx("err")}>{error}</p>}
       <div className={cx("row h-fix-foot")}>
-        <Button variant="primary" disabled={busy} onClick={save}>{busy ? "Salvando..." : "Salvar ajuste"}</Button>
-        {info.fix && <Button disabled={busy} onClick={undo} title="Volta a peça para o que veio no gear.txt">Desfazer ajuste</Button>}
-        <Button disabled={busy} onClick={onCancel}>Cancelar</Button>
+        <Button variant="primary" disabled={busy} onClick={save}>
+          {busy ? "Salvando..." : "Salvar ajuste"}
+        </Button>
+        {info.fix && (
+          <Button disabled={busy} onClick={undo} title="Volta a peça para o que veio no gear.txt">
+            Desfazer ajuste
+          </Button>
+        )}
+        <Button disabled={busy} onClick={onCancel}>
+          Cancelar
+        </Button>
       </div>
     </div>
   );

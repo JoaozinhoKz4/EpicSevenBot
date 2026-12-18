@@ -8,20 +8,17 @@
 // Cada foto é o gear.txt + ajustes de peças (data/item-fixes.json) + gear manual daquele momento.
 // Ajustes de peça valem para o passado também: se mudarem, as fotos são refeitas a partir do .txt.gz.
 import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
 import zlib from "node:zlib";
-import { DATA_DIR, loadHeroes } from "./data.js";
-import { extrasBonus, extrasLabel, heroBase, loadExtras } from "./extras.js";
-import { SLOTS, parseGear } from "./gear.js";
-import { applyFixes, loadFixes } from "./itemFixes.js";
-import { MANUAL_PREFIX, applyManual } from "./manualGear.js";
-import { compute, derived } from "./stats.js";
+import { loadHeroes } from "./data.js";
+import { extrasLabel, loadExtras } from "./extras.js";
+import { SLOTS } from "./gear.js";
 import { userData } from "./context.js";
+import { SNAP_VERSION, buildKey, buildSnapshot, fixesStamp, snapHash, statsFor } from "./historySnapshot.js";
+
+export { buildSnapshot };
 
 // As fotos ficam no banco, por conta: userData().history (list, getSnap, getRaw, saveSnap, add, remove).
 const repo = () => userData().history;
-const SLOT_ORDER = Object.fromEntries(SLOTS.map((s, i) => [s, i]));
 
 // `user` fica nas assinaturas só para separar os caches; os dados vêm da conta da requisição.
 export const listSnapshots = (_user) => repo().list();
@@ -32,78 +29,6 @@ function loadSnapshot(user, id) {
   if (!snapCache.has(k)) snapCache.set(k, repo().getSnap(id));
   return snapCache.get(k);
 }
-
-/** Heróis do arquivo (id do jogo -> código, nome, estrelas). */
-function heroInfo(text) {
-  const out: Record<string, any> = {};
-  try {
-    const data = JSON.parse(String(text).replace(/^\uFEFF/, ""));
-    for (const h of data?.heroes || []) {
-      if (h?.id == null) continue;
-      out[String(h.id)] = { code: h.code || null, name: h.name || h.code || "?", stars: h.stars ?? null, awaken: h.awaken ?? null };
-    }
-  } catch { /* lista crua de itens: sem heróis */ }
-  return out;
-}
-
-const compactItem = (it) => ({
-  id: it.id, slot: it.slot, set: it.set, rank: it.rank, level: it.level, enhance: it.enhance,
-  main: it.main, subs: Object.fromEntries(Object.entries(it.subs).map(([k, v]) => [k, Math.round(v * 10) / 10])),
-  ...(it.autoFix?.length ? { autoFix: it.autoFix } : {}),
-  ...(it.noLevel ? { noLevel: true } : {}),
-  ...(it.fixed ? { fixed: true } : {}),
-  ...(it.manual ? { manual: true } : {}),
-});
-
-const SNAP_VERSION = 2;
-const fixesStamp = (fixes = loadFixes()) => crypto.createHash("sha1").update(JSON.stringify(fixes)).digest("hex").slice(0, 12);
-const nameOfCode = (code) => loadHeroes()[code]?.name || code;
-
-/**
- * Transforma o gear.txt (+ ajustes de peças + gear manual) na foto guardada no histórico.
- * manual: conteúdo de data/manual-gear.json naquele momento (ou null).
- */
-export function buildSnapshot(raw, { manual = null, fixes = loadFixes() } = {}) {
-  const text = Buffer.isBuffer(raw) ? raw.toString("utf8") : String(raw);
-  let parsed = applyFixes(parseGear(text), fixes);
-  const info = heroInfo(text);
-  if (manual && Object.keys(manual.heroes || {}).length) parsed = applyManual(parsed, manual, nameOfCode);
-  const { items, heroCodeById } = parsed;
-  // Herói do gear manual usa o id do herói no gear.txt (a cópia com mais estrelas), para a linha do tempo não se dividir.
-  const realId: Record<string, any> = {};
-  for (const [id, code] of Object.entries(heroCodeById || {})) {
-    if (!id.startsWith(MANUAL_PREFIX)) continue;
-    const copies = Object.entries(info).filter(([, h]) => h.code === code).sort((a, b) => (b[1].stars || 0) - (a[1].stars || 0) || (b[1].awaken || 0) - (a[1].awaken || 0));
-    realId[id] = copies[0]?.[0] || id;
-  }
-  const heroes: Record<string, any> = {};
-  for (const [id, h] of Object.entries(info)) heroes[id] = { ...h, items: [] };
-  for (const [id, code] of Object.entries(heroCodeById || {})) {
-    const hid = realId[id] || id;
-    heroes[hid] ||= { code, name: nameOfCode(code), items: [] };
-    if (realId[id] || id.startsWith(MANUAL_PREFIX)) heroes[hid].manual = true;
-  }
-  const owners: Record<string, any> = {};
-  for (const it of items) {
-    if (!it.equippedId) continue;
-    const hid = realId[it.equippedId] || it.equippedId;
-    owners[it.id] = hid;
-    const h = (heroes[hid] ||= { code: heroCodeById?.[it.equippedId] || null, name: it.equippedBy || "?", items: [] });
-    h.items.push(compactItem(it));
-  }
-  // Com gear manual, a peça manual substitui a do arquivo no mesmo slot: fica só uma por slot.
-  for (const h of Object.values(heroes)) {
-    const bySlot = new Map<any, any>();
-    for (const it of h.items) if (!bySlot.has(it.slot) || it.manual) bySlot.set(it.slot, it);
-    h.items = [...bySlot.values()].sort((a, b) => SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot]);
-  }
-  return {
-    v: SNAP_VERSION, fixes: fixesStamp(fixes), manual: manual && Object.keys(manual.heroes || {}).length ? manual : null,
-    heroes, owners, itemIds: items.map((it) => it.id), itemCount: items.length,
-  };
-}
-
-const snapHash = (snap) => crypto.createHash("sha1").update(JSON.stringify([snap.heroes, snap.owners])).digest("hex");
 
 /** Foto refeita a partir do .txt.gz quando é de versão antiga ou os ajustes de peças mudaram. */
 function freshSnapshot(user, id) {
@@ -144,7 +69,12 @@ export function recordUpload(user, raw, { file = "gear.txt", date = Date.now(), 
   const id = `${new Date(date).toISOString().replace(/[:.]/g, "-")}_${(kind === "manual" ? sh : hash).slice(0, 6)}`;
   snapCache.set(`${user}/${id}`, snap);
   const entry = {
-    id, date: new Date(date).toISOString(), file, hash, snap: sh, kind,
+    id,
+    date: new Date(date).toISOString(),
+    file,
+    hash,
+    snap: sh,
+    kind,
     ...(note ? { note } : {}),
     items: snap.itemCount,
     heroes: Object.keys(snap.heroes).length,
@@ -166,9 +96,6 @@ export function deleteSnapshot(user, id) {
   return true;
 }
 
-// Peça digitada no gear manual tem id fixo por slot: muda de build quando muda de status.
-const buildKey = (items) => items.map((it) => (it.manual ? `${it.id}:${it.set}:${it.main.value}:${JSON.stringify(it.subs)}` : it.id)).sort().join(",");
-
 /** Linha do tempo de cada herói: períodos em que a build (conjunto de itens) ficou igual. */
 const heroCache = new Map<any, any>(); // user -> { stamp, timelines }
 function timelines(user) {
@@ -182,7 +109,14 @@ function timelines(user) {
     if (!snap) continue;
     for (const [hid, h] of Object.entries(snap.heroes)) {
       const t = (out[hid] ||= { id: hid, code: h.code, name: h.name, periods: [] });
-      Object.assign(t, { code: h.code || t.code, name: h.name || t.name, stars: h.stars ?? t.stars, awaken: h.awaken ?? t.awaken, lastSeen: s.date, manual: Boolean(h.manual) });
+      Object.assign(t, {
+        code: h.code || t.code,
+        name: h.name || t.name,
+        stars: h.stars ?? t.stars,
+        awaken: h.awaken ?? t.awaken,
+        lastSeen: s.date,
+        manual: Boolean(h.manual),
+      });
       const key = buildKey(h.items);
       const last = t.periods[t.periods.length - 1];
       if (last && last.key === key) {
@@ -207,7 +141,10 @@ export function heroMenu(user) {
       const withGear = t.periods.filter((p) => p.items.length);
       const last = t.periods[t.periods.length - 1];
       return {
-        id: t.id, code: t.code, name: catalog[t.code]?.name || t.name, stars: t.stars,
+        id: t.id,
+        code: t.code,
+        name: catalog[t.code]?.name || t.name,
+        stars: t.stars,
         icon: t.code ? `/api/icon/${t.code}` : null,
         builds: withGear.length,
         current: last?.items.length || 0,
@@ -219,19 +156,6 @@ export function heroMenu(user) {
       };
     })
     .sort((a, b) => b.builds - a.builds || (b.lastChange || "").localeCompare(a.lastChange || "") || a.name.localeCompare(b.name));
-}
-
-function statsFor(code, items) {
-  const catalog = loadHeroes();
-  const sel = loadExtras()[code] || null;
-  const base = (sel?.stars === 5 && heroBase(code, 5)) || catalog[code]?.base;
-  if (!base || !items.length) return null;
-  const st = compute(base, items, extrasBonus(code, sel) || {});
-  const d = derived(st);
-  return {
-    ...Object.fromEntries(Object.entries(st).map(([k, v]) => [k, Math.round(v)])),
-    ehp: Math.round(d.ehp), dmg: Math.round(d.dmg),
-  };
 }
 
 /**
@@ -271,14 +195,24 @@ export function heroHistory(user, heroId) {
       };
     });
     return {
-      from: p.from, to: p.to, snaps: p.snaps, current: i === t.periods.length - 1, manual: p.items.some((it) => it.fixed || it.manual),
+      from: p.from,
+      to: p.to,
+      snaps: p.snaps,
+      current: i === t.periods.length - 1,
+      manual: p.items.some((it) => it.fixed || it.manual),
       items,
       stats: statsFor(t.code, p.items),
       missing: SLOTS.filter((s) => !p.items.some((it) => it.slot === s)),
     };
   });
   return {
-    hero: { id: t.id, code: t.code, name: loadHeroes()[t.code]?.name || t.name, stars: t.stars, icon: t.code ? `/api/icon/${t.code}` : null },
+    hero: {
+      id: t.id,
+      code: t.code,
+      name: loadHeroes()[t.code]?.name || t.name,
+      stars: t.stars,
+      icon: t.code ? `/api/icon/${t.code}` : null,
+    },
     extrasLabel: extrasLabel(sel),
     latestDate: list[list.length - 1]?.date || null,
     periods: periods.reverse(),

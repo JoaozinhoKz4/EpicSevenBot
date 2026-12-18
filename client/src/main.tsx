@@ -10,7 +10,10 @@ import { TooltipProvider } from "./ui";
 import { applyMeta } from "./components/draft/draftLogic";
 
 // Elementos/classes novos (ex.: Éter) vêm do servidor; se ele demorar, abre assim mesmo.
-const meta = catalogApi.meta().then(applyMeta).catch(() => {});
+const meta = catalogApi
+  .meta()
+  .then(applyMeta)
+  .catch(() => {});
 const wait = new Promise((r) => setTimeout(r, 1500));
 Promise.race([meta, wait]).finally(() =>
   createRoot(document.getElementById("root")!).render(

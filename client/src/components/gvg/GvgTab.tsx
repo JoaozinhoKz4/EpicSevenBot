@@ -23,7 +23,20 @@ export default function GvgTab({ gear }: any) {
   const [sel, setSel] = useState<any>(null);
   const [attSel, setAttSel] = useState<any>(null);
   const [onlyMine, setOnlyMine] = useState<any>(() => readLs(MINE_KEY, false));
-  const { data, notes, setNotes, sync, error, startSync, lookup: lookupDefense, lookingUp, lookupErr, clearLookupErr, pickHeroes, heroesByCode } = useGvgData();
+  const {
+    data,
+    notes,
+    setNotes,
+    sync,
+    error,
+    startSync,
+    lookup: lookupDefense,
+    lookingUp,
+    lookupErr,
+    clearLookupErr,
+    pickHeroes,
+    heroesByCode,
+  } = useGvgData();
   const detailRef = useRef<any>(null);
   const owned = useMemo(() => new Set(gear?.owned || []), [gear]);
   useEffect(() => writeLs(MODE_KEY, mode), [mode]);
@@ -84,9 +97,7 @@ export default function GvgTab({ gear }: any) {
         }
       }
     }
-    return [...m.values()]
-      .map((a) => ({ ...a, defs: a.defIds.size, rate: a.w / Math.max(1, a.w + a.l) }))
-      .sort((a, b) => b.w - a.w);
+    return [...m.values()].map((a) => ({ ...a, defs: a.defIds.size, rate: a.w / Math.max(1, a.w + a.l) })).sort((a, b) => b.w - a.w);
   }, [data]);
 
   const selected = data?.defenses.find((d) => d.id === sel) || null;
@@ -109,8 +120,24 @@ export default function GvgTab({ gear }: any) {
     setSel(data.defenses[0]?.id || null);
   }, [data, sel]);
 
-  if (error) return <main className={cx("gvg")}><section><p className={cx("err")}>{error}</p></section></main>;
-  if (!data) return <main className={cx("gvg")}><section><p className={cx("muted")}><span className={cx("spinner")} /> Carregando dados de GvG...</p></section></main>;
+  if (error)
+    return (
+      <main className={cx("gvg")}>
+        <section>
+          <p className={cx("err")}>{error}</p>
+        </section>
+      </main>
+    );
+  if (!data)
+    return (
+      <main className={cx("gvg")}>
+        <section>
+          <p className={cx("muted")}>
+            <span className={cx("spinner")} /> Carregando dados de GvG...
+          </p>
+        </section>
+      </main>
+    );
 
   const hasGear = owned.size > 0;
   const filterNames = filter.map((c) => heroesByCode.get(c)?.name).filter(Boolean);
@@ -121,16 +148,45 @@ export default function GvgTab({ gear }: any) {
       <div className={cx("g-board")}>
         <aside className={cx("g-side")}>
           <div className={cx("g-modes")}>
-            <Button className={cx(mode === "enemy" ? "on" : "")} onClick={() => setMode("enemy")} title="Achar os times que derrubam uma defesa">⚔ Atacar</Button>
-            <Button className={cx(mode === "mine" ? "on" : "")} onClick={() => setMode("mine")} title="Defesas fortes que você consegue montar">🛡 Minha defesa</Button>
-            <Button className={cx(mode === "attackers" ? "on" : "")} onClick={() => setMode("attackers")} title="Heróis que mais vencem no ataque">★ Atacantes</Button>
-            <Button className={cx(mode === "log" ? "on" : "")} onClick={() => setMode("log")} title="Suas defesas e seus ataques registrados">📒 Meu histórico</Button>
+            <Button
+              className={cx(mode === "enemy" ? "on" : "")}
+              onClick={() => setMode("enemy")}
+              title="Achar os times que derrubam uma defesa"
+            >
+              ⚔ Atacar
+            </Button>
+            <Button
+              className={cx(mode === "mine" ? "on" : "")}
+              onClick={() => setMode("mine")}
+              title="Defesas fortes que você consegue montar"
+            >
+              🛡 Minha defesa
+            </Button>
+            <Button
+              className={cx(mode === "attackers" ? "on" : "")}
+              onClick={() => setMode("attackers")}
+              title="Heróis que mais vencem no ataque"
+            >
+              ★ Atacantes
+            </Button>
+            <Button
+              className={cx(mode === "log" ? "on" : "")}
+              onClick={() => setMode("log")}
+              title="Suas defesas e seus ataques registrados"
+            >
+              📒 Meu histórico
+            </Button>
           </div>
 
           {mode === "enemy" && (
             <>
               <div className={cx("g-side-top")}>
-                <HeroFilter heroes={pickHeroes} value={filter} onChange={setFilter} placeholder="Heróis da torre inimiga (nome em inglês)" />
+                <HeroFilter
+                  heroes={pickHeroes}
+                  value={filter}
+                  onChange={setFilter}
+                  placeholder="Heróis da torre inimiga (nome em inglês)"
+                />
                 <div className={cx("row")}>
                   <Select value={sort} onChange={(e) => setSort(e.target.value)} title="Ordem da lista">
                     <option value="battles">Mais enfrentadas</option>
@@ -138,28 +194,54 @@ export default function GvgTab({ gear }: any) {
                     <option value="counters">Com mais times registrados</option>
                     <option value="notes">Com minhas notas</option>
                   </Select>
-                  <span className={cx("muted small")}>{enemyList.exact.length} defesa(s) · top 50 + {data.defenses.length - topCount} outras</span>
+                  <span className={cx("muted small")}>
+                    {enemyList.exact.length} defesa(s) · top 50 + {data.defenses.length - topCount} outras
+                  </span>
                 </div>
               </div>
               <div className={cx("g-list pane")}>
                 {enemyList.exact.map((d) => (
-                  <DefenseRow key={d.id} d={d} owned={owned} selected={d.id === sel} onSelect={openDefense} extra="enemy" noteCount={notesByDef.get(d.id) || 0} />
+                  <DefenseRow
+                    key={d.id}
+                    d={d}
+                    owned={owned}
+                    selected={d.id === sel}
+                    onSelect={openDefense}
+                    extra="enemy"
+                    noteCount={notesByDef.get(d.id) || 0}
+                  />
                 ))}
                 {filter.length === 3 && !enemyList.exact.length && (
                   <div className={cx("g-lookup")}>
                     <p className={cx("muted small")}>Essa defesa não está na lista.</p>
                     <Button variant="primary" disabled={lookingUp || filterNames.length < 3} onClick={() => lookup(filterNames)}>
-                      {lookingUp ? <><span className={cx("spinner")} /> Buscando...</> : "Buscar esse trio no E7GW"}
+                      {lookingUp ? (
+                        <>
+                          <span className={cx("spinner")} /> Buscando...
+                        </>
+                      ) : (
+                        "Buscar esse trio no E7GW"
+                      )}
                     </Button>
                     {lookupErr && <p className={cx("err small")}>{lookupErr}</p>}
                   </div>
                 )}
-                {filter.length > 0 && filter.length < 3 && !enemyList.exact.length && <p className={cx("muted small")}>Nenhuma defesa com esses heróis.</p>}
+                {filter.length > 0 && filter.length < 3 && !enemyList.exact.length && (
+                  <p className={cx("muted small")}>Nenhuma defesa com esses heróis.</p>
+                )}
                 {enemyList.near.length > 0 && (
                   <>
                     <p className={cx("muted small g-sep")}>Quase iguais (falta 1 herói):</p>
                     {enemyList.near.map((d) => (
-                      <DefenseRow key={d.id} d={d} owned={owned} selected={d.id === sel} onSelect={openDefense} extra="enemy" noteCount={notesByDef.get(d.id) || 0} />
+                      <DefenseRow
+                        key={d.id}
+                        d={d}
+                        owned={owned}
+                        selected={d.id === sel}
+                        onSelect={openDefense}
+                        extra="enemy"
+                        noteCount={notesByDef.get(d.id) || 0}
+                      />
                     ))}
                   </>
                 )}
@@ -171,19 +253,35 @@ export default function GvgTab({ gear }: any) {
             <div className={cx("g-list pane")}>
               {!hasGear && <p className={cx("warn")}>Importe o gear.txt para ver quais defesas você consegue montar.</p>}
               <p className={cx("muted small g-note")}>
-                Defesas do top 50 que você monta com a sua conta, da que mais segurou ataques para a que menos.
-                Mesmo as melhores seguram só cerca de 10% dos ataques: o que pesa é quantos times do inimigo conseguem derrubá-las.
+                Defesas do top 50 que você monta com a sua conta, da que mais segurou ataques para a que menos. Mesmo as melhores seguram só
+                cerca de 10% dos ataques: o que pesa é quantos times do inimigo conseguem derrubá-las.
               </p>
               <h3>Você tem os 3 heróis ({mineList.full.length})</h3>
               {mineList.full.map((d) => (
-                <DefenseRow key={d.id} d={d} owned={owned} selected={d.id === sel} onSelect={openDefense} extra="mine" noteCount={notesByDef.get(d.id) || 0} />
+                <DefenseRow
+                  key={d.id}
+                  d={d}
+                  owned={owned}
+                  selected={d.id === sel}
+                  onSelect={openDefense}
+                  extra="mine"
+                  noteCount={notesByDef.get(d.id) || 0}
+                />
               ))}
               {hasGear && !mineList.full.length && <p className={cx("muted small")}>Nenhuma defesa do top 50 completa com a sua conta.</p>}
               {mineList.one.length > 0 && (
                 <>
                   <h3>Falta 1 herói ({mineList.one.length})</h3>
                   {mineList.one.map((d) => (
-                    <DefenseRow key={d.id} d={d} owned={owned} selected={d.id === sel} onSelect={openDefense} extra="mine" noteCount={notesByDef.get(d.id) || 0} />
+                    <DefenseRow
+                      key={d.id}
+                      d={d}
+                      owned={owned}
+                      selected={d.id === sel}
+                      onSelect={openDefense}
+                      extra="mine"
+                      noteCount={notesByDef.get(d.id) || 0}
+                    />
                   ))}
                 </>
               )}
@@ -193,15 +291,17 @@ export default function GvgTab({ gear }: any) {
           {mode === "log" && (
             <div className={cx("g-list pane")}>
               <p className={cx("muted small g-note")}>
-                Registre como foram as suas defesas na Guerra de Guildas (quem atacou e se segurou) e veja os ataques que você anotou em cada defesa.
-                Tudo fica salvo só na sua conta.
+                Registre como foram as suas defesas na Guerra de Guildas (quem atacou e se segurou) e veja os ataques que você anotou em
+                cada defesa. Tudo fica salvo só na sua conta.
               </p>
             </div>
           )}
 
           {mode === "attackers" && (
             <div className={cx("g-list pane")}>
-              <p className={cx("muted small g-note")}>Heróis somados em todos os times de ataque registrados. Bom guia de quem buildar para GvG.</p>
+              <p className={cx("muted small g-note")}>
+                Heróis somados em todos os times de ataque registrados. Bom guia de quem buildar para GvG.
+              </p>
               {attackers.map((a, i) => (
                 <Button key={a.code} className={cx(`g-row att ${a.code === attSel ? "on" : ""}`)} onClick={() => setAttSel(a.code)}>
                   <span className={cx("g-rank")}>{i + 1}</span>
@@ -211,7 +311,11 @@ export default function GvgTab({ gear }: any) {
                     <span>{fmtInt(a.w)} vitórias</span>
                     <span>{plural(a.defs, "defesa", "defesas")}</span>
                   </span>
-                  {hasGear && owned.has(a.code) && <span className={cx("g-have full")} title="Na sua conta">✓</span>}
+                  {hasGear && owned.has(a.code) && (
+                    <span className={cx("g-have full")} title="Na sua conta">
+                      ✓
+                    </span>
+                  )}
                 </Button>
               ))}
             </div>
@@ -241,9 +345,17 @@ export default function GvgTab({ gear }: any) {
             />
           )}
           <p className={cx("muted small g-foot")}>
-            Fontes: {data.sources.map((s, i) => (
-              <span key={s.url}>{i > 0 && " · "}<a href={s.url} target="_blank" rel="noreferrer">{s.name}</a></span>
-            ))}. O e7bot só responde pelo Discord; o E7GW publica o relatório dele. Artefatos: soluções de GvG do E7GW, builds do Samuh e o que você escolheu no editor de bônus.
+            Fontes:{" "}
+            {data.sources.map((s, i) => (
+              <span key={s.url}>
+                {i > 0 && " · "}
+                <a href={s.url} target="_blank" rel="noreferrer">
+                  {s.name}
+                </a>
+              </span>
+            ))}
+            . O e7bot só responde pelo Discord; o E7GW publica o relatório dele. Artefatos: soluções de GvG do E7GW, builds do Samuh e o que
+            você escolheu no editor de bônus.
           </p>
         </div>
       </div>

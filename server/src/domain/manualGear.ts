@@ -2,17 +2,15 @@
 // Para cada herói você diz que ele está na conta e quais peças ele usa: uma peça do seu inventário
 // (do gear.txt, pelo id) ou uma peça digitada na mão. Fica em data/manual-gear.json e é juntado ao
 // gear.txt em todas as abas (Builds, Prioridades, GvG, Arena, Draft).
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { SLOTS, normSet, normStat } from "./gear.js";
-import { DATA_DIR } from "./paths.js";
 import { clone, userData } from "./context.js";
 
 export const MANUAL_PREFIX = "manual:";
 const SUB_KEYS = ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd", "chc", "chd", "eff", "efr"];
 const MAINS = {
-  weapon: ["atk"], helmet: ["hp"], armor: ["def"],
+  weapon: ["atk"],
+  helmet: ["hp"],
+  armor: ["def"],
   necklace: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "chc", "chd"],
   ring: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "eff", "efr"],
   boots: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd"],
@@ -38,7 +36,11 @@ function cleanPiece(p, slot) {
   let set;
   try {
     const key = String(p.set || "").trim();
-    try { set = normSet(`${key}set`); } catch { set = normSet(key); }
+    try {
+      set = normSet(`${key}set`);
+    } catch {
+      set = normSet(key);
+    }
   } catch {
     throw new Error(`${slot}: escolha o conjunto (set)`);
   }
@@ -60,7 +62,8 @@ function cleanPiece(p, slot) {
   if (Object.keys(subs).length > 4) throw new Error(`${slot}: no máximo 4 substatus`);
   if (subs[mainType]) throw new Error(`${slot}: o substatus não pode repetir o status principal`);
   return {
-    slot, set,
+    slot,
+    set,
     level: Math.min(100, Math.max(0, Math.round(n(p.level) || 85))),
     enhance: Math.min(15, Math.max(0, Math.round(n(p.enhance)))),
     rank: ["Normal", "Good", "Rare", "Heroic", "Epic"].includes(p.rank) ? p.rank : "Epic",
@@ -117,13 +120,16 @@ export function applyManual(parsed, manual = loadManual(), nameOf = (c) => c) {
     if (!slots.length) continue;
     const hid = MANUAL_PREFIX + code;
     // Se o gear.txt já conhece o herói, as peças manuais substituem as dele nesse slot.
-    const fileIds = Object.entries(heroCodeById).filter(([, c]) => c === code).map(([id]) => id);
+    const fileIds = Object.entries(heroCodeById)
+      .filter(([, c]) => c === code)
+      .map(([id]) => id);
     heroCodeById[hid] = code;
     manualCodes.push(code);
     const name = nameOf(code);
     let count = 0;
     for (const [slot, p] of slots) {
-      for (const it of items) if (it.slot === slot && fileIds.includes(it.equippedId)) Object.assign(it, { equippedId: null, equippedBy: null });
+      for (const it of items)
+        if (it.slot === slot && fileIds.includes(it.equippedId)) Object.assign(it, { equippedId: null, equippedBy: null });
       let it;
       if (p.ref) {
         it = byId.get(p.ref);
@@ -149,7 +155,11 @@ export function manualPayload(code, state) {
   const equipped: Record<string, any> = {};
   for (const it of state.items) if (it.equippedId === hid) equipped[it.slot] = it;
   const ids = new Set<any>(state.items.map((i) => i.id));
-  const missing = h ? Object.entries(h.items || {}).filter(([, p]) => p.ref && !ids.has(p.ref)).map(([slot]) => slot) : [];
+  const missing = h
+    ? Object.entries(h.items || {})
+        .filter(([, p]) => p.ref && !ids.has(p.ref))
+        .map(([slot]) => slot)
+    : [];
   return { code, saved: h, equipped, missing };
 }
 
@@ -161,8 +171,16 @@ const sameStats = (a, b) => {
 };
 /** A peça digitada é igual a uma peça do gear.txt (slot, conjunto, principal e substatus)? */
 export function findSameItem(piece, items) {
-  return items.find((it) => it.slot === piece.slot && it.set === piece.set && it.main.type === piece.main.type
-    && Math.abs(it.main.value - piece.main.value) < 0.6 && sameStats(it.subs, piece.subs)) || null;
+  return (
+    items.find(
+      (it) =>
+        it.slot === piece.slot &&
+        it.set === piece.set &&
+        it.main.type === piece.main.type &&
+        Math.abs(it.main.value - piece.main.value) < 0.6 &&
+        sameStats(it.subs, piece.subs),
+    ) || null
+  );
 }
 
 /**
@@ -211,7 +229,9 @@ export function exportCode(code, name, equipped) {
 
 /** Lê o código. Cada peça vira {ref} se existir igual no gear.txt, senão peça digitada. */
 export function importCode(text, items = []) {
-  const raw = String(text || "").trim().replace(/\s+/g, "");
+  const raw = String(text || "")
+    .trim()
+    .replace(/\s+/g, "");
   if (!raw.startsWith(CODE_PREFIX)) throw new Error(`Código inválido: deve começar com ${CODE_PREFIX}`);
   let j;
   try {

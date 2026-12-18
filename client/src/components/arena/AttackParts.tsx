@@ -8,7 +8,11 @@ export function Have({ codes, owned }: any) {
   if (!owned.size) return null;
   const n = codes.filter((c) => owned.has(c)).length;
   const full = n === codes.length;
-  return <span className={cx(`g-have ${full ? "full" : n === codes.length - 1 ? "two" : ""}`)} title="Heróis desse time que estão na sua conta">{n}/{codes.length}</span>;
+  return (
+    <span className={cx(`g-have ${full ? "full" : n === codes.length - 1 ? "two" : ""}`)} title="Heróis desse time que estão na sua conta">
+      {n}/{codes.length}
+    </span>
+  );
 }
 
 export function KitTag({ kit }: any) {
@@ -36,12 +40,21 @@ export function AttackRow({ a, i, def, owned, arts, kits, open, onToggle, onQuic
           ) : (
             <span className={cx("muted small")}>sem dado do jogo</span>
           )}
-          {a.wins + a.losses > 0 && <span className={cx("a-mine small")} title="Suas lutas">você: <b className={cx("good")}>{a.wins}V</b> <b className={cx("bad")}>{a.losses}D</b></span>}
+          {a.wins + a.losses > 0 && (
+            <span className={cx("a-mine small")} title="Suas lutas">
+              você: <b className={cx("good")}>{a.wins}V</b> <b className={cx("bad")}>{a.losses}D</b>
+            </span>
+          )}
         </span>
         <span className={cx("g-counter-side")}>
           <Have codes={a.codes} owned={owned} />
           <KitTag kit={a.kit} />
-          <span className={cx("a-score")} title="Nota do ranking: chance de vitória com margem de segurança (mais lutas = mais confiança), ajustada pelo kit">{Math.round(a.score)}</span>
+          <span
+            className={cx("a-score")}
+            title="Nota do ranking: chance de vitória com margem de segurança (mais lutas = mais confiança), ajustada pelo kit"
+          >
+            {Math.round(a.score)}
+          </span>
           <span className={cx("g-caret")}>{open ? "▴" : "▾"}</span>
         </span>
       </Button>
@@ -49,8 +62,12 @@ export function AttackRow({ a, i, def, owned, arts, kits, open, onToggle, onQuic
         <div className={cx("g-counter-more")}>
           <div className={cx("row")}>
             <span className={cx("muted small grow")}>Lutou com esse time agora?</span>
-            <Button className={cx("g-resbtn")} onClick={() => onQuick(a.codes, "win")}>✓ Venci</Button>
-            <Button className={cx("g-resbtn")} onClick={() => onQuick(a.codes, "loss")}>✗ Perdi</Button>
+            <Button className={cx("g-resbtn")} onClick={() => onQuick(a.codes, "win")}>
+              ✓ Venci
+            </Button>
+            <Button className={cx("g-resbtn")} onClick={() => onQuick(a.codes, "loss")}>
+              ✗ Perdi
+            </Button>
           </div>
           <h4>Quem countera quem</h4>
           <Matchup attack={a.team} defense={def.team} kits={kits} />
@@ -62,11 +79,20 @@ export function AttackRow({ a, i, def, owned, arts, kits, open, onToggle, onQuic
               <div key={r.id} className={cx(`g-tip g-note-card ${r.result || ""}`)}>
                 <div className={cx("row")}>
                   {r.kind === "guia" ? (
-                    <span className={cx("g-tag com")}>📋 Guia do jogo: {pct(r.rate)}{r.battles ? ` · ${fmtInt(r.battles)} lutas` : ""}</span>
-                  ) : r.result === "win" ? <span className={cx("g-res win")}>✓ Venci</span> : <span className={cx("g-res loss")}>✗ Perdi</span>}
+                    <span className={cx("g-tag com")}>
+                      📋 Guia do jogo: {pct(r.rate)}
+                      {r.battles ? ` · ${fmtInt(r.battles)} lutas` : ""}
+                    </span>
+                  ) : r.result === "win" ? (
+                    <span className={cx("g-res win")}>✓ Venci</span>
+                  ) : (
+                    <span className={cx("g-res loss")}>✗ Perdi</span>
+                  )}
                   <span className={cx("grow")} />
                   <span className={cx("muted small")}>{fmtWhen(r.at)}</span>
-                  <Button className={cx("g-x")} onClick={() => onDelete(r.id)} title="Apagar registro">×</Button>
+                  <Button className={cx("g-x")} onClick={() => onDelete(r.id)} title="Apagar registro">
+                    ×
+                  </Button>
                 </div>
                 {r.text && <p>{r.text}</p>}
               </div>

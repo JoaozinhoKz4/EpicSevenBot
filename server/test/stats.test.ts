@@ -12,11 +12,19 @@ import { optimizeMany } from "../src/domain/optimizer.js";
 const noSamuh = !fs.existsSync(path.join(DATA_DIR, "samuh-builds.json")) && "sem data/samuh-builds.json";
 
 test("status batem com as builds do Samuh (até 1%)", { skip: noSamuh }, () => {
-  let total = 0, ok = 0;
+  let total = 0,
+    ok = 0;
   for (const p of Object.values(loadSamuh())) {
     for (const c of p.copias) {
       if (!c.completa) continue;
-      const raws = c.pecas.map((pc) => ({ gear: pc.slot, set: pc.set, main: pc.main_stat, substats: pc.substats, level: pc.level, enhance: pc.enhance }));
+      const raws = c.pecas.map((pc) => ({
+        gear: pc.slot,
+        set: pc.set,
+        main: pc.main_stat,
+        substats: pc.substats,
+        level: pc.level,
+        enhance: pc.enhance,
+      }));
       const { items } = parseGear(JSON.stringify(raws));
       const st = compute(c.atributos_base, items, sumBonus(c));
       const ref = c.atributos_referencia;

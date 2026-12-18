@@ -27,7 +27,10 @@ function loadRuntime() {
     const s = document.createElement("script");
     s.src = "/spine/spine-player.js";
     s.onload = () => resolve(Boolean(window.spine?.SpinePlayer));
-    s.onerror = () => { runtimeLoad = null; resolve(false); };
+    s.onerror = () => {
+      runtimeLoad = null;
+      resolve(false);
+    };
     document.head.append(s);
   });
   return runtimeLoad;
@@ -39,7 +42,10 @@ function loadManifest() {
       .spineManifest()
       .catch(() => ({}))
       .then((m) => {
-        if (!Object.keys(m).length) setTimeout(() => { manifestLoad = null; }, 30000); // tenta de novo depois
+        if (!Object.keys(m).length)
+          setTimeout(() => {
+            manifestLoad = null;
+          }, 30000); // tenta de novo depois
         return m;
       });
   }
@@ -52,24 +58,40 @@ function readPaused() {
   try {
     const v = localStorage.getItem(PAUSE_KEY);
     if (v === "1" || v === "0") return v === "1";
-  } catch { /* sem armazenamento */ }
+  } catch {
+    /* sem armazenamento */
+  }
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 }
 let paused = readPaused();
 export function setAnimationsPaused(v) {
   paused = v;
-  try { localStorage.setItem(PAUSE_KEY, v ? "1" : "0"); } catch { /* sem armazenamento */ }
+  try {
+    localStorage.setItem(PAUSE_KEY, v ? "1" : "0");
+  } catch {
+    /* sem armazenamento */
+  }
   for (const p of live) p.paused = v;
   for (const fn of listeners) fn();
 }
 export function useAnimationsPaused() {
-  return useSyncExternalStore((fn) => { listeners.add(fn); return () => listeners.delete(fn); }, () => paused);
+  return useSyncExternalStore(
+    (fn) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    () => paused,
+  );
 }
 
 export function PauseAnimationsButton() {
   const p = useAnimationsPaused();
   return (
-    <Button className={cx("anim-toggle")} onClick={() => setAnimationsPaused(!p)} title="Vale para todos os personagens e fica salvo neste navegador.">
+    <Button
+      className={cx("anim-toggle")}
+      onClick={() => setAnimationsPaused(!p)}
+      title="Vale para todos os personagens e fica salvo neste navegador."
+    >
       {p ? "▶ Retomar animações" : "❚❚ Pausar animações"}
     </Button>
   );
@@ -78,12 +100,18 @@ export function PauseAnimationsButton() {
 function dispose(player, host) {
   if (!player) return;
   live.delete(player);
-  try { player.stopRendering(); } catch { /* já parado */ }
+  try {
+    player.stopRendering();
+  } catch {
+    /* já parado */
+  }
   try {
     const canvas = host?.querySelector("canvas");
     const gl = canvas?.getContext("webgl") || canvas?.getContext("experimental-webgl");
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  } catch { /* nada a liberar */ }
+  } catch {
+    /* nada a liberar */
+  }
 }
 
 /**
@@ -98,7 +126,10 @@ export default function SpineStage({ code, className = "" }: any) {
 
   useEffect(() => {
     const el = box.current;
-    if (!el || !("IntersectionObserver" in window)) { setVisible(true); return undefined; }
+    if (!el || !("IntersectionObserver" in window)) {
+      setVisible(true);
+      return undefined;
+    }
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: "150px" });
     io.observe(el);
     return () => io.disconnect();
@@ -114,7 +145,10 @@ export default function SpineStage({ code, className = "" }: any) {
     Promise.all([loadManifest(), loadRuntime()]).then(([m, ok]) => {
       const info = m[code];
       if (!alive) return;
-      if (!ok || !info?.animation || live.size >= MAX_LIVE) { setState("none"); return; }
+      if (!ok || !info?.animation || live.size >= MAX_LIVE) {
+        setState("none");
+        return;
+      }
       box.current?.append(host);
       const base = `/api/spine/rig/${encodeURIComponent(info.rig)}/${encodeURIComponent(info.rig)}`;
       const v = info.v ? `?v=${encodeURIComponent(info.v)}` : "";
@@ -130,12 +164,20 @@ export default function SpineStage({ code, className = "" }: any) {
           showControls: false,
           viewport: { padLeft: "4%", padRight: "4%", padTop: "4%", padBottom: "2%", debugRender: false, transitionTime: 0 },
           success: (p) => {
-            if (!alive) { dispose(p, host); return; }
+            if (!alive) {
+              dispose(p, host);
+              return;
+            }
             p.paused = paused;
             if (paused) p.animationState?.apply?.(p.skeleton);
             setState("ok");
           },
-          error: () => { if (alive) { host.remove(); setState("none"); } },
+          error: () => {
+            if (alive) {
+              host.remove();
+              setState("none");
+            }
+          },
         });
         live.add(player);
       } catch {
@@ -151,7 +193,9 @@ export default function SpineStage({ code, className = "" }: any) {
 
   return (
     <div ref={box} className={cx(`spine-stage ${state} ${className}`)}>
-      {state !== "ok" && code && <img className={cx("spine-fallback")} src={`/api/icon/${encodeURIComponent(code)}`} alt="" loading="lazy" />}
+      {state !== "ok" && code && (
+        <img className={cx("spine-fallback")} src={`/api/icon/${encodeURIComponent(code)}`} alt="" loading="lazy" />
+      )}
     </div>
   );
 }

@@ -13,7 +13,10 @@ export function ResetPassword({ token, onDone, onCancel }: { token: string; onDo
   const [error, setError] = useState("");
 
   useEffect(() => {
-    authApi.resetCheck(token).then(setInfo).catch((e: any) => setCheckError(e.message));
+    authApi
+      .resetCheck(token)
+      .then(setInfo)
+      .catch((e: any) => setCheckError(e.message));
   }, [token]);
 
   async function submit(e: React.FormEvent) {
@@ -35,32 +38,71 @@ export function ResetPassword({ token, onDone, onCancel }: { token: string; onDo
   return (
     <div className={cx("login-page")}>
       <form className={cx("login-card")} onSubmit={submit}>
-        <div className={cx("login-brand")}><span className={cx("brand-mark")} aria-hidden="true">◆</span>Planejador E7</div>
+        <div className={cx("login-brand")}>
+          <span className={cx("brand-mark")} aria-hidden="true">
+            ◆
+          </span>
+          Planejador E7
+        </div>
         <h2 className={cx("login-title")}>Redefinir senha</h2>
-        {!info && !checkError && <p className={cx("muted small")}><span className={cx("spinner")} /> Conferindo o link...</p>}
+        {!info && !checkError && (
+          <p className={cx("muted small")}>
+            <span className={cx("spinner")} /> Conferindo o link...
+          </p>
+        )}
         {checkError && <p className={cx("err")}>{checkError}</p>}
         {info && (
           <>
             <p className={cx("muted small login-sub")}>
-              Conta <b>{info.name}</b>. Escolha a nova senha; ao salvar, as sessões abertas em outros aparelhos são encerradas
-              e você já entra. O link vale até {new Date(info.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} e só funciona uma vez.
+              Conta <b>{info.name}</b>. Escolha a nova senha; ao salvar, as sessões abertas em outros aparelhos são encerradas e você já
+              entra. O link vale até {new Date(info.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} e só
+              funciona uma vez.
             </p>
             <label className={cx("login-field")}>
               <span>Nova senha</span>
-              <Input type="password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={PASSWORD_MIN} required />
+              <Input
+                type="password"
+                autoFocus
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
+                minLength={PASSWORD_MIN}
+                required
+              />
             </label>
             <label className={cx("login-field")}>
               <span>Repita a nova senha</span>
-              <Input type="password" value={password2} onChange={(e) => setPassword2(e.target.value)} autoComplete="new-password" required />
+              <Input
+                type="password"
+                value={password2}
+                onChange={(e) => setPassword2(e.target.value)}
+                autoComplete="new-password"
+                required
+              />
             </label>
             {error && <p className={cx("err")}>{error}</p>}
             <Button type="submit" variant="primary" className={cx("login-go")} disabled={busy || password.length < PASSWORD_MIN}>
-              {busy ? <><span className={cx("spinner")} /> Aguarde...</> : "Salvar senha e entrar"}
+              {busy ? (
+                <>
+                  <span className={cx("spinner")} /> Aguarde...
+                </>
+              ) : (
+                "Salvar senha e entrar"
+              )}
             </Button>
           </>
         )}
         <p className={cx("muted small login-foot")}>
-          <Button type="button" className={cx("linkish")} onClick={() => { clearResetFromUrl(); onCancel(); }}>Voltar para a entrada</Button>
+          <Button
+            type="button"
+            className={cx("linkish")}
+            onClick={() => {
+              clearResetFromUrl();
+              onCancel();
+            }}
+          >
+            Voltar para a entrada
+          </Button>
         </p>
       </form>
     </div>

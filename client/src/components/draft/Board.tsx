@@ -9,7 +9,10 @@ const cx = bindStyles(styles);
 
 export function Slot({ code, hero, label, tag, banned, onRemove, active, focused, onFocus }: any) {
   return (
-    <div className={cx(`d-slot ${code ? "filled" : ""} ${active ? "active" : ""} ${banned ? "banned" : ""} ${focused ? "focused" : ""}`)} onClick={code ? onFocus : undefined}>
+    <div
+      className={cx(`d-slot ${code ? "filled" : ""} ${active ? "active" : ""} ${banned ? "banned" : ""} ${focused ? "focused" : ""}`)}
+      onClick={code ? onFocus : undefined}
+    >
       <span className={cx("d-slot-n")}>{label}</span>
       <HeroIcon code={code} size={40} dim={banned} />
       <div className={cx("d-slot-txt")}>
@@ -17,7 +20,16 @@ export function Slot({ code, hero, label, tag, banned, onRemove, active, focused
         {tag && <div className={cx("d-slot-tag")}>{tag}</div>}
       </div>
       {code && onRemove && (
-        <Button size="icon" title="Remover (e tudo depois dele)" onClick={(e) => { e.stopPropagation(); onRemove(); }}>×</Button>
+        <Button
+          size="icon"
+          title="Remover (e tudo depois dele)"
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove();
+          }}
+        >
+          ×
+        </Button>
       )}
     </div>
   );
@@ -53,18 +65,35 @@ export function TeamColumn({ side, s, ph, heroes, removeFrom, contrib }: any) {
   const c = new Map<string, number>((contrib || []).map((x) => [x.code, x.pp]));
   return (
     <div className={cx(`d-team ${mine ? "me" : "opp"}`)}>
-      <h3>{mine ? "Meu time" : "Oponente"} {first && <span className={cx("badge")}>1º pick</span>}</h3>
+      <h3>
+        {mine ? "Meu time" : "Oponente"} {first && <span className={cx("badge")}>1º pick</span>}
+      </h3>
       <div className={cx("d-stage-wrap")} ref={stageRef}>
-        {shown ? <SpineStage key={shown} code={shown} className={cx("d-stage")} /> : <div className={cx("d-stage empty")}>{mine ? "Seus picks aparecem aqui" : "Picks do oponente"}</div>}
+        {shown ? (
+          <SpineStage key={shown} code={shown} className={cx("d-stage")} />
+        ) : (
+          <div className={cx("d-stage empty")}>{mine ? "Seus picks aparecem aqui" : "Picks do oponente"}</div>
+        )}
         {shown && <span className={cx("d-stage-name")}>{heroes.get(shown)?.name || shown}</span>}
       </div>
       <div className={cx("d-prebans")}>
         <span className={cx("muted small")}>Pré-bans</span>
         {Array.from({ length: s.prebanCount }, (_, i) => (
-          <span key={i} title={prebans[i] ? heroes.get(prebans[i])?.name || prebans[i] : "Pré-ban"} className={cx(`d-preban ${ph.phase === "preban" && ph.turn === side && i === prebans.length ? "active" : ""}`)}>
+          <span
+            key={i}
+            title={prebans[i] ? heroes.get(prebans[i])?.name || prebans[i] : "Pré-ban"}
+            className={cx(`d-preban ${ph.phase === "preban" && ph.turn === side && i === prebans.length ? "active" : ""}`)}
+          >
             <HeroIcon code={prebans[i]} size={30} dim />
             {prebans[i] && (
-              <Button size="icon" className={cx("tiny")} title="Remover" onClick={() => removeFrom({ type: "preban", side, code: prebans[i] })}>×</Button>
+              <Button
+                size="icon"
+                className={cx("tiny")}
+                title="Remover"
+                onClick={() => removeFrom({ type: "preban", side, code: prebans[i] })}
+              >
+                ×
+              </Button>
             )}
           </span>
         ))}
@@ -88,7 +117,10 @@ export function TeamColumn({ side, s, ph, heroes, removeFrom, contrib }: any) {
             active={i === nextIdx}
             onRemove={code ? () => removeFrom({ type: "pick", side, code }) : null}
             focused={code && code === shown}
-            onFocus={() => { if (code !== shown) showOff(code); setFocus(code); }}
+            onFocus={() => {
+              if (code !== shown) showOff(code);
+              setFocus(code);
+            }}
           />
         );
       })}

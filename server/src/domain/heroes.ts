@@ -24,16 +24,29 @@ export const ELEMENTS = {
   aether: { pt: "Éter", color: "#4fd1c5" },
 };
 export const CLASSES = {
-  warrior: "Guerreiro", knight: "Cavaleiro", assassin: "Assassino", ranger: "Arqueiro", mage: "Mago", manauser: "Espiritualista",
+  warrior: "Guerreiro",
+  knight: "Cavaleiro",
+  assassin: "Assassino",
+  ranger: "Arqueiro",
+  mage: "Mago",
+  manauser: "Espiritualista",
 };
 
-const cap = (s) => String(s).replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+const cap = (s) =>
+  String(s)
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 
 /** Lista de elementos para filtros/legendas: os conhecidos + qualquer novo que apareça nos dados. */
 export function elementList(seen = []) {
   const keys = [...Object.keys(ELEMENTS)];
   for (const e of seen) if (e && !keys.includes(e)) keys.push(e);
-  return keys.map((key) => ({ key, pt: ELEMENTS[key]?.pt || cap(key), color: ELEMENTS[key]?.color || "#9aa3b2", known: Boolean(ELEMENTS[key]) }));
+  return keys.map((key) => ({
+    key,
+    pt: ELEMENTS[key]?.pt || cap(key),
+    color: ELEMENTS[key]?.color || "#9aa3b2",
+    known: Boolean(ELEMENTS[key]),
+  }));
 }
 export function classList(seen = []) {
   const keys = [...Object.keys(CLASSES)];
@@ -43,8 +56,13 @@ export function classList(seen = []) {
 
 /** Slug do herói no E7GW ("Archdemon's Shadow" -> "archdemons-shadow"). */
 export const e7gwSlug = (name) =>
-  String(name || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’.]/g, "")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  String(name || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/['’.]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 
 /** Lista do EpicSevenBuilds -> [{code, name, namePt, element, cls, rarity, isNew}] (só os já anunciados com tipo). */
 export function parseTakinhaHeroes(list) {
@@ -58,8 +76,14 @@ export function parseTakinhaHeroes(list) {
       code,
       name,
       namePt: h.nome_pt && h.nome_pt !== name ? String(h.nome_pt) : null,
-      element: String(h.elemento || "").toLowerCase().trim() || null,
-      cls: String(h.classe || h.papel || "").toLowerCase().trim() || null,
+      element:
+        String(h.elemento || "")
+          .toLowerCase()
+          .trim() || null,
+      cls:
+        String(h.classe || h.papel || "")
+          .toLowerCase()
+          .trim() || null,
       rarity: Number(h.raridade) || null,
       isNew: Boolean(h.novo),
     });
@@ -69,8 +93,15 @@ export function parseTakinhaHeroes(list) {
 
 const num = (s) => Number(String(s).replace(/[^\d.]/g, ""));
 const STAT_LABELS = {
-  attack: "atk", health: "hp", defense: "def", speed: "spd", "crit chance": "chc", "crit damage": "chd",
-  effectiveness: "eff", "effect resist": "efr", "effect resistance": "efr",
+  attack: "atk",
+  health: "hp",
+  defense: "def",
+  speed: "spd",
+  "crit chance": "chc",
+  "crit damage": "chd",
+  effectiveness: "eff",
+  "effect resist": "efr",
+  "effect resistance": "efr",
 };
 /** Página do herói no E7GW: status base (Lv.60 ★6 desperto) da seção data-base-stats. */
 export function parseE7gwStats(html) {
@@ -79,7 +110,7 @@ export function parseE7gwStats(html) {
   const sec = html.slice(i, html.indexOf("</section>", i) + 1 || i + 4000);
   const base: Record<string, any> = {};
   const re = /<span[^>]*>\s*([^<]+?)\s*<\/span>\s*<b>\s*([^<]+?)\s*<\/b>/g;
-  for (let m; (m = re.exec(sec)); ) {
+  for (let m; (m = re.exec(sec));) {
     const k = STAT_LABELS[m[1].toLowerCase()];
     if (k) base[k] = num(m[2]);
   }
@@ -109,7 +140,8 @@ export function loadCatalog() {
   const heroes: Record<string, any> = {};
   for (const h of snap.heroes || []) heroes[h.code] = { ...h };
   // O Sync vale mais, mas não apaga status que só a cópia tem.
-  for (const h of Object.values(synced?.heroes || {})) heroes[h.code] = { ...heroes[h.code], ...h, base: h.base || heroes[h.code]?.base || null };
+  for (const h of Object.values(synced?.heroes || {}))
+    heroes[h.code] = { ...heroes[h.code], ...h, base: h.base || heroes[h.code]?.base || null };
   cache = { collected: synced?.collected || snap.collected || null, source: synced ? "sync" : "snapshot", heroes };
   return cache;
 }

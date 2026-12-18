@@ -4,11 +4,15 @@ import { AdminOnly, CurrentUser } from "../common/auth.js";
 import type { AuthUser } from "../common/user-state.service.js";
 import { AuthService } from "./auth.js";
 import { MetricsService } from "./metrics.js";
+import { UpdateUserDto } from "./dto/auth.dto.js";
 
 @AdminOnly()
 @Controller("api/admin")
 export class AdminController {
-  constructor(private readonly auth: AuthService, private readonly metrics: MetricsService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly metrics: MetricsService,
+  ) {}
 
   @Get("users")
   async users() {
@@ -16,7 +20,7 @@ export class AdminController {
   }
 
   @Patch("users/:key")
-  async update(@Param("key") key: string, @Body() body: any, @CurrentUser() me: AuthUser) {
+  async update(@Param("key") key: string, @Body() body: UpdateUserDto, @CurrentUser() me: AuthUser) {
     return { user: await this.auth.updateUser(key, { role: body?.role, disabled: body?.disabled }, me) };
   }
 

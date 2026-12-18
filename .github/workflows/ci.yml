@@ -38,7 +38,8 @@ jobs:
 
       - run: npm ci
       - run: npm run typecheck
-      # Lint do frontend: inclui a regra que proíbe estilo inline (ver docs/padroes.md).
+      # Formatação (Prettier) e lint dos dois lados; o do frontend proíbe estilo inline (ver docs/padroes.md).
+      - run: npm run format:check
       - run: npm run lint
       # O build vem antes dos testes: os testes de ponta a ponta sobem o backend compilado (server/dist).
       - run: npm run build

@@ -19,7 +19,8 @@ test("validação do cadastro", () => {
 
 test("e-mail: normaliza e recusa formato inválido", () => {
   assert.equal(normalizeEmail("  Ana@Exemplo.COM "), "ana@exemplo.com");
-  for (const bad of ["", "ana", "ana@", "ana@exemplo", "a b@exemplo.com", "@exemplo.com"]) assert.throws(() => normalizeEmail(bad), /inválido/);
+  for (const bad of ["", "ana", "ana@", "ana@exemplo", "a b@exemplo.com", "@exemplo.com"])
+    assert.throws(() => normalizeEmail(bad), /inválido/);
 });
 
 test("ADMIN_USERS vira chaves de usuário", () => {
@@ -32,7 +33,12 @@ test("draft concluído: resumo e chave iguais para o mesmo draft", () => {
   const rec = {
     phase: "result",
     winProb: 0.62,
-    state: { first: "me", prebans: { me: ["c1"], opp: ["c2"] }, picks: { me: ["c10", "c11", "c12", "c13", "c14"], opp: ["c20", "c21", "c22", "c23", "c24"] }, postban: { me: "c20", opp: "c10" } },
+    state: {
+      first: "me",
+      prebans: { me: ["c1"], opp: ["c2"] },
+      picks: { me: ["c10", "c11", "c12", "c13", "c14"], opp: ["c20", "c21", "c22", "c23", "c24"] },
+      postban: { me: "c20", opp: "c10" },
+    },
   };
   const s = draftSummary(rec, "s1");
   assert.equal(s.season, "s1");

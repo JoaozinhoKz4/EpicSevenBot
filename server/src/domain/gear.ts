@@ -5,60 +5,121 @@ export const STAT_IDX = Object.fromEntries(STATS.map((s, i) => [s, i]));
 export const SLOTS = ["weapon", "helmet", "armor", "necklace", "ring", "boots"];
 
 const SLOT_ALIASES = {
-  weapon: "weapon", helmet: "helmet", helm: "helmet", armor: "armor",
-  necklace: "necklace", neck: "necklace", ring: "ring", boots: "boots", boot: "boots",
+  weapon: "weapon",
+  helmet: "helmet",
+  helm: "helmet",
+  armor: "armor",
+  necklace: "necklace",
+  neck: "necklace",
+  ring: "ring",
+  boots: "boots",
+  boot: "boots",
 };
 
 // Nomes do Fribbels e nomes crus do jogo -> chave interna.
 const STAT_ALIASES = {
-  attack: "atk", att: "atk",
-  attackpercent: "atk_pct", att_rate: "atk_pct",
-  health: "hp", max_hp: "hp",
-  healthpercent: "hp_pct", max_hp_rate: "hp_pct",
-  defense: "def", def: "def",
-  defensepercent: "def_pct", def_rate: "def_pct",
+  attack: "atk",
+  att: "atk",
+  attackpercent: "atk_pct",
+  att_rate: "atk_pct",
+  health: "hp",
+  max_hp: "hp",
+  healthpercent: "hp_pct",
+  max_hp_rate: "hp_pct",
+  defense: "def",
+  def: "def",
+  defensepercent: "def_pct",
+  def_rate: "def_pct",
   speed: "spd",
-  criticalhitchancepercent: "chc", cri: "chc",
-  criticalhitdamagepercent: "chd", cri_dmg: "chd",
-  effectivenesspercent: "eff", acc: "eff",
-  effectresistancepercent: "efr", res: "efr",
+  criticalhitchancepercent: "chc",
+  cri: "chc",
+  criticalhitdamagepercent: "chd",
+  cri_dmg: "chd",
+  effectivenesspercent: "eff",
+  acc: "eff",
+  effectresistancepercent: "efr",
+  res: "efr",
 };
 const PERCENT_KEYS = new Set<any>(["atk_pct", "hp_pct", "def_pct", "chc", "chd", "eff", "efr"]);
 
 const SET_ALIASES = {
-  healthset: "health", set_max_hp: "health",
-  defenseset: "defense", set_def: "defense",
-  attackset: "attack", set_att: "attack",
-  speedset: "speed", set_speed: "speed",
-  criticalset: "critical", set_cri: "critical",
-  hitset: "hit", set_acc: "hit",
-  destructionset: "destruction", set_cri_dmg: "destruction",
-  lifestealset: "lifesteal", set_vampire: "lifesteal",
-  counterset: "counter", set_counter: "counter",
-  resistset: "resist", set_res: "resist",
-  unityset: "unity", set_coop: "unity",
-  rageset: "rage", set_rage: "rage",
-  immunityset: "immunity", set_immune: "immunity",
-  penetrationset: "penetration", set_penetrate: "penetration",
-  revengeset: "revenge", set_revenge: "revenge",
-  injuryset: "injury", set_scar: "injury",
-  protectionset: "protection", set_shield: "protection",
-  torrentset: "torrent", set_torrent: "torrent",
-  reversalset: "reversal", set_revenant: "reversal",
-  riposteset: "riposte", set_riposte: "riposte",
-  warfareset: "warfare", set_warfare: "warfare", set_opener: "warfare",
-  pursuitset: "pursuit", set_pursuit: "pursuit", set_chase: "pursuit",
-  weakeningset: "weakening", set_weakening: "weakening",
-  fervorset: "fervor", set_fervor: "fervor",
+  healthset: "health",
+  set_max_hp: "health",
+  defenseset: "defense",
+  set_def: "defense",
+  attackset: "attack",
+  set_att: "attack",
+  speedset: "speed",
+  set_speed: "speed",
+  criticalset: "critical",
+  set_cri: "critical",
+  hitset: "hit",
+  set_acc: "hit",
+  destructionset: "destruction",
+  set_cri_dmg: "destruction",
+  lifestealset: "lifesteal",
+  set_vampire: "lifesteal",
+  counterset: "counter",
+  set_counter: "counter",
+  resistset: "resist",
+  set_res: "resist",
+  unityset: "unity",
+  set_coop: "unity",
+  rageset: "rage",
+  set_rage: "rage",
+  immunityset: "immunity",
+  set_immune: "immunity",
+  penetrationset: "penetration",
+  set_penetrate: "penetration",
+  revengeset: "revenge",
+  set_revenge: "revenge",
+  injuryset: "injury",
+  set_scar: "injury",
+  protectionset: "protection",
+  set_shield: "protection",
+  torrentset: "torrent",
+  set_torrent: "torrent",
+  reversalset: "reversal",
+  set_revenant: "reversal",
+  riposteset: "riposte",
+  set_riposte: "riposte",
+  warfareset: "warfare",
+  set_warfare: "warfare",
+  set_opener: "warfare",
+  pursuitset: "pursuit",
+  set_pursuit: "pursuit",
+  set_chase: "pursuit",
+  weakeningset: "weakening",
+  set_weakening: "weakening",
+  fervorset: "fervor",
+  set_fervor: "fervor",
 };
 
-export const FOUR_PIECE = new Set<any>(["attack", "speed", "destruction", "lifesteal", "counter", "rage", "revenge",
-  "injury", "protection", "reversal", "riposte", "warfare", "weakening"]);
+export const FOUR_PIECE = new Set<any>([
+  "attack",
+  "speed",
+  "destruction",
+  "lifesteal",
+  "counter",
+  "rage",
+  "revenge",
+  "injury",
+  "protection",
+  "reversal",
+  "riposte",
+  "warfare",
+  "weakening",
+]);
 
 export const setNeed = (s) => (FOUR_PIECE.has(s) ? 4 : 2);
 
 const lookup = (table, v) => {
-  const r = table[String(v ?? "").trim().toLowerCase()];
+  const r =
+    table[
+      String(v ?? "")
+        .trim()
+        .toLowerCase()
+    ];
   if (!r) throw new Error(`desconhecido: ${v}`);
   return r;
 };
@@ -131,20 +192,28 @@ function parseItem(raw, idx, heroNames) {
     const rolls: Record<string, number> = {};
     for (const s of raw.substats || raw.subs || []) {
       let k;
-      try { k = normStat(s.type); } catch { continue; }
+      try {
+        k = normStat(s.type);
+      } catch {
+        continue;
+      }
       subs[k] = (subs[k] || 0) + normValue(k, s.value);
       if (Number(s.rolls) > 0) rolls[k] = (rolls[k] || 0) + Number(s.rolls);
     }
     return {
       id: String(raw.id ?? raw.ingameId ?? `i${idx}`),
-      slot, set,
+      slot,
+      set,
       level: Number(raw.level) || 0,
       enhance: Number(raw.enhance) || 0,
       rank: String(raw.rank || raw.grade || ""),
       main: { type: mainType, value: normValue(mainType, main.value) },
       subs,
       equippedBy: equippedBy(raw, heroNames),
-      equippedId: (() => { const id = raw.ingameEquippedId ?? raw.equippedById; return id == null || ["", "0", "undefined", "null"].includes(String(id)) ? null : String(id); })(),
+      equippedId: (() => {
+        const id = raw.ingameEquippedId ?? raw.equippedById;
+        return id == null || ["", "0", "undefined", "null"].includes(String(id)) ? null : String(id);
+      })(),
       locked: Boolean(raw.locked ?? raw.l ?? false),
       // Nome da peça (a reforja reconhece a arma da Gaveleet, que não pode ser reforjada) e rolls, se vierem.
       ...(raw.name ? { name: String(raw.name) } : {}),
@@ -168,7 +237,7 @@ export function itemStats(item) {
 /** Aceita o gear.txt do Fribbels/scanner, um save completo do Fribbels ou uma lista crua. */
 export function parseGear(text) {
   if (Buffer.isBuffer(text)) text = text.toString("utf8");
-  text = text.replace(/^﻿/, "");
+  text = text.replace(/^\uFEFF/, "");
   const data = JSON.parse(text);
   let raws = [];
   const heroNames: Record<string, any> = {};

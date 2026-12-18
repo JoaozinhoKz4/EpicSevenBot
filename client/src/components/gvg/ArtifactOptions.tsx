@@ -12,7 +12,9 @@ export function ArtifactOptions({ team, arts, chosen, setChosen }: any) {
         const opts = arts[h.code] || [];
         return (
           <div key={`${h.name}-${i}`} className={cx("g-artopt")}>
-            <div className={cx("g-artopt-head")}><HeroIcon code={h.code} size={26} /> <b>{h.name}</b></div>
+            <div className={cx("g-artopt-head")}>
+              <HeroIcon code={h.code} size={26} /> <b>{h.name}</b>
+            </div>
             {opts.length ? (
               <div className={cx("g-artopt-list")}>
                 {opts.map((o) => {
@@ -29,7 +31,9 @@ export function ArtifactOptions({ team, arts, chosen, setChosen }: any) {
                       <span className={cx("grow")}>
                         <span className={cx("g-artopt-name")}>{o.name}</span>
                         <span className={cx("muted small")}>
-                          {[o.gvg ? `GvG ×${o.gvg}` : null, o.samuh ? `Samuh ×${o.samuh}` : null, o.mine ? "★ seu" : null].filter(Boolean).join(" · ")}
+                          {[o.gvg ? `GvG ×${o.gvg}` : null, o.samuh ? `Samuh ×${o.samuh}` : null, o.mine ? "★ seu" : null]
+                            .filter(Boolean)
+                            .join(" · ")}
                           {ex ? ` · ex.: ${ex.spd ? `${ex.spd} vel.` : ""}${ex.sets?.length ? ` ${uniqSets(ex.sets)}` : ""}` : ""}
                         </span>
                       </span>

@@ -14,7 +14,9 @@ export class SharedBuilds1797320000000 implements MigrationInterface {
       CONSTRAINT "PK_shared_builds_id" PRIMARY KEY ("id")
     )`);
     await q.query(`CREATE INDEX "IDX_shared_builds_userId" ON "shared_builds" ("userId")`);
-    await q.query(`ALTER TABLE "shared_builds" ADD CONSTRAINT "FK_shared_builds_userId" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+    await q.query(
+      `ALTER TABLE "shared_builds" ADD CONSTRAINT "FK_shared_builds_userId" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+    );
   }
 
   public async down(q: QueryRunner): Promise<void> {

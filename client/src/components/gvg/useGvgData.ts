@@ -21,11 +21,21 @@ export function useGvgData() {
     if (s) setSync(s);
   }, []);
   // Recarrega o relatório (na abertura e quando o Sync termina).
-  const reload = useCallback(() => gvgApi.get().then(applyPayload).catch((e: any) => setError(e.message)), [applyPayload]);
+  const reload = useCallback(
+    () =>
+      gvgApi
+        .get()
+        .then(applyPayload)
+        .catch((e: any) => setError(e.message)),
+    [applyPayload],
+  );
 
   useEffect(() => {
     reload();
-    catalogApi.heroes().then(setAllHeroes).catch(() => {});
+    catalogApi
+      .heroes()
+      .then(setAllHeroes)
+      .catch(() => {});
   }, [reload]);
 
   // Enquanto o Sync roda, acompanha o progresso; ao terminar, recarrega os dados.
@@ -38,9 +48,14 @@ export function useGvgData() {
         if (!s.running) {
           clearInterval(t);
           reload();
-          catalogApi.meta().then(applyMeta).catch(() => {}); // tipos novos que o Sync trouxe
+          catalogApi
+            .meta()
+            .then(applyMeta)
+            .catch(() => {}); // tipos novos que o Sync trouxe
         }
-      } catch { /* tenta de novo */ }
+      } catch {
+        /* tenta de novo */
+      }
     }, 1500);
     return () => clearInterval(t);
   }, [sync?.running, reload]);
@@ -78,5 +93,18 @@ export function useGvgData() {
   }, [allHeroes, data]);
   const heroesByCode = useMemo(() => new Map(allHeroes.map((h) => [h.code, { code: h.code, name: h.name }])), [allHeroes]);
 
-  return { data, notes, setNotes, sync, error, startSync, lookup, lookingUp, lookupErr, clearLookupErr: () => setLookupErr(""), pickHeroes, heroesByCode };
+  return {
+    data,
+    notes,
+    setNotes,
+    sync,
+    error,
+    startSync,
+    lookup,
+    lookingUp,
+    lookupErr,
+    clearLookupErr: () => setLookupErr(""),
+    pickHeroes,
+    heroesByCode,
+  };
 }

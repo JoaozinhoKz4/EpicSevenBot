@@ -1,5 +1,3 @@
-
-
 /** Tamanho mínimo de senha nova: vem do servidor (/api/auth/me, PASSWORD_MIN) e começa no padrão dele. */
 export let PASSWORD_MIN = 8;
 

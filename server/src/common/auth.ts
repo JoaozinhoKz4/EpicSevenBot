@@ -1,7 +1,16 @@
 // Sessão, guarda de acesso e contexto da conta em cada requisição.
 import {
-  CallHandler, CanActivate, createParamDecorator, ExecutionContext, ForbiddenException, Injectable, Logger, NestInterceptor,
-  NestMiddleware, SetMetadata, UnauthorizedException,
+  CallHandler,
+  CanActivate,
+  createParamDecorator,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NestInterceptor,
+  NestMiddleware,
+  SetMetadata,
+  UnauthorizedException,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { InjectDataSource } from "@nestjs/typeorm";
@@ -26,7 +35,9 @@ export interface AppRequest extends Request {
 }
 
 /** Conta logada (ou null em rota pública). */
-export const CurrentUser = createParamDecorator((_d: unknown, ctx: ExecutionContext) => ctx.switchToHttp().getRequest<AppRequest>().user ?? null);
+export const CurrentUser = createParamDecorator(
+  (_d: unknown, ctx: ExecutionContext) => ctx.switchToHttp().getRequest<AppRequest>().user ?? null,
+);
 /** Estado da conta logada (bônus, gear, histórico...). */
 export const State = createParamDecorator((_d: unknown, ctx: ExecutionContext) => ctx.switchToHttp().getRequest<AppRequest>().userState);
 
@@ -41,7 +52,8 @@ export function readCookie(req: Request, name: string): string | null {
 const secure = () => (process.env.COOKIE_SECURE === "true" ? "; Secure" : "");
 export const setSessionCookie = (res: Response, token: string) =>
   res.setHeader("Set-Cookie", `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${secure()}`);
-export const clearSessionCookie = (res: Response) => res.setHeader("Set-Cookie", `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure()}`);
+export const clearSessionCookie = (res: Response) =>
+  res.setHeader("Set-Cookie", `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure()}`);
 
 export const roleOf = (key: string, role: string): "user" | "admin" => (envAdmins().has(key) || role === "admin" ? "admin" : "user");
 
@@ -49,7 +61,10 @@ export const roleOf = (key: string, role: string): "user" | "admin" => (envAdmin
 @Injectable()
 export class UserContextMiddleware implements NestMiddleware {
   private readonly log = new Logger("Auth");
-  constructor(@InjectDataSource() private readonly db: DataSource, private readonly states: UserStateService) {}
+  constructor(
+    @InjectDataSource() private readonly db: DataSource,
+    private readonly states: UserStateService,
+  ) {}
 
   async use(req: AppRequest, _res: Response, next: NextFunction) {
     req.user = null;
@@ -114,7 +129,13 @@ export class FlushInterceptor implements NestInterceptor {
     };
     return next.handle().pipe(
       mergeMap((value) => from(flush().then(() => value))),
-      catchError((err) => from(flush().catch(() => {}).then(() => Promise.reject(err)))),
+      catchError((err) =>
+        from(
+          flush()
+            .catch(() => {})
+            .then(() => Promise.reject(err)),
+        ),
+      ),
     );
   }
 }

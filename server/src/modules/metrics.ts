@@ -22,7 +22,9 @@ export class MetricsService {
   track(userId: string | null, kind: (typeof KINDS)[number], heroes: unknown[]) {
     const list = [...new Set((heroes || []).filter(okCode))] as string[];
     if (!list.length) return;
-    this.db.getRepository(UsageEvent).insert(list.map((hero) => ({ userId, kind, hero })))
+    this.db
+      .getRepository(UsageEvent)
+      .insert(list.map((hero) => ({ userId, kind, hero })))
       .catch((e) => this.log.error(`Não consegui gravar a métrica: ${e.message}`));
   }
 
@@ -31,18 +33,45 @@ export class MetricsService {
     const ev = this.db.getRepository(UsageEvent).createQueryBuilder("e");
     if (since) ev.where("e.createdAt >= :since", { since });
     const [rows, totals, accounts] = await Promise.all([
-      ev.clone().select("e.hero", "hero").addSelect("e.kind", "kind").addSelect("count(*)::int", "n").addSelect('count(DISTINCT e."userId")::int', "users")
-        .groupBy("e.hero").addGroupBy("e.kind").getRawMany(),
+      ev
+        .clone()
+        .select("e.hero", "hero")
+        .addSelect("e.kind", "kind")
+        .addSelect("count(*)::int", "n")
+        .addSelect('count(DISTINCT e."userId")::int', "users")
+        .groupBy("e.hero")
+        .addGroupBy("e.kind")
+        .getRawMany(),
       ev.clone().select("count(*)::int", "events").addSelect('count(DISTINCT e."userId")::int', "users").getRawOne(),
-      this.db.getRepository(UserHero).createQueryBuilder("h")
-        .select("h.code", "code").addSelect("count(*)::int", "owned").addSelect("count(*) FILTER (WHERE h.built)::int", "built")
-        .groupBy("h.code").getRawMany(),
+      this.db
+        .getRepository(UserHero)
+        .createQueryBuilder("h")
+        .select("h.code", "code")
+        .addSelect("count(*)::int", "owned")
+        .addSelect("count(*) FILTER (WHERE h.built)::int", "built")
+        .groupBy("h.code")
+        .getRawMany(),
     ]);
-    const accountsTotal = await this.db.getRepository(UserHero).createQueryBuilder("h").select('count(DISTINCT h."userId")::int', "n").getRawOne();
+    const accountsTotal = await this.db
+      .getRepository(UserHero)
+      .createQueryBuilder("h")
+      .select('count(DISTINCT h."userId")::int', "n")
+      .getRawOne();
 
     const heroes = new Map<string, any>();
     const get = (code: string) => {
-      if (!heroes.has(code)) heroes.set(code, { code, name: heroName(code), build: 0, pick: 0, team: 0, defense: 0, accountsBuilt: 0, accountsOwned: 0, users: 0 });
+      if (!heroes.has(code))
+        heroes.set(code, {
+          code,
+          name: heroName(code),
+          build: 0,
+          pick: 0,
+          team: 0,
+          defense: 0,
+          accountsBuilt: 0,
+          accountsOwned: 0,
+          users: 0,
+        });
       return heroes.get(code);
     };
     for (const r of rows) {
@@ -52,7 +81,11 @@ export class MetricsService {
     }
     for (const a of accounts) Object.assign(get(a.code), { accountsOwned: a.owned, accountsBuilt: a.built });
     const list = [...heroes.values()].map((h) => ({ ...h, uses: h.build + h.pick + h.team + h.defense }));
-    const top = (key: string) => list.filter((h) => h[key] > 0).sort((a, b) => b[key] - a[key] || a.name.localeCompare(b.name)).slice(0, 15);
+    const top = (key: string) =>
+      list
+        .filter((h) => h[key] > 0)
+        .sort((a, b) => b[key] - a[key] || a.name.localeCompare(b.name))
+        .slice(0, 15);
     return {
       days,
       since: since?.toISOString() || null,

@@ -107,14 +107,21 @@ export function skillDamage(skill: SkillData, stats: DamageStats, sets: { set: s
   const leftDef = (1 - (skill.penetration || 0)) * (1 - (mods.penSet && singleTarget ? 0.15 : 0));
   const defFactor = 1 / ((def * Math.max(0, leftDef)) / 300 + 1);
   const scaling = stats.atk * (skill.rate || 0) + stats.hp * (skill.selfHpScaling || 0) + stats.def * (skill.selfDefScaling || 0);
-  const hit = scaling * DAMAGE_CONSTANT * (skill.pow || 1)
-    * (1 + stats.spd * (skill.selfSpdScaling || 0))
-    * (1 + (skill.increasedValue || 0))
-    * mods.dmg
-    * (target.elementalAdvantage ? 1.1 : 1);
+  const hit =
+    scaling *
+    DAMAGE_CONSTANT *
+    (skill.pow || 1) *
+    (1 + stats.spd * (skill.selfSpdScaling || 0)) *
+    (1 + (skill.increasedValue || 0)) *
+    mods.dmg *
+    (target.elementalAdvantage ? 1.1 : 1);
   // Dano extra (golpe adicional que escala com um status): o Fribbels usa 70% de penetração nele.
-  const extra = ((skill.extraSelfAtkScaling || 0) * stats.atk + (skill.extraSelfDefScaling || 0) * stats.def + (skill.extraSelfHpScaling || 0) * stats.hp)
-    * DAMAGE_CONSTANT / ((def * 0.3) / 300 + 1);
+  const extra =
+    (((skill.extraSelfAtkScaling || 0) * stats.atk +
+      (skill.extraSelfDefScaling || 0) * stats.def +
+      (skill.extraSelfHpScaling || 0) * stats.hp) *
+      DAMAGE_CONSTANT) /
+    ((def * 0.3) / 300 + 1);
   const critMult = (Math.min(MAX_CRIT_DAMAGE, stats.chd) + 100 * (skill.cdmgIncrease || 0)) / 100;
   const normal = hit * defFactor + extra;
   const crit = hit * defFactor * critMult + extra;

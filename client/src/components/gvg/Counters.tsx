@@ -18,18 +18,31 @@ export function CounterRow({ c, d, owned, arts, kits, notes, open, onToggle, pic
   const mu = useMemo(() => analyzeMatchup(c.heroes, d.heroes, kits || {}), [c.heroes, d.heroes, kits]);
   return (
     <div className={cx(`g-counter-wrap ${open ? "open" : ""}`)}>
-      <Button className={cx(`g-counter ${can ? "can" : ""}`)} onClick={onToggle} title={open ? "Fechar" : "Ver quem countera quem, artefatos e notas"}>
+      <Button
+        className={cx(`g-counter ${can ? "can" : ""}`)}
+        onClick={onToggle}
+        title={open ? "Fechar" : "Ver quem countera quem, artefatos e notas"}
+      >
         <Team team={c.heroes} owned={owned} size={36} names arts={arts} />
-        <span className={cx("g-wl")} title="Vitórias – derrotas do ataque">{fmtInt(c.w)}–{fmtInt(c.l)}</span>
+        <span className={cx("g-wl")} title="Vitórias – derrotas do ataque">
+          {fmtInt(c.w)}–{fmtInt(c.l)}
+        </span>
         <RateBar rate={c.rate} battles={c.battles} />
         <span className={cx("g-counter-side")}>
           <Have team={c.heroes} owned={owned} />
           {!mu.empty && (
-            <span className={cx("g-tag mu")} title={`Pelo kit: ${mu.counters.length} counter(s) do seu time, ${mu.threats.length} ameaça(s) da defesa`}>
+            <span
+              className={cx("g-tag mu")}
+              title={`Pelo kit: ${mu.counters.length} counter(s) do seu time, ${mu.threats.length} ameaça(s) da defesa`}
+            >
               <span className={cx("good")}>✔{mu.counters.length}</span> <span className={cx("bad")}>⚠{mu.threats.length}</span>
             </span>
           )}
-          {mine.length > 0 && <span className={cx("g-tag note")} title={`Suas notas: ${wins} vitória(s), ${losses} derrota(s)`}>📝 {mine.length}</span>}
+          {mine.length > 0 && (
+            <span className={cx("g-tag note")} title={`Suas notas: ${wins} vitória(s), ${losses} derrota(s)`}>
+              📝 {mine.length}
+            </span>
+          )}
           <span className={cx("g-caret")}>{open ? "▴" : "▾"}</span>
         </span>
       </Button>
@@ -55,12 +68,24 @@ export function CounterTable({ d, counters, owned, onlyMine, ...rest }: any) {
   useEffect(() => setOpen(null), [d.id]);
   const list = onlyMine && owned.size ? counters.filter((c) => haveCount(c.heroes, owned) === 3) : counters;
   if (!list.length) {
-    return <p className={cx("muted small")}>{onlyMine && counters.length ? "Nenhum desses times dá para montar com a sua conta." : "Sem placar registrado."}</p>;
+    return (
+      <p className={cx("muted small")}>
+        {onlyMine && counters.length ? "Nenhum desses times dá para montar com a sua conta." : "Sem placar registrado."}
+      </p>
+    );
   }
   return (
     <div className={cx("g-counters")}>
       {list.map((c) => (
-        <CounterRow key={c.key} c={c} d={d} owned={owned} open={open === c.key} onToggle={() => setOpen(open === c.key ? null : c.key)} {...rest} />
+        <CounterRow
+          key={c.key}
+          c={c}
+          d={d}
+          owned={owned}
+          open={open === c.key}
+          onToggle={() => setOpen(open === c.key ? null : c.key)}
+          {...rest}
+        />
       ))}
     </div>
   );
@@ -78,10 +103,21 @@ export function CommunityCard({ c, owned, arts, defense, kits }: any) {
                 <span className={cx("g-load-txt")}>
                   <b>{l.name}</b>
                   <span className={cx("muted small")}>
-                    {[l.position ? POS_PT[l.position] || l.position : null, l.spd ? `${l.spd} vel.` : null, l.sets?.length ? uniqSets(l.sets) : null].filter(Boolean).join(" · ")}
+                    {[
+                      l.position ? POS_PT[l.position] || l.position : null,
+                      l.spd ? `${l.spd} vel.` : null,
+                      l.sets?.length ? uniqSets(l.sets) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </span>
                 </span>
-                {l.artifact && <ArtChip opt={(arts[l.code] || []).find((o) => o.name === l.artifact.name) || { name: l.artifact.name, code: l.artifact.code }} level={l.artifact.level} />}
+                {l.artifact && (
+                  <ArtChip
+                    opt={(arts[l.code] || []).find((o) => o.name === l.artifact.name) || { name: l.artifact.name, code: l.artifact.code }}
+                    level={l.artifact.level}
+                  />
+                )}
               </div>
             ))}
           </div>
@@ -92,7 +128,9 @@ export function CommunityCard({ c, owned, arts, defense, kits }: any) {
         <Have team={c.heroes} owned={owned} />
       </div>
       {c.tip && <p>{c.tip}</p>}
-      {(c.author || c.date) && <p className={cx("muted small g-by")}>{[c.author, c.date ? fmtDay(c.date) : null].filter(Boolean).join(" · ")}</p>}
+      {(c.author || c.date) && (
+        <p className={cx("muted small g-by")}>{[c.author, c.date ? fmtDay(c.date) : null].filter(Boolean).join(" · ")}</p>
+      )}
       {defense && <MatchupToggle attack={c.heroes} defense={defense} kits={kits} />}
     </div>
   );

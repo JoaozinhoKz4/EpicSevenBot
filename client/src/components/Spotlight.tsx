@@ -27,7 +27,13 @@ export function spotlight(code: string, { name = "", target = null }: { name?: s
 }
 
 function useCurrent() {
-  return useSyncExternalStore((fn) => { listeners.add(fn); return () => listeners.delete(fn); }, () => current);
+  return useSyncExternalStore(
+    (fn) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    () => current,
+  );
 }
 
 function resolveTarget(t) {
@@ -55,18 +61,28 @@ export function SpotlightLayer() {
 
   useEffect(() => {
     if (!cur) return undefined;
-    if (paused) { current = null; emit(); return undefined; }
+    if (paused) {
+      current = null;
+      emit();
+      return undefined;
+    }
     setPhase("in");
     let anim: any = null;
     let hidden: any = null;
     const finish = () => {
       if (hidden) hidden.style.visibility = "";
-      if (current?.id === cur.id) { current = null; emit(); }
+      if (current?.id === cur.id) {
+        current = null;
+        emit();
+      }
     };
     const fly = () => {
       const el = card.current;
       const tgt = resolveTarget(cur.target);
-      if (!el || !tgt) { finish(); return; }
+      if (!el || !tgt) {
+        finish();
+        return;
+      }
       setPhase("fly");
       const from = el.getBoundingClientRect();
       const to = tgt.getBoundingClientRect();
@@ -75,16 +91,28 @@ export function SpotlightLayer() {
       const dy = to.top + to.height / 2 - (from.top + from.height / 2);
       backdrop.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FLY_MS, fill: "forwards", easing: "ease-in" });
       anim = el.animate(
-        [{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0.9 }],
+        [
+          { transform: "translate(0,0) scale(1)", opacity: 1 },
+          { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0.9 },
+        ],
         { duration: FLY_MS, easing: "cubic-bezier(.55,.05,.35,1)", fill: "forwards" },
       );
       anim.onfinish = finish;
     };
     // O palco de destino fica escondido até o destaque pousar nele.
     const tgt = resolveTarget(cur.target);
-    if (tgt) { hidden = tgt; tgt.style.visibility = "hidden"; }
+    if (tgt) {
+      hidden = tgt;
+      tgt.style.visibility = "hidden";
+    }
     const t = setTimeout(fly, HOLD_MS);
-    const skip = (e) => { if (e.type === "click" || e.key === "Escape") { clearTimeout(t); anim?.cancel(); finish(); } };
+    const skip = (e) => {
+      if (e.type === "click" || e.key === "Escape") {
+        clearTimeout(t);
+        anim?.cancel();
+        finish();
+      }
+    };
     window.addEventListener("keydown", skip);
     const bd = backdrop.current;
     bd?.addEventListener("click", skip);
@@ -101,7 +129,14 @@ export function SpotlightLayer() {
   return (
     <div className={cx("spot")} aria-hidden="true">
       <div ref={backdrop} className={cx("spot-backdrop")} />
-      <div ref={card} className={cx(`spot-card ${phase}`)} onClick={() => { current = null; emit(); }}>
+      <div
+        ref={card}
+        className={cx(`spot-card ${phase}`)}
+        onClick={() => {
+          current = null;
+          emit();
+        }}
+      >
         <SpineStage key={cur.id} code={cur.code} className={cx("spot-stage")} />
         {cur.name && <span className={cx("spot-name")}>{cur.name}</span>}
       </div>

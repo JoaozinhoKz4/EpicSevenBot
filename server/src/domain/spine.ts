@@ -40,7 +40,9 @@ async function loadManifest() {
     const raw = JSON.parse(fs.readFileSync(MANIFEST_FILE, "utf8"));
     manifest = { raw, loadedAt: Date.now() };
     return manifest;
-  })().finally(() => { manifestLoad = null; });
+  })().finally(() => {
+    manifestLoad = null;
+  });
   return manifestLoad;
 }
 

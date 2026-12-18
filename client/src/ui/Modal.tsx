@@ -22,7 +22,10 @@ export function Modal({ open, onOpenChange, title, description, children, footer
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className={styles.overlay} />
-        <Dialog.Content className={clsx(styles.content, styles[size], className)}{...(description ? {} : { "aria-describedby": undefined })}>
+        <Dialog.Content
+          className={clsx(styles.content, styles[size], className)}
+          {...(description ? {} : { "aria-describedby": undefined })}
+        >
           <header className={styles.head}>
             <Dialog.Title className={styles.title}>{title}</Dialog.Title>
             <Dialog.Close className={styles.close} aria-label="Fechar">

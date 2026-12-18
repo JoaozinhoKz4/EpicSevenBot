@@ -6,7 +6,15 @@ import { diffPieces } from "../src/domain/compare.js";
 import { parseGear } from "../src/domain/gear.js";
 import { gearScore, suggestUpgrades } from "../src/domain/upgrade.js";
 
-const piece = (slot: string, set: string, main: string, subs: Record<string, number>, id = slot) => ({ id, slot, set, level: 90, enhance: 15, main: { type: main, value: 1 }, subs });
+const piece = (slot: string, set: string, main: string, subs: Record<string, number>, id = slot) => ({
+  id,
+  slot,
+  set,
+  level: 90,
+  enhance: 15,
+  main: { type: main, value: 1 },
+  subs,
+});
 
 test("comparar: diferença de set, principal e subs peça a peça", () => {
   const mine = [piece("weapon", "speed", "atk", { spd: 10, chc: 8 }), piece("boots", "speed", "spd", { atk_pct: 10 }, "b1")];
@@ -44,9 +52,22 @@ test("upgrade: sugestões no gear de teste", () => {
 test("compartilhar: o link guarda só os campos da build", async () => {
   const { sanitizeBuild } = await import("../src/domain/share.js");
   const b = sanitizeBuild({
-    hero: { code: "c1144", name: "Herói" }, stats: { atk: 3000.123, hp: "x" }, sets: [{ set: "speed", count: 1 }],
+    hero: { code: "c1144", name: "Herói" },
+    stats: { atk: 3000.123, hp: "x" },
+    sets: [{ set: "speed", count: 1 }],
     damage: { S1: { normal: 10, crit: 20, expected: 15, targets: 1 }, hack: { expected: 1 } },
-    items: [{ id: "segredo", slot: "weapon", set: "speed", level: 90, enhance: 15, main: { type: "atk", value: 525 }, subs: { spd: 4 }, equippedBy: "Outro" }],
+    items: [
+      {
+        id: "segredo",
+        slot: "weapon",
+        set: "speed",
+        level: 90,
+        enhance: 15,
+        main: { type: "atk", value: 525 },
+        subs: { spd: 4 },
+        equippedBy: "Outro",
+      },
+    ],
     owner: "não deve ir",
   });
   assert.equal(b.stats.atk, 3000.1);

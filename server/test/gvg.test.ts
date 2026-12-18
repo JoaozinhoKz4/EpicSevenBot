@@ -20,7 +20,10 @@ test("GvG: ids das defesas não se repetem", () => {
 
 test("GvG: artefatos vêm das soluções do E7GW e do Samuh", () => {
   const g = loadGvg();
-  const lisette = Object.values(loadGvg().defenses).flatMap((d) => d.community).flatMap((c) => c.loadout).find((l) => l.name === "Mei Lin");
+  const lisette = Object.values(loadGvg().defenses)
+    .flatMap((d) => d.community)
+    .flatMap((c) => c.loadout)
+    .find((l) => l.name === "Mei Lin");
   assert.ok(lisette?.code);
   assert.ok(g.artifacts[lisette.code].some((a) => a.name === "Flame Dragon's Jewel" && a.gvg > 0));
 });
@@ -31,7 +34,14 @@ const DEF_HTML = `<table><tr data-def-team="Lisette|Aubade Ludwig|Midnight Gala 
 test("E7GW: lê o top 50 e as outras defesas", () => {
   const d = parseDefenses(DEF_HTML, new Date("2026-12-08T00:00:00Z"));
   assert.equal(d.report, "2026-12-06");
-  assert.deepEqual(d.top[0], { rank: 1, heroes: ["Lisette", "Aubade Ludwig", "Midnight Gala Lilias"], battles: 17034, holds: 1183, losses: 15851, holdPct: 6.94 });
+  assert.deepEqual(d.top[0], {
+    rank: 1,
+    heroes: ["Lisette", "Aubade Ludwig", "Midnight Gala Lilias"],
+    battles: 17034,
+    holds: 1183,
+    losses: 15851,
+    holdPct: 6.94,
+  });
   assert.deepEqual(d.others[0], { heroes: ["Harsetti", "Notos", "Setsuka"], teams: 10, solutionBattles: 2466, bestRate: 1 });
 });
 
@@ -51,11 +61,24 @@ test("E7GW: lê placar, soluções da comunidade e artefatos", () => {
   assert.equal(b.tip, "Make sure diene is faster & tanky.");
   assert.equal(b.author, "HalfHazardous");
   assert.equal(b.date, "2026-11-11");
-  assert.deepEqual(b.loadout[0], { name: "Shepherd of the Dark Diene", position: "Front", artifact: { code: "efm03", name: "Tagehel's Ancient Book", level: 30 }, spd: 232, sets: ["Speed"] });
+  assert.deepEqual(b.loadout[0], {
+    name: "Shepherd of the Dark Diene",
+    position: "Front",
+    artifact: { code: "efm03", name: "Tagehel's Ancient Book", level: 30 },
+    spd: 232,
+    sets: ["Speed"],
+  });
 });
 
 test("EpicSevenBuilds: relatos sem a nota automática", () => {
-  const t = parseTakinha({ defesas: [{ heroes: ["A", "B", "C"], counters: [{ heroes: ["D", "E", "F"], wins: 2, losses: 1, notes: "Comp registrada automaticamente por Web Feedback." }] }] });
+  const t = parseTakinha({
+    defesas: [
+      {
+        heroes: ["A", "B", "C"],
+        counters: [{ heroes: ["D", "E", "F"], wins: 2, losses: 1, notes: "Comp registrada automaticamente por Web Feedback." }],
+      },
+    ],
+  });
   assert.deepEqual(t, [{ heroes: ["A", "B", "C"], reports: [{ heroes: ["D", "E", "F"], w: 2, l: 1, notes: "" }] }]);
   assert.equal(isoDay("Jan 2", new Date("2026-12-08")), "2026-01-02");
 });
@@ -64,7 +87,14 @@ test("kit: extrai marcadores das skills", async () => {
   const { extractKit } = await import("../src/domain/gvg/kit.js");
   const k = extractKit([
     { indice: 1, nome: "Golpe", buff: [], debuff: [{ id: "stic_stun", nome: "Atordoar" }], efeitos: [], texto: "" },
-    { indice: 2, nome: "Bênção", buff: [{ id: "stic_protect", nome: "Barreira" }], debuff: [], efeitos: [{ id: "cmn_revive" }], texto: "Contra-ataca quando um aliado é atingido." },
+    {
+      indice: 2,
+      nome: "Bênção",
+      buff: [{ id: "stic_protect", nome: "Barreira" }],
+      debuff: [],
+      efeitos: [{ id: "cmn_revive" }],
+      texto: "Contra-ataca quando um aliado é atingido.",
+    },
   ]);
   assert.deepEqual(k.tags.stun, [1]);
   assert.deepEqual(k.tags.revive, [2]);
@@ -80,7 +110,17 @@ test("matchup: counters, ameaças e mate primeiro", async () => {
     d1: { tags: { immunity: [2], revive: [3] } },
     d2: { tags: { stun: [1], dispel: [3] } },
   };
-  const m = analyzeMatchup([{ code: "a1", name: "A1" }, { code: "a2", name: "A2" }], [{ code: "d1", name: "D1" }, { code: "d2", name: "D2" }], kits);
+  const m = analyzeMatchup(
+    [
+      { code: "a1", name: "A1" },
+      { code: "a2", name: "A2" },
+    ],
+    [
+      { code: "d1", name: "D1" },
+      { code: "d2", name: "D2" },
+    ],
+    kits,
+  );
   assert.ok(m.counters.some((c) => c.a.includes("a1") && c.d.includes("d1") && /dissipa/.test(c.text)));
   assert.ok(m.counters.some((c) => /Extinção/.test(c.text)));
   assert.ok(m.counters.some((c) => /segura/.test(c.text) && c.d.includes("d2")));

@@ -3,7 +3,11 @@ import crypto from "node:crypto";
 
 /** Chave do draft (mesmos pré-bans, picks e pós-bans = mesmo draft). */
 export const draftKey = (state) =>
-  crypto.createHash("sha1").update(JSON.stringify([state.first, state.prebans, state.picks, state.postban])).digest("hex").slice(0, 16);
+  crypto
+    .createHash("sha1")
+    .update(JSON.stringify([state.first, state.prebans, state.picks, state.postban]))
+    .digest("hex")
+    .slice(0, 16);
 
 /** Resumo para salvar a partir da resposta do recommend; null se o draft ainda não acabou. */
 export function draftSummary(rec, season) {
@@ -51,7 +55,10 @@ export function manualDraft(body) {
     oppFinal: opp.filter((c) => c !== pbMe),
     winProb: null,
     result,
-    note: String(body?.note || "").trim().slice(0, 1000) || null,
+    note:
+      String(body?.note || "")
+        .trim()
+        .slice(0, 1000) || null,
   };
 }
 
@@ -92,7 +99,10 @@ export function draftStats(drafts) {
     }
     for (const code of d.picks?.me || []) {
       const h = bump(heroes, code);
-      if (d.postban?.opp === code) { h.postbanned++; continue; }
+      if (d.postban?.opp === code) {
+        h.postbanned++;
+        continue;
+      }
       h.games++;
       if (d.result === "win") h.wins++;
       else if (d.result === "loss") h.losses++;

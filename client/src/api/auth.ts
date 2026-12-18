@@ -10,7 +10,8 @@ export const authApi = {
   account: () => http.get<AccountInfo>("/api/auth/account"),
   changePassword: (current: string, password: string) => http.post<Json>("/api/auth/password", { current, password }),
   /** Rotas de e-mail e recuperação: o corpo varia por passo, então recebem o objeto pronto. */
-  post: (path: "email" | "email/confirm" | "email/remove" | "email/resend" | string, body: unknown) => http.post<Json>(`/api/auth/${path}`, body),
+  post: (path: "email" | "email/confirm" | "email/remove" | "email/resend" | string, body: unknown) =>
+    http.post<Json>(`/api/auth/${path}`, body),
   resetCheck: (token: string) => http.post<Json>("/api/auth/reset/check", { token }),
   reset: (token: string, password: string) => http.post<Json>("/api/auth/reset", { token, password }),
   recoverStart: (name: string) => http.post<Json>("/api/auth/recover/start", { name }),

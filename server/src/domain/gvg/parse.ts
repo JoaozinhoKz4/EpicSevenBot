@@ -7,9 +7,16 @@ export const decode = (s) =>
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/&([a-z]+);/gi, (m, k) => ENT[k.toLowerCase()] ?? m);
-const text = (html) => decode(String(html).replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
+const text = (html) =>
+  decode(String(html).replace(/<[^>]*>/g, " "))
+    .replace(/\s+/g, " ")
+    .trim();
 const num = (s) => Number(String(s).replace(/[^\d.]/g, ""));
-const team = (attr) => decode(attr).split("|").map((s) => s.trim()).filter(Boolean);
+const team = (attr) =>
+  decode(attr)
+    .split("|")
+    .map((s) => s.trim())
+    .filter(Boolean);
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 
 /** "Dec 6" ou "Dec 3, 2026" -> "2026-12-06". Sem ano, usa o ano de `now` (ou o anterior se cair no futuro). */
@@ -36,19 +43,23 @@ export function parseDefenses(html, now?) {
   const cut = html.search(/Other tracked defenses/i);
   const topHtml = cut > 0 ? html.slice(0, cut) : html;
   const restHtml = cut > 0 ? html.slice(cut) : "";
-  const top = rowsOf(topHtml, "data-def-team").map(({ team, body }) => {
-    const c = cells(body);
-    const nums = c.filter((x) => /^[\d,]+$/.test(x.text)).map((x) => num(x.text));
-    const hold = c.find((x) => /data-v=/.test(x.attrs) && /%/.test(x.text));
-    // Colunas: # | defesa | lutas | vitórias | derrotas | % segurou | soluções
-    return { rank: nums[0], heroes: team, battles: nums[1], holds: nums[2], losses: nums[3], holdPct: hold ? num(hold.text) : null };
-  }).filter((d) => d.heroes.length === 3 && d.rank && d.battles);
-  const others = rowsOf(restHtml, "data-def-team").map(({ team, body }) => {
-    const c = cells(body).map((x) => x.text);
-    // Colunas: defesa | times | batalhas dos ataques | melhor % | link
-    const nums = c.filter((t) => /^[\d,.]+%?$/.test(t));
-    return { heroes: team, teams: num(nums[0] ?? 0), solutionBattles: num(nums[1] ?? 0), bestRate: nums[2] ? num(nums[2]) / 100 : null };
-  }).filter((d) => d.heroes.length === 3);
+  const top = rowsOf(topHtml, "data-def-team")
+    .map(({ team, body }) => {
+      const c = cells(body);
+      const nums = c.filter((x) => /^[\d,]+$/.test(x.text)).map((x) => num(x.text));
+      const hold = c.find((x) => /data-v=/.test(x.attrs) && /%/.test(x.text));
+      // Colunas: # | defesa | lutas | vitórias | derrotas | % segurou | soluções
+      return { rank: nums[0], heroes: team, battles: nums[1], holds: nums[2], losses: nums[3], holdPct: hold ? num(hold.text) : null };
+    })
+    .filter((d) => d.heroes.length === 3 && d.rank && d.battles);
+  const others = rowsOf(restHtml, "data-def-team")
+    .map(({ team, body }) => {
+      const c = cells(body).map((x) => x.text);
+      // Colunas: defesa | times | batalhas dos ataques | melhor % | link
+      const nums = c.filter((t) => /^[\d,.]+%?$/.test(t));
+      return { heroes: team, teams: num(nums[0] ?? 0), solutionBattles: num(nums[1] ?? 0), bestRate: nums[2] ? num(nums[2]) / 100 : null };
+    })
+    .filter((d) => d.heroes.length === 3);
   const rep = /Stats from the ([A-Za-z]{3,9}\.? \d{1,2}(?:, \d{4})?) top-50 report/i.exec(html);
   return { report: rep ? isoDay(rep[1], now) : null, top, others };
 }
@@ -98,12 +109,16 @@ function parseBuild(id, teamAttr, html) {
 export function parseCounters(html, now?) {
   const commIdx = html.search(/data-tab-panel="community"/);
   const dataHtml = commIdx > 0 ? html.slice(0, commIdx) : html;
-  const counters = rowsOf(dataHtml, "data-filter-team").map(({ team, body }) => {
-    const c = cells(body).filter((x) => /^[\d,]+$/.test(x.text)).map((x) => num(x.text));
-    // Colunas: # | time | lutas | vitórias | derrotas | %
-    const [, battles, w, l] = c;
-    return { heroes: team, w: w ?? 0, l: l ?? Math.max(0, (battles ?? 0) - (w ?? 0)) };
-  }).filter((c) => c.heroes.length === 3 && c.w + c.l > 0);
+  const counters = rowsOf(dataHtml, "data-filter-team")
+    .map(({ team, body }) => {
+      const c = cells(body)
+        .filter((x) => /^[\d,]+$/.test(x.text))
+        .map((x) => num(x.text));
+      // Colunas: # | time | lutas | vitórias | derrotas | %
+      const [, battles, w, l] = c;
+      return { heroes: team, w: w ?? 0, l: l ?? Math.max(0, (battles ?? 0) - (w ?? 0)) };
+    })
+    .filter((c) => c.heroes.length === 3 && c.w + c.l > 0);
   const community = [];
   if (commIdx > 0) {
     const comm = html.slice(commIdx);
