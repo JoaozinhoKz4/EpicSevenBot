@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Metrics } from "./Metrics";
 import { Users } from "./Users";
@@ -9,7 +8,9 @@ const cx = bindStyles(styles);
 
 export default function AdminTab({ active, user }: any) {
   const [seen, setSeen] = useState(false);
-  useEffect(() => { if (active) setSeen(true); }, [active]);
+  useEffect(() => {
+    if (active) setSeen(true);
+  }, [active]);
   if (!seen) return null; // só carrega quando a aba é aberta
   return (
     <>

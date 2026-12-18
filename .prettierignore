@@ -1,0 +1,9 @@
+# Gerados, dados e terceiros: fora do Prettier.
+node_modules
+dist
+data
+backups
+client/public
+package-lock.json
+*.md
+**/*snapshot*.json

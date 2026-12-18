@@ -1,39 +1,122 @@
 /* Layout de tela cheia: o app tem a altura da janela e nunca rola a página inteira.
    Cada aba (.view) tem o próprio scroll; em telas largas, cada painel (.pane) rola sozinho. */
-html, body, #root { height: 100%; }
-body { overflow: hidden; }
-.app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
-.app > header { flex: none; padding-top: 12px; padding-bottom: 12px; }
-.view { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scroll-behavior: smooth; }
-.view[hidden] { display: none !important; }
-.view > main { padding-bottom: 32px; }
-.pane { overscroll-behavior: contain; }
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  overflow: hidden;
+}
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.app > header {
+  flex: none;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.view {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+}
+.view[hidden] {
+  display: none !important;
+}
+.view > main {
+  padding-bottom: 32px;
+}
+.pane {
+  overscroll-behavior: contain;
+}
 
 /* Barras de rolagem discretas no tema escuro */
-* { scrollbar-width: thin; scrollbar-color: #3a4152 transparent; }
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #3a4152; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
-::-webkit-scrollbar-thumb:hover { background: #4d566c; background-clip: padding-box; border: 2px solid transparent; }
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a4152 transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #3a4152;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #4d566c;
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
 
 /* -------- Modo "cabe na tela": janelas largas e altas o bastante -------- */
 @media (min-width: 1100px) and (min-height: 600px) {
-  .view.fit { display: flex; flex-direction: column; overflow: hidden; }
-  .view.fit > .tab-sub, .view.fit > main > .tab-sub { flex: none; margin-top: 10px; }
-  .view.fit main { flex: 1; min-height: 0; width: 100%; padding: 12px 16px 16px; }
-  .view.fit .pane { overflow-y: auto; min-height: 0; scroll-behavior: smooth; }
+  .view.fit {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .view.fit > .tab-sub,
+  .view.fit > main > .tab-sub {
+    flex: none;
+    margin-top: 10px;
+  }
+  .view.fit main {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    padding: 12px 16px 16px;
+  }
+  .view.fit .pane {
+    overflow-y: auto;
+    min-height: 0;
+    scroll-behavior: smooth;
+  }
 
   /* Prioridades: detalhes à esquerda e faixas à direita, cada um com seu scroll */
-  .view.fit main.priority { display: flex; flex-direction: column; gap: 12px; }
-  .view.fit main.priority > * { flex: none; }
+  .view.fit main.priority {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .view.fit main.priority > * {
+    flex: none;
+  }
 
   /* Builds: escolha dos heróis + opções à esquerda, resultados à direita */
-  .view.fit main.builds { max-width: 1680px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 16px; }
+  .view.fit main.builds {
+    max-width: 1680px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 16px;
+  }
 
   /* Draft: o resto do layout está em components/draft/draft.module.css */
-  .view.fit main.draft { max-width: 1680px; display: flex; flex-direction: column; gap: 12px; }
-  .view.fit main.draft > * { flex: none; }
+  .view.fit main.draft {
+    max-width: 1680px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .view.fit main.draft > * {
+    flex: none;
+  }
 }
 
 /* Prioridades: largura da aba (o resto está em components/priority/priority.module.css) */
-main.priority { max-width: 1320px; }
+main.priority {
+  max-width: 1320px;
+}

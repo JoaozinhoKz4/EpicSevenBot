@@ -68,9 +68,24 @@ export function memoryHistory(): HistoryRepo {
 }
 
 /** Dados vazios de uma conta. `onSave(tipo, valor)` é chamado a cada gravação. */
-export function createUserData({ key = "local", extras = {}, manual = { heroes: {} }, fixes = {}, notes = [], arena = { defenses: [], records: [] }, history = memoryHistory(), onSave = null }: UserDataInit = {}): UserData {
+export function createUserData({
+  key = "local",
+  extras = {},
+  manual = { heroes: {} },
+  fixes = {},
+  notes = [],
+  arena = { defenses: [], records: [] },
+  history = memoryHistory(),
+  onSave = null,
+}: UserDataInit = {}): UserData {
   const data: UserData = {
-    key, extras, manual, fixes, notes, arena, history,
+    key,
+    extras,
+    manual,
+    fixes,
+    notes,
+    arena,
+    history,
     save(kind, value) {
       data[kind] = value;
       onSave?.(kind, value);

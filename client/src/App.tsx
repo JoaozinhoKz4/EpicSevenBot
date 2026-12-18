@@ -1,7 +1,13 @@
-
 import { useEffect, useState } from "react";
 import Login from "./components/history/Login";
-import { ConfirmEmail, RecoverPassword, ResetPassword, confirmEmailTokenFromUrl, resetTokenFromUrl, setPasswordMin } from "./components/history/Password";
+import {
+  ConfirmEmail,
+  RecoverPassword,
+  ResetPassword,
+  confirmEmailTokenFromUrl,
+  resetTokenFromUrl,
+  setPasswordMin,
+} from "./components/history/Password";
 import { accountCx } from "./components/history/styles";
 import { Spinner } from "./ui";
 import { SharedBuildPage, sharedBuildFromUrl } from "./components/share/ShareBuild";
@@ -12,7 +18,13 @@ import { MainApp } from "./MainApp";
 export default function App() {
   const [auth, setAuth] = useState<any>(null); // { user, hasUsers }
   useEffect(() => {
-    authApi.me().then((r) => { setPasswordMin(r.passwordMin); setAuth(r); }).catch(() => setAuth({ user: null, hasUsers: true, offline: true }));
+    authApi
+      .me()
+      .then((r) => {
+        setPasswordMin(r.passwordMin);
+        setAuth(r);
+      })
+      .catch(() => setAuth({ user: null, hasUsers: true, offline: true }));
   }, []);
   const [resetToken, setResetToken] = useState(resetTokenFromUrl);
   const [recover, setRecover] = useState<string | null>(null); // nome digitado ao abrir "Esqueci minha senha"
@@ -25,17 +37,41 @@ export default function App() {
     return (
       <ResetPassword
         token={resetToken}
-        onDone={(user) => { setResetToken(""); setAuth({ user, hasUsers: true }); }}
+        onDone={(user) => {
+          setResetToken("");
+          setAuth({ user, hasUsers: true });
+        }}
         onCancel={() => setResetToken("")}
       />
     );
   }
-  if (!auth) return <div className={accountCx("app login-wait")}><Spinner /></div>;
+  if (!auth)
+    return (
+      <div className={accountCx("app login-wait")}>
+        <Spinner />
+      </div>
+    );
   if (!auth.user && !auth.offline && recover != null) {
-    return <RecoverPassword initialName={recover} mailEnabled={!!auth.mailEnabled} onToken={(token) => { setRecover(null); setResetToken(token); }} onCancel={() => setRecover(null)} />;
+    return (
+      <RecoverPassword
+        initialName={recover}
+        mailEnabled={!!auth.mailEnabled}
+        onToken={(token) => {
+          setRecover(null);
+          setResetToken(token);
+        }}
+        onCancel={() => setRecover(null)}
+      />
+    );
   }
   if (!auth.user && !auth.offline) {
-    return <Login hasUsers={auth.hasUsers} onDone={(user) => setAuth({ user, hasUsers: true })} onForgot={(name: string) => setRecover(name || "")} />;
+    return (
+      <Login
+        hasUsers={auth.hasUsers}
+        onDone={(user) => setAuth({ user, hasUsers: true })}
+        onForgot={(name: string) => setRecover(name || "")}
+      />
+    );
   }
   return (
     <MainApp

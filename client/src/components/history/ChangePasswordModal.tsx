@@ -33,28 +33,58 @@ export function ChangePasswordModal({ onClose }: { onClose: () => void }) {
         {done != null ? (
           <>
             <p className={cx("modal-ok")}>Senha trocada.</p>
-            <p className={cx("muted small")}>{done ? `${done} sessão(ões) em outros aparelhos foram encerradas.` : "Nenhuma outra sessão estava aberta."}</p>
-            <div className={cx("modal-foot")}><Button type="button" variant="primary" onClick={onClose}>Fechar</Button></div>
+            <p className={cx("muted small")}>
+              {done ? `${done} sessão(ões) em outros aparelhos foram encerradas.` : "Nenhuma outra sessão estava aberta."}
+            </p>
+            <div className={cx("modal-foot")}>
+              <Button type="button" variant="primary" onClick={onClose}>
+                Fechar
+              </Button>
+            </div>
           </>
         ) : (
           <>
             <label className={cx("login-field")}>
               <span>Senha atual</span>
-              <Input type="password" autoFocus value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" required />
+              <Input
+                type="password"
+                autoFocus
+                value={current}
+                onChange={(e) => setCurrent(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
             </label>
             <label className={cx("login-field")}>
               <span>Nova senha</span>
-              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={PASSWORD_MIN} required />
+              <Input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
+                minLength={PASSWORD_MIN}
+                required
+              />
             </label>
             <label className={cx("login-field")}>
               <span>Repita a nova senha</span>
-              <Input type="password" value={password2} onChange={(e) => setPassword2(e.target.value)} autoComplete="new-password" required />
+              <Input
+                type="password"
+                value={password2}
+                onChange={(e) => setPassword2(e.target.value)}
+                autoComplete="new-password"
+                required
+              />
             </label>
             {error && <p className={cx("err")}>{error}</p>}
             <p className={cx("muted small")}>As sessões abertas em outros aparelhos serão encerradas.</p>
             <div className={cx("modal-foot")}>
-              <Button type="submit" variant="primary" disabled={busy || !current || password.length < PASSWORD_MIN}>{busy ? "Salvando..." : "Salvar"}</Button>
-              <Button type="button" onClick={onClose}>Cancelar</Button>
+              <Button type="submit" variant="primary" disabled={busy || !current || password.length < PASSWORD_MIN}>
+                {busy ? "Salvando..." : "Salvar"}
+              </Button>
+              <Button type="button" onClick={onClose}>
+                Cancelar
+              </Button>
             </div>
           </>
         )}

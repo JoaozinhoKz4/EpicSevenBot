@@ -9,7 +9,10 @@ import { UpdateUserDto } from "./dto/auth.dto.js";
 @AdminOnly()
 @Controller("api/admin")
 export class AdminController {
-  constructor(private readonly auth: AuthService, private readonly metrics: MetricsService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly metrics: MetricsService,
+  ) {}
 
   @Get("users")
   async users() {

@@ -5,7 +5,17 @@ import { parseHeroPage, parseHeroesPage } from "../src/domain/rta/scrape.js";
 
 // Dados inventados: A é forte, B combina com A, C vence A, D e E são medianos.
 const h = (code, wins, losses, extra: any = {}) => ({
-  code, name: code, appearances: wins + losses, wins, losses, postbans: 10, prebans: 0, paired: {}, against: {}, pickOrder: {}, ...extra,
+  code,
+  name: code,
+  appearances: wins + losses,
+  wins,
+  losses,
+  postbans: 10,
+  prebans: 0,
+  paired: {},
+  against: {},
+  pickOrder: {},
+  ...extra,
 });
 const data = {
   gamesCount: 1000,
@@ -64,7 +74,9 @@ test("recomenda o melhor herói e o parceiro de sinergia", () => {
 test("pós-ban respeita o pick protegido", () => {
   const m = buildModel(data);
   const st = {
-    first: "me", prebanCount: 0, protectedSlot: 1,
+    first: "me",
+    prebanCount: 0,
+    protectedSlot: 1,
     prebans: { me: [], opp: [] },
     picks: { me: ["A", "B", "D", "E", "F"], opp: ["C", "G", "H", "I", "J"] },
   };
@@ -84,16 +96,32 @@ const rscHtml = (obj) => {
 test("leitura do payload do site", () => {
   const html =
     rscHtml({ seasons: [{ code: "s1", name: "Temporada 1" }] }) +
-    rscHtml({ data: [{ hero_code: "c1", hero_name: "Um", season_code: "s1", total_games: 10, total_wins: 6, total_losses: 4, total_bans: 1, total_prebans: 3 }], gamesCount: "50" });
+    rscHtml({
+      data: [
+        {
+          hero_code: "c1",
+          hero_name: "Um",
+          season_code: "s1",
+          total_games: 10,
+          total_wins: 6,
+          total_losses: 4,
+          total_bans: 1,
+          total_prebans: 3,
+        },
+      ],
+      gamesCount: "50",
+    });
   const p = parseHeroesPage(html);
   assert.equal(p.season, "s1");
   assert.equal(p.gamesCount, 50);
   assert.deepEqual(p.heroes[0], { code: "c1", name: "Um", appearances: 10, wins: 6, losses: 4, postbans: 1, prebans: 3 });
-  const d = parseHeroPage(rscHtml({
-    pairedWithStats: [{ paired_with_hero_code: "c2", total_wins: 3, total_losses: 1 }],
-    playedAgainstStats: [{ played_against_hero_code: "c3", total_wins: 1, total_losses: 2 }],
-    pickOrderStats: [],
-  }));
+  const d = parseHeroPage(
+    rscHtml({
+      pairedWithStats: [{ paired_with_hero_code: "c2", total_wins: 3, total_losses: 1 }],
+      playedAgainstStats: [{ played_against_hero_code: "c3", total_wins: 1, total_losses: 2 }],
+      pickOrderStats: [],
+    }),
+  );
   assert.deepEqual(d.paired, { c2: [3, 1] });
   assert.deepEqual(d.against, { c3: [1, 2] });
 });

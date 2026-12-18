@@ -17,7 +17,9 @@ export function TopList({ title, hint, list, field }: any) {
         {list.map((h) => (
           <li key={h.code}>
             <img src={`/api/icon/${h.code}`} alt="" loading="lazy" />
-            <span className={cx("adm-name")} title={h.code}>{h.name}</span>
+            <span className={cx("adm-name")} title={h.code}>
+              {h.name}
+            </span>
             <ProgressBar className={cx("adm-bar")} value={max ? (h[field] / max) * 100 : 0} label={h.name} />
             <b>{h[field]}</b>
           </li>
@@ -35,7 +37,10 @@ export function Metrics() {
 
   useEffect(() => {
     setError("");
-    adminApi.metrics(days).then(setData).catch((e: any) => setError(e.message));
+    adminApi
+      .metrics(days)
+      .then(setData)
+      .catch((e: any) => setError(e.message));
   }, [days]);
 
   const rows = (data?.heroes || []).filter((h) => !filter || h.name.toLowerCase().includes(filter.toLowerCase()));
@@ -44,20 +49,36 @@ export function Metrics() {
       <div className={cx("row adm-bar-top")}>
         <h2 className={cx("grow")}>Métricas de heróis</h2>
         {PERIODS.map((p) => (
-          <Button key={p.days} className={cx(days === p.days ? "on" : "")} onClick={() => setDays(p.days)}>{p.label}</Button>
+          <Button key={p.days} className={cx(days === p.days ? "on" : "")} onClick={() => setDays(p.days)}>
+            {p.label}
+          </Button>
         ))}
       </div>
       {error && <p className={cx("err")}>{error}</p>}
       {data && (
         <>
           <div className={cx("adm-tiles")}>
-            <div><b>{data.totals.events}</b><span>eventos no período</span></div>
-            <div><b>{data.totals.users}</b><span>contas ativas no período</span></div>
-            <div><b>{data.totals.accounts}</b><span>contas com heróis cadastrados</span></div>
-            <div><b>{data.totals.heroes}</b><span>heróis com algum dado</span></div>
+            <div>
+              <b>{data.totals.events}</b>
+              <span>eventos no período</span>
+            </div>
+            <div>
+              <b>{data.totals.users}</b>
+              <span>contas ativas no período</span>
+            </div>
+            <div>
+              <b>{data.totals.accounts}</b>
+              <span>contas com heróis cadastrados</span>
+            </div>
+            <div>
+              <b>{data.totals.heroes}</b>
+              <span>heróis com algum dado</span>
+            </div>
           </div>
           <div className={cx("adm-grid")}>
-            {LISTS.map((l) => <TopList key={l.key} title={l.title} hint={l.hint} field={l.key} list={data.top[l.key]} />)}
+            {LISTS.map((l) => (
+              <TopList key={l.key} title={l.title} hint={l.hint} field={l.key} list={data.top[l.key]} />
+            ))}
           </div>
           <section className={cx("adm-card")}>
             <div className={cx("row")}>
@@ -68,16 +89,32 @@ export function Metrics() {
               <table className={cx("adm-table")}>
                 <thead>
                   <tr>
-                    <th>Herói</th><th>Usos</th><th>Picks RTA</th><th>Builds geradas</th><th>Ataques</th><th>Defesas GvG</th>
-                    <th>Contas com build</th><th>Contas com o herói</th><th>Contas que usaram</th>
+                    <th>Herói</th>
+                    <th>Usos</th>
+                    <th>Picks RTA</th>
+                    <th>Builds geradas</th>
+                    <th>Ataques</th>
+                    <th>Defesas GvG</th>
+                    <th>Contas com build</th>
+                    <th>Contas com o herói</th>
+                    <th>Contas que usaram</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((h) => (
                     <tr key={h.code}>
-                      <td><img src={`/api/icon/${h.code}`} alt="" loading="lazy" />{h.name}</td>
-                      <td>{h.uses}</td><td>{h.pick}</td><td>{h.build}</td><td>{h.team}</td><td>{h.defense}</td>
-                      <td>{h.accountsBuilt}</td><td>{h.accountsOwned}</td><td>{h.users}</td>
+                      <td>
+                        <img src={`/api/icon/${h.code}`} alt="" loading="lazy" />
+                        {h.name}
+                      </td>
+                      <td>{h.uses}</td>
+                      <td>{h.pick}</td>
+                      <td>{h.build}</td>
+                      <td>{h.team}</td>
+                      <td>{h.defense}</td>
+                      <td>{h.accountsBuilt}</td>
+                      <td>{h.accountsOwned}</td>
+                      <td>{h.users}</td>
                     </tr>
                   ))}
                 </tbody>

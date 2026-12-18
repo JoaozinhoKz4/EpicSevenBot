@@ -8,7 +8,15 @@ import { parseGear } from "../domain/gear.js";
 import { recordUpload } from "../domain/history.js";
 import { deleteFix, loadFixes, saveFix } from "../domain/itemFixes.js";
 import {
-  MANUAL_PREFIX, deleteManualHero, exportCode, importCode, loadManual, manualPayload, manualRules, pruneManual, saveManualHero,
+  MANUAL_PREFIX,
+  deleteManualHero,
+  exportCode,
+  importCode,
+  loadManual,
+  manualPayload,
+  manualRules,
+  pruneManual,
+  saveManualHero,
 } from "../domain/manualGear.js";
 import { describeEquipped, optimizeMany } from "../domain/optimizer.js";
 import { reforgeCandidates } from "../domain/reforge.js";
@@ -26,7 +34,10 @@ export class GearService {
   constructor(readonly states: UserStateService) {}
 
   builtCodes(s: UserState): string[] {
-    return Object.entries(s.gear.state.geared || {}).filter(([, n]) => Number(n) >= BUILT_MIN_PIECES).map(([c]) => c).sort();
+    return Object.entries(s.gear.state.geared || {})
+      .filter(([, n]) => Number(n) >= BUILT_MIN_PIECES)
+      .map(([c]) => c)
+      .sort();
   }
 
   summary(s: UserState) {
@@ -89,7 +100,10 @@ export class GearService {
 
 @Controller("api")
 export class GearController {
-  constructor(private readonly gear: GearService, private readonly metrics: MetricsService) {}
+  constructor(
+    private readonly gear: GearService,
+    private readonly metrics: MetricsService,
+  ) {}
 
   @Get("gear")
   get(@State() s: UserState) {
@@ -110,12 +124,22 @@ export class GearController {
 
   @Get("reforge")
   reforge(@State() s: UserState, @Query("stats") stats?: string, @Query("limit") limit?: string) {
-    const useful = stats ? new Set(String(stats).split(",").map((x) => x.trim()).filter(Boolean)) : undefined;
+    const useful = stats
+      ? new Set(
+          String(stats)
+            .split(",")
+            .map((x) => x.trim())
+            .filter(Boolean),
+        )
+      : undefined;
     const list = reforgeCandidates(s.gear.state.items || [], useful);
     return {
       total: list.length,
       items: list.slice(0, Math.min(200, Number(limit) || 50)).map(({ item, score }) => ({
-        ...pieceView(item), equippedBy: item.equippedBy || null, score, reforged: item.reforged,
+        ...pieceView(item),
+        equippedBy: item.equippedBy || null,
+        score,
+        reforged: item.reforged,
       })),
     };
   }
@@ -147,7 +171,12 @@ export class GearController {
   target(@Param("code") code: string) {
     const t = defaultTarget(code);
     const sel = loadExtras()[t.code];
-    if (sel) Object.assign(t, { bonus: extrasBonus(t.code, sel), extras: sel, ...(sel.stars === 5 && heroBase(t.code, 5) ? { base: heroBase(t.code, 5) } : {}) });
+    if (sel)
+      Object.assign(t, {
+        bonus: extrasBonus(t.code, sel),
+        extras: sel,
+        ...(sel.stars === 5 && heroBase(t.code, 5) ? { base: heroBase(t.code, 5) } : {}),
+      });
     return t;
   }
 
@@ -187,9 +216,19 @@ export class GearController {
       .filter((it: any) => it.slot === slot && (!set || it.set === set) && (!main || it.main.type === main))
       .map((it: any) => {
         const now = s.gear.state.items.find((x: any) => x.id === it.id);
-        return { id: it.id, slot: it.slot, set: it.set, level: it.level, enhance: it.enhance, rank: it.rank, main: it.main, subs: it.subs, equippedBy: now?.equippedBy || null };
+        return {
+          id: it.id,
+          slot: it.slot,
+          set: it.set,
+          level: it.level,
+          enhance: it.enhance,
+          rank: it.rank,
+          main: it.main,
+          subs: it.subs,
+          equippedBy: now?.equippedBy || null,
+        };
       })
-      .sort((a: any, b: any) => (b.enhance - a.enhance) || ((b.subs.spd || 0) - (a.subs.spd || 0)));
+      .sort((a: any, b: any) => b.enhance - a.enhance || (b.subs.spd || 0) - (a.subs.spd || 0));
     return { total: list.length, items: list.slice(0, 300) };
   }
 
@@ -235,7 +274,12 @@ export class GearController {
 
   @Put("item-fix/:id")
   putFix(@Param("id") id: string, @Body() body: ItemFixDto, @State() s: UserState) {
-    const fix = rule(() => saveFix(s.gear.parsedGear.items.find((it: any) => it.id === id), body || {}));
+    const fix = rule(() =>
+      saveFix(
+        s.gear.parsedGear.items.find((it: any) => it.id === id),
+        body || {},
+      ),
+    );
     this.gear.refresh(s);
     const history = this.gear.recordManualChange(s, "Ajuste de peça");
     return { fix, current: pieceView(s.gear.state.items.find((it: any) => it.id === id)), gear: this.gear.summary(s), history };
@@ -254,7 +298,11 @@ export class GearController {
   optimize(@Body() body: OptimizeDto, @State() s: UserState) {
     if (!s.gear.state.items.length) throw new BadRequestException("Envie um arquivo de gear primeiro.");
     const { targets = [], options = {} } = body || {};
-    this.metrics.track(s.user.id, "build", targets.map((t: any) => t?.code));
+    this.metrics.track(
+      s.user.id,
+      "build",
+      targets.map((t: any) => t?.code),
+    );
     // Artefato/imprint/EE salvos valem mais que o bônus digitado no alvo.
     const saved = loadExtras();
     const prepared = targets.map((t: any) => {
@@ -268,14 +316,15 @@ export class GearController {
         else {
           // Bônus do Samuh sem o imprint, e o imprint (foco no herói) somado de novo se estiver ligado.
           bonus = { ...(t.bonus || {}) };
-          if (imp?.samuh?.counted) for (const [k, v] of Object.entries(imp.samuh.bonus || {})) bonus[k] = (Number(bonus[k]) || 0) - Number(v);
+          if (imp?.samuh?.counted)
+            for (const [k, v] of Object.entries(imp.samuh.bonus || {})) bonus[k] = (Number(bonus[k]) || 0) - Number(v);
           if (!noImprint && imp?.samuh?.self && imp.samuh.key) bonus[imp.samuh.key] = (Number(bonus[imp.samuh.key]) || 0) + imp.samuh.value;
         }
         // Sem imprint, a referência também perde o imprint que o Samuh tinha no herói.
         let ref = t.ref;
         if (noImprint && ref && imp?.samuh?.self && imp.samuh.key) {
           const [stat, pct] = imp.samuh.key.endsWith("_pct") ? [imp.samuh.key.slice(0, -4), true] : [imp.samuh.key, false];
-          const delta = pct ? (Number(t.base?.[stat]) || 0) * imp.samuh.value / 100 : imp.samuh.value;
+          const delta = pct ? ((Number(t.base?.[stat]) || 0) * imp.samuh.value) / 100 : imp.samuh.value;
           if (ref[stat] != null) ref = { ...ref, [stat]: Math.round((Number(ref[stat]) - delta) * 10) / 10 };
         }
         return { ...t, bonus, ref, ...(base5 ? { base: base5 } : {}) };
@@ -285,7 +334,11 @@ export class GearController {
       return { on: make(false), off: applies ? make(true) : null, imp };
     });
     const byCode = Object.fromEntries(prepared.filter((p: any) => p.on?.code).map((p: any) => [p.on.code, p]));
-    const results = optimizeMany(prepared.map((p: any) => p.on), s.gear.state.items, { ...options, equipped: this.gear.equippedByCode(s) }).map((r: any) => {
+    const results = optimizeMany(
+      prepared.map((p: any) => p.on),
+      s.gear.state.items,
+      { ...options, equipped: this.gear.equippedByCode(s) },
+    ).map((r: any) => {
       const p = byCode[r.code];
       if (!p?.imp) return { ...r, imprint: null };
       // Mesmas peças, recalculadas sem o imprint (para o botão na build, sem rodar o otimizador de novo).
@@ -300,7 +353,19 @@ export class GearController {
   }
 }
 
-const pieceView = (it: any) => it && ({ id: it.id, slot: it.slot, set: it.set, level: it.level, enhance: it.enhance, rank: it.rank, main: it.main, subs: it.subs, autoFix: it.autoFix || [], noLevel: Boolean(it.noLevel) });
+const pieceView = (it: any) =>
+  it && {
+    id: it.id,
+    slot: it.slot,
+    set: it.set,
+    level: it.level,
+    enhance: it.enhance,
+    rank: it.rank,
+    main: it.main,
+    subs: it.subs,
+    autoFix: it.autoFix || [],
+    noLevel: Boolean(it.noLevel),
+  };
 
 /**
  * Imprint do herói: o da build do Samuh (grau e modo) e o que a conta salvou no editor, com o valor
@@ -314,7 +379,15 @@ function imprintInfo(t: any, sel: any) {
   if (s?.grade) {
     const g = grade(s.grade);
     const self = s.mode !== "time";
-    samuh = { grade: s.grade, mode: s.mode, counted: s.counted, bonus: s.bonus, self, key: self ? g?.key || null : null, value: self ? g?.value || 0 : 0 };
+    samuh = {
+      grade: s.grade,
+      mode: s.mode,
+      counted: s.counted,
+      bonus: s.bonus,
+      self,
+      key: self ? g?.key || null : null,
+      value: self ? g?.value || 0 : 0,
+    };
   }
   const mine = sel?.imprint ? { grade: sel.imprint, key: grade(sel.imprint)?.key || null, value: grade(sel.imprint)?.value || 0 } : null;
   if (!samuh && !mine) return null;

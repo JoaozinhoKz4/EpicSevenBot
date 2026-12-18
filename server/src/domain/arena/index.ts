@@ -75,7 +75,9 @@ export function arenaPayload() {
   let gvg = null;
   try {
     gvg = loadGvg();
-  } catch { /* sem dados de GvG */ }
+  } catch {
+    /* sem dados de GvG */
+  }
   const defenses = db.defenses.map((d) => ({ ...d, gvg: gvgIdeas(d.heroes, gvg) }));
   return {
     defenses,
@@ -94,7 +96,15 @@ export function addDefense({ heroes, label }: { heroes?: unknown; label?: unknow
   const id = teamKey(codes);
   let def = db.defenses.find((d) => d.id === id);
   if (!def) {
-    def = { id, heroes: codes, label: String(label || "").trim().slice(0, 60) || null, at: new Date().toISOString() };
+    def = {
+      id,
+      heroes: codes,
+      label:
+        String(label || "")
+          .trim()
+          .slice(0, 60) || null,
+      at: new Date().toISOString(),
+    };
     db.defenses.push(def);
     write(db);
   }
@@ -121,8 +131,18 @@ export function addRecord({ defId, attack, kind, rate, battles, result, text }: 
   if (!def) throw new Error("Defesa não encontrada.");
   const team = cleanTeam(attack, 1, 4);
   if (!team) throw new Error("Escolha os heróis do ataque (até 4).");
-  const note = String(text || "").trim().slice(0, 1000);
-  const rec: any = { id: newId("r"), defId: def.id, attack: team, key: teamKey(team), kind: kind === "guia" ? "guia" : "luta", text: note || null, at: new Date().toISOString() };
+  const note = String(text || "")
+    .trim()
+    .slice(0, 1000);
+  const rec: any = {
+    id: newId("r"),
+    defId: def.id,
+    attack: team,
+    key: teamKey(team),
+    kind: kind === "guia" ? "guia" : "luta",
+    text: note || null,
+    at: new Date().toISOString(),
+  };
   if (rec.kind === "guia") {
     let r = Number(String(rate ?? "").replace(",", "."));
     if (!Number.isFinite(r) || r < 0) throw new Error("Informe a % de vitória que o jogo mostra.");

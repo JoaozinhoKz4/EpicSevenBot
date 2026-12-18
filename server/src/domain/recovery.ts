@@ -10,9 +10,22 @@ export const RECOVERY_OPTIONS = 4;
 /** Prioridade dos slots: botas primeiro (a pergunta mais natural), depois o resto. */
 const SLOT_ORDER = ["boots", "necklace", "ring", "weapon", "helmet", "armor"];
 
-export interface RecoveryOption { set: string; slot: string; enhance: number; main: { type: string; value: number }; subs: Record<string, number> }
-export interface RecoveryQuestion { hero: string; slot: string; options: RecoveryOption[] }
-export interface RecoveryQuiz { questions: RecoveryQuestion[]; answers: number[] }
+export interface RecoveryOption {
+  set: string;
+  slot: string;
+  enhance: number;
+  main: { type: string; value: number };
+  subs: Record<string, number>;
+}
+export interface RecoveryQuestion {
+  hero: string;
+  slot: string;
+  options: RecoveryOption[];
+}
+export interface RecoveryQuiz {
+  questions: RecoveryQuestion[];
+  answers: number[];
+}
 
 type Rng = () => number;
 const defaultRng: Rng = () => crypto.randomInt(0, 2 ** 32) / 2 ** 32;
@@ -27,7 +40,10 @@ function shuffle<T>(arr: T[], rng: Rng): T[] {
 }
 
 const view = (it: any): RecoveryOption => ({
-  set: it.set, slot: it.slot, enhance: it.enhance, main: { type: it.main.type, value: it.main.value },
+  set: it.set,
+  slot: it.slot,
+  enhance: it.enhance,
+  main: { type: it.main.type, value: it.main.value },
   subs: Object.fromEntries(Object.entries(it.subs || {}).map(([k, v]) => [k, Math.round(Number(v) * 10) / 10])),
 });
 
@@ -38,7 +54,12 @@ const look = (it: any) => JSON.stringify(view({ ...it, enhance: 0 }));
  * Monta as perguntas a partir dos itens lidos do gear.txt. Devolve null se a conta não tiver gear
  * suficiente (heróis com peça equipada e peças parecidas para servir de alternativa).
  */
-export function buildRecoveryQuiz(items: any[], rng: Rng = defaultRng, count = RECOVERY_QUESTIONS, nOptions = RECOVERY_OPTIONS): RecoveryQuiz | null {
+export function buildRecoveryQuiz(
+  items: any[],
+  rng: Rng = defaultRng,
+  count = RECOVERY_QUESTIONS,
+  nOptions = RECOVERY_OPTIONS,
+): RecoveryQuiz | null {
   const usable = items.filter((it) => it?.slot && it?.main?.type && Number(it.main.value));
   const equipped = usable.filter((it) => it.equippedBy && it.equippedBy !== "outro herói");
   const bySlot = new Map<string, any[]>();

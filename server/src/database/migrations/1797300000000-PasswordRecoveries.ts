@@ -18,7 +18,9 @@ export class PasswordRecoveries1797300000000 implements MigrationInterface {
     )`);
     await q.query(`CREATE INDEX "IDX_password_recoveries_userId" ON "password_recoveries" ("userId")`);
     await q.query(`CREATE INDEX "IDX_password_recoveries_createdAt" ON "password_recoveries" ("createdAt")`);
-    await q.query(`ALTER TABLE "password_recoveries" ADD CONSTRAINT "FK_password_recoveries_userId" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+    await q.query(
+      `ALTER TABLE "password_recoveries" ADD CONSTRAINT "FK_password_recoveries_userId" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+    );
   }
 
   public async down(q: QueryRunner): Promise<void> {

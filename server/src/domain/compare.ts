@@ -18,7 +18,13 @@ function samuhCopy(code: string) {
 /** Peças da referência do Samuh, no formato interno (mesma leitura do teste de status). */
 function samuhItems(copy: any) {
   const raws = (copy?.pecas || []).map((pc: any) => ({
-    gear: pc.slot, set: pc.set, main: pc.main_stat, substats: pc.substats, level: pc.level, enhance: pc.enhance, rank: pc.grade,
+    gear: pc.slot,
+    set: pc.set,
+    main: pc.main_stat,
+    substats: pc.substats,
+    level: pc.level,
+    enhance: pc.enhance,
+    rank: pc.grade,
   }));
   return raws.length ? parseGear(JSON.stringify(raws)).items : [];
 }
@@ -50,7 +56,11 @@ export function diffPieces(mine: any[], other: any[]) {
 
 /** Diferença dos status finais (atual - outra). */
 const diffStats = (a: Record<string, number> = {}, b: Record<string, number> = {}) =>
-  Object.fromEntries(Object.keys(a).filter((k) => b[k] != null).map((k) => [k, Math.round((a[k] - b[k]) * 10) / 10]));
+  Object.fromEntries(
+    Object.keys(a)
+      .filter((k) => b[k] != null)
+      .map((k) => [k, Math.round((a[k] - b[k]) * 10) / 10]),
+  );
 
 /**
  * Comparação completa de um herói. `equipped` são as peças que ele usa hoje (gear.txt).
@@ -63,11 +73,13 @@ export function compareHero(code: string, equipped: any[], user: string) {
 
   const copy = samuhCopy(code);
   const refItems = samuhItems(copy);
-  const reference = refItems.length ? {
-    stats: copy.atributos_referencia || describeEquipped(target, refItems).stats,
-    pieces: diffPieces(equipped, refItems),
-    statDiff: diffStats(current.stats, copy.atributos_referencia || {}),
-  } : null;
+  const reference = refItems.length
+    ? {
+        stats: copy.atributos_referencia || describeEquipped(target, refItems).stats,
+        pieces: diffPieces(equipped, refItems),
+        statDiff: diffStats(current.stats, copy.atributos_referencia || {}),
+      }
+    : null;
 
   // Build anterior no histórico: o período logo antes do atual (o histórico vem do mais novo para o mais antigo).
   let previous = null;
@@ -76,8 +88,20 @@ export function compareHero(code: string, equipped: any[], user: string) {
   const prev = periods.find((p) => !p.current && p.items?.length);
   if (prev) {
     const prevStats = describeEquipped(target, prev.items).stats;
-    previous = { from: prev.from, to: prev.to, stats: prevStats, pieces: diffPieces(equipped, prev.items), statDiff: diffStats(current.stats, prevStats) };
+    previous = {
+      from: prev.from,
+      to: prev.to,
+      stats: prevStats,
+      pieces: diffPieces(equipped, prev.items),
+      statDiff: diffStats(current.stats, prevStats),
+    };
   }
 
-  return { code, name: target.name, current: { stats: current.stats, sets: current.sets, pieces: equipped.map(view) }, reference, previous };
+  return {
+    code,
+    name: target.name,
+    current: { stats: current.stats, sets: current.sets, pieces: equipped.map(view) },
+    reference,
+    previous,
+  };
 }

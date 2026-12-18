@@ -36,7 +36,8 @@ export function MatchForm({ heroes, onSaved, onCancel }: any) {
   const save = () => {
     setBusy(true);
     setError("");
-    rtaApi.saveDraft({ picks, postban, first, result, note })
+    rtaApi
+      .saveDraft({ picks, postban, first, result, note })
       .then(() => onSaved())
       .catch((e: any) => setError(e.message))
       .finally(() => setBusy(false));
@@ -46,13 +47,33 @@ export function MatchForm({ heroes, onSaved, onCancel }: any) {
     const banKey = s === "me" ? "opp" : "me";
     return (
       <div className={cx(`dh-form-team ${side === s ? "active" : ""}`)} onClick={() => setSide(s)}>
-        <div className={cx("small muted")}>{label} ({picks[s].length}/5){side === s ? " · adicionando aqui" : ""}</div>
+        <div className={cx("small muted")}>
+          {label} ({picks[s].length}/5){side === s ? " · adicionando aqui" : ""}
+        </div>
         <div className={cx("dh-team")}>
           {picks[s].map((c) => (
             <span key={c} className={cx("dh-slot")}>
-              <Mini code={c} heroes={heroes} banned={postban[banKey] === c} onClick={(e) => { e.stopPropagation(); toggleBan(s, c); }}
-                title={`${heroes.get(c)?.name || c}: clique para marcar ou desmarcar o pós-ban`} />
-              <Button type="button" className={cx("dh-x")} title="Tirar" onClick={(e) => { e.stopPropagation(); remove(s, c); }}>×</Button>
+              <Mini
+                code={c}
+                heroes={heroes}
+                banned={postban[banKey] === c}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleBan(s, c);
+                }}
+                title={`${heroes.get(c)?.name || c}: clique para marcar ou desmarcar o pós-ban`}
+              />
+              <Button
+                type="button"
+                className={cx("dh-x")}
+                title="Tirar"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  remove(s, c);
+                }}
+              >
+                ×
+              </Button>
             </span>
           ))}
           {!picks[s].length && <span className={cx("muted small")}>Clique aqui e busque os heróis.</span>}
@@ -69,21 +90,34 @@ export function MatchForm({ heroes, onSaved, onCancel }: any) {
         {team("opp", "Oponente")}
       </div>
       <HeroSearch heroes={heroes} onPick={add} exclude={used} />
-      <p className={cx("muted small")}>Clique no ícone de um herói para marcar o pós-ban (no seu time, o que o oponente baniu; no dele, o que você baniu).</p>
+      <p className={cx("muted small")}>
+        Clique no ícone de um herói para marcar o pós-ban (no seu time, o que o oponente baniu; no dele, o que você baniu).
+      </p>
       <div className={cx("row")}>
-        <label className={cx("small")}>1º pick
+        <label className={cx("small")}>
+          1º pick
           <Select value={first} onChange={(e) => setFirst(e.target.value)}>
             <option value="me">Eu</option>
             <option value="opp">Oponente</option>
           </Select>
         </label>
-        <Button type="button" className={cx(result === "win" ? "on win" : "")} onClick={() => setResult(result === "win" ? null : "win")}>✓ Venci</Button>
-        <Button type="button" className={cx(result === "loss" ? "on loss" : "")} onClick={() => setResult(result === "loss" ? null : "loss")}>✗ Perdi</Button>
+        <Button type="button" className={cx(result === "win" ? "on win" : "")} onClick={() => setResult(result === "win" ? null : "win")}>
+          ✓ Venci
+        </Button>
+        <Button
+          type="button"
+          className={cx(result === "loss" ? "on loss" : "")}
+          onClick={() => setResult(result === "loss" ? null : "loss")}
+        >
+          ✗ Perdi
+        </Button>
         <Input className={cx("grow")} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nota (opcional)" />
       </div>
       {error && <p className={cx("err")}>{error}</p>}
       <div className={cx("row")}>
-        <Button variant="primary" disabled={busy || !picks.me.length || !picks.opp.length} onClick={save}>Salvar partida</Button>
+        <Button variant="primary" disabled={busy || !picks.me.length || !picks.opp.length} onClick={save}>
+          Salvar partida
+        </Button>
         <Button onClick={onCancel}>Cancelar</Button>
       </div>
     </div>

@@ -30,7 +30,6 @@ function loadSnapshot(user, id) {
   return snapCache.get(k);
 }
 
-
 /** Foto refeita a partir do .txt.gz quando é de versão antiga ou os ajustes de peças mudaram. */
 function freshSnapshot(user, id) {
   const snap = loadSnapshot(user, id);
@@ -70,7 +69,12 @@ export function recordUpload(user, raw, { file = "gear.txt", date = Date.now(), 
   const id = `${new Date(date).toISOString().replace(/[:.]/g, "-")}_${(kind === "manual" ? sh : hash).slice(0, 6)}`;
   snapCache.set(`${user}/${id}`, snap);
   const entry = {
-    id, date: new Date(date).toISOString(), file, hash, snap: sh, kind,
+    id,
+    date: new Date(date).toISOString(),
+    file,
+    hash,
+    snap: sh,
+    kind,
     ...(note ? { note } : {}),
     items: snap.itemCount,
     heroes: Object.keys(snap.heroes).length,
@@ -92,7 +96,6 @@ export function deleteSnapshot(user, id) {
   return true;
 }
 
-
 /** Linha do tempo de cada herói: períodos em que a build (conjunto de itens) ficou igual. */
 const heroCache = new Map<any, any>(); // user -> { stamp, timelines }
 function timelines(user) {
@@ -106,7 +109,14 @@ function timelines(user) {
     if (!snap) continue;
     for (const [hid, h] of Object.entries(snap.heroes)) {
       const t = (out[hid] ||= { id: hid, code: h.code, name: h.name, periods: [] });
-      Object.assign(t, { code: h.code || t.code, name: h.name || t.name, stars: h.stars ?? t.stars, awaken: h.awaken ?? t.awaken, lastSeen: s.date, manual: Boolean(h.manual) });
+      Object.assign(t, {
+        code: h.code || t.code,
+        name: h.name || t.name,
+        stars: h.stars ?? t.stars,
+        awaken: h.awaken ?? t.awaken,
+        lastSeen: s.date,
+        manual: Boolean(h.manual),
+      });
       const key = buildKey(h.items);
       const last = t.periods[t.periods.length - 1];
       if (last && last.key === key) {
@@ -131,7 +141,10 @@ export function heroMenu(user) {
       const withGear = t.periods.filter((p) => p.items.length);
       const last = t.periods[t.periods.length - 1];
       return {
-        id: t.id, code: t.code, name: catalog[t.code]?.name || t.name, stars: t.stars,
+        id: t.id,
+        code: t.code,
+        name: catalog[t.code]?.name || t.name,
+        stars: t.stars,
         icon: t.code ? `/api/icon/${t.code}` : null,
         builds: withGear.length,
         current: last?.items.length || 0,
@@ -182,14 +195,24 @@ export function heroHistory(user, heroId) {
       };
     });
     return {
-      from: p.from, to: p.to, snaps: p.snaps, current: i === t.periods.length - 1, manual: p.items.some((it) => it.fixed || it.manual),
+      from: p.from,
+      to: p.to,
+      snaps: p.snaps,
+      current: i === t.periods.length - 1,
+      manual: p.items.some((it) => it.fixed || it.manual),
       items,
       stats: statsFor(t.code, p.items),
       missing: SLOTS.filter((s) => !p.items.some((it) => it.slot === s)),
     };
   });
   return {
-    hero: { id: t.id, code: t.code, name: loadHeroes()[t.code]?.name || t.name, stars: t.stars, icon: t.code ? `/api/icon/${t.code}` : null },
+    hero: {
+      id: t.id,
+      code: t.code,
+      name: loadHeroes()[t.code]?.name || t.name,
+      stars: t.stars,
+      icon: t.code ? `/api/icon/${t.code}` : null,
+    },
     extrasLabel: extrasLabel(sel),
     latestDate: list[list.length - 1]?.date || null,
     periods: periods.reverse(),

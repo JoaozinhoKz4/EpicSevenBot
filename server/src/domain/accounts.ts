@@ -8,7 +8,13 @@ export const PASSWORD_MIN = Math.max(4, Number(process.env.PASSWORD_MIN) || 8);
 
 /** Chave do usuário: minúsculas, sem acento, só letras, números, _, . e -. */
 export const userKey = (name) =>
-  String(name || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/[^a-z0-9_.-]+/g, "_").replace(/^\.+/, "_");
+  String(name || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_.-]+/g, "_")
+    .replace(/^\.+/, "_");
 
 export const newSalt = () => crypto.randomBytes(16).toString("hex");
 export const newToken = () => crypto.randomBytes(24).toString("hex");
@@ -39,10 +45,18 @@ export function checkNewPassword(password) {
  * A validação é só de formato: quem prova que o e-mail é da pessoa é o link de confirmação.
  */
 export function normalizeEmail(email) {
-  const e = String(email || "").trim().toLowerCase();
+  const e = String(email || "")
+    .trim()
+    .toLowerCase();
   if (e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) throw new Error("E-mail inválido.");
   return e;
 }
 
 /** Contas que sempre são admin (variável ADMIN_USERS, nomes separados por vírgula). */
-export const envAdmins = () => new Set<any>(String(process.env.ADMIN_USERS || "").split(",").map((n) => userKey(n)).filter(Boolean));
+export const envAdmins = () =>
+  new Set<any>(
+    String(process.env.ADMIN_USERS || "")
+      .split(",")
+      .map((n) => userKey(n))
+      .filter(Boolean),
+  );

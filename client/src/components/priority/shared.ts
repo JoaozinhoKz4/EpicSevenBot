@@ -1,5 +1,3 @@
-
-
 export const OVERRIDE_KEY = "e7prioridade-manual";
 
 export const HIDE_LOW_KEY = "e7prioridade-esconder3";
@@ -7,7 +5,10 @@ export const HIDE_LOW_KEY = "e7prioridade-esconder3";
 export const FOCUS_KEY = "e7prioridade-foco";
 
 export const FOCUS_FALLBACK = [
-  { key: "all", label: "Geral" }, { key: "pve", label: "PVE" }, { key: "rta", label: "RTA" }, { key: "gvg", label: "GvG" },
+  { key: "all", label: "Geral" },
+  { key: "pve", label: "PVE" },
+  { key: "rta", label: "RTA" },
+  { key: "gvg", label: "GvG" },
 ];
 
 export const FOCUS_INFO = {
@@ -19,11 +20,12 @@ export const FOCUS_INFO = {
 
 export const MODE_TXT = { all: "no RTA, em PVE ou na GvG", pve: "em PVE", rta: "no RTA", gvg: "na GvG" };
 
-export const tierHint = (key, focus) => ({
-  build: `Muito usados ${MODE_TXT[focus]}. Vale investir equipamento bom.`,
-  later: "Úteis em alguma situação. Builde depois dos principais ou quando o conteúdo pedir.",
-  skip: `Quase sem uso ${MODE_TXT[focus]} hoje. Não gaste equipamento bom com eles.`,
-})[key];
+export const tierHint = (key, focus) =>
+  ({
+    build: `Muito usados ${MODE_TXT[focus]}. Vale investir equipamento bom.`,
+    later: "Úteis em alguma situação. Builde depois dos principais ou quando o conteúdo pedir.",
+    skip: `Quase sem uso ${MODE_TXT[focus]} hoje. Não gaste equipamento bom com eles.`,
+  })[key];
 
 /** Mudanças manuais por foco. Versões antigas guardavam um objeto só (vale como "Geral"). */
 export function readOverrides() {
@@ -42,7 +44,11 @@ export function readJson(key, fallback) {
 }
 
 export function writeJson(key, v) {
-  try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* armazenamento indisponível */ }
+  try {
+    localStorage.setItem(key, JSON.stringify(v));
+  } catch {
+    /* armazenamento indisponível */
+  }
 }
 
 export const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "–");

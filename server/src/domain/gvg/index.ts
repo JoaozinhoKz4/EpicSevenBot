@@ -18,7 +18,10 @@ const SNAPSHOT = path.join(HERE, "snapshot.json");
 const KITS_SNAPSHOT = path.join(HERE, "kits-snapshot.json");
 const TAKINHA_GVG = "https://epicseven.takinhaflix.com/gvg";
 
-const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+const norm = (s) =>
+  String(s || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "");
 
 let cache = null;
 export function resetGvg() {
@@ -29,7 +32,9 @@ function readRaw() {
   for (const f of [GVG_FILE, SNAPSHOT]) {
     try {
       return { raw: JSON.parse(fs.readFileSync(f, "utf8")), file: f };
-    } catch { /* tenta a próxima */ }
+    } catch {
+      /* tenta a próxima */
+    }
   }
   throw new Error("Sem dados de GvG. Clique em Sync.");
 }
@@ -37,8 +42,10 @@ function readRaw() {
 function heroResolver() {
   const heroes = loadHeroes();
   const byName = new Map<any, any>(Object.values(heroes).map((h) => [norm(h.name), h]));
-  for (const [code, p] of Object.entries(loadSamuh())) if (p?.nome && !byName.has(norm(p.nome))) byName.set(norm(p.nome), { code, name: p.nome });
-  for (const c of Object.values(loadCatalog().heroes)) if (c?.name && !byName.has(norm(c.name))) byName.set(norm(c.name), { code: c.code, name: c.name });
+  for (const [code, p] of Object.entries(loadSamuh()))
+    if (p?.nome && !byName.has(norm(p.nome))) byName.set(norm(p.nome), { code, name: p.nome });
+  for (const c of Object.values(loadCatalog().heroes))
+    if (c?.name && !byName.has(norm(c.name))) byName.set(norm(c.name), { code: c.code, name: c.name });
   const missing = new Set<any>();
   const toHero = (name) => {
     const h = byName.get(norm(name));
@@ -57,7 +64,15 @@ function artifactOptions(defenses, heroCodes) {
     const art = byName.get(norm(name));
     const m = opts.get(hero) || new Map<any, any>();
     const k = norm(name);
-    const o = m.get(k) || { name: art?.name || name, code: art?.code || extra.code || null, gvg: 0, samuh: 0, mine: false, pt: null, examples: [] };
+    const o = m.get(k) || {
+      name: art?.name || name,
+      code: art?.code || extra.code || null,
+      gvg: 0,
+      samuh: 0,
+      mine: false,
+      pt: null,
+      examples: [],
+    };
     if (src === "gvg") {
       o.gvg++;
       const ex = { level: extra.level ?? null, spd: extra.spd ?? null, sets: extra.sets || [] };
@@ -72,7 +87,9 @@ function artifactOptions(defenses, heroCodes) {
   };
   for (const d of defenses) {
     for (const c of d.community) {
-      for (const l of c.loadout) if (l.code && l.artifact) add(l.code, l.artifact.name, "gvg", { code: l.artifact.code, level: l.artifact.level, spd: l.spd, sets: l.sets });
+      for (const l of c.loadout)
+        if (l.code && l.artifact)
+          add(l.code, l.artifact.name, "gvg", { code: l.artifact.code, level: l.artifact.level, spd: l.spd, sets: l.sets });
     }
   }
   const samuh = loadSamuh();
@@ -81,9 +98,7 @@ function artifactOptions(defenses, heroCodes) {
   }
   const out: Record<string, any> = {};
   for (const [code, m] of opts) {
-    out[code] = [...m.values()]
-      .sort((a, b) => b.gvg * 3 + b.samuh - (a.gvg * 3 + a.samuh) || Number(b.mine) - Number(a.mine))
-      .slice(0, 6);
+    out[code] = [...m.values()].sort((a, b) => b.gvg * 3 + b.samuh - (a.gvg * 3 + a.samuh) || Number(b.mine) - Number(a.mine)).slice(0, 6);
   }
   return out;
 }
@@ -94,7 +109,9 @@ function heroKits(toHero) {
   let snap = { heroes: {} };
   try {
     snap = JSON.parse(fs.readFileSync(KITS_SNAPSHOT, "utf8"));
-  } catch { /* sem cópia */ }
+  } catch {
+    /* sem cópia */
+  }
   for (const [name, t] of Object.entries(snap.heroes || {})) {
     const code = toHero(name).code;
     if (!code) continue;
@@ -104,7 +121,8 @@ function heroKits(toHero) {
   }
   for (const [name, k] of Object.entries(readKits().heroes || {})) {
     const code = toHero(name).code;
-    if (code && k?.tags) out[code] = { tags: k.tags, skills: (k.skills || []).map((s) => ({ i: s.i, name: s.name, cd: s.cd, passive: s.passive })) };
+    if (code && k?.tags)
+      out[code] = { tags: k.tags, skills: (k.skills || []).map((s) => ({ i: s.i, name: s.name, cd: s.cd, passive: s.passive })) };
   }
   return out;
 }
@@ -118,11 +136,23 @@ export function loadGvg() {
   const idOf = (names) => teamKey(team(names).map((h) => h.code || h.name));
   const counter = (c) => {
     const heroes = team(c.heroes);
-    return { heroes, key: teamKey(heroes.map((h) => h.code || h.name)), w: c.w, l: c.l, battles: c.w + c.l, rate: c.w / Math.max(1, c.w + c.l) };
+    return {
+      heroes,
+      key: teamKey(heroes.map((h) => h.code || h.name)),
+      w: c.w,
+      l: c.l,
+      battles: c.w + c.l,
+      rate: c.w / Math.max(1, c.w + c.l),
+    };
   };
   const community = (c) => {
     const heroes = team(c.heroes);
-    return { ...c, heroes, key: teamKey(heroes.map((h) => h.code || h.name)), loadout: (c.loadout || []).map((l) => ({ ...l, code: toHero(l.name).code })) };
+    return {
+      ...c,
+      heroes,
+      key: teamKey(heroes.map((h) => h.code || h.name)),
+      loadout: (c.loadout || []).map((l) => ({ ...l, code: toHero(l.name).code })),
+    };
   };
   const lookups = cachedLookups();
   const byId = new Map<any, any>();
@@ -167,7 +197,8 @@ export function loadGvg() {
 
   const codes = new Set<any>();
   for (const d of defenses) for (const h of d.heroes) if (h.code) codes.add(h.code);
-  for (const d of defenses) for (const c of [...d.counters, ...d.community, ...d.reports]) for (const h of c.heroes) if (h.code) codes.add(h.code);
+  for (const d of defenses)
+    for (const c of [...d.counters, ...d.community, ...d.reports]) for (const h of c.heroes) if (h.code) codes.add(h.code);
   if (missing.size) console.warn(`GvG: heróis sem código no herodata: ${[...missing].join(", ")}`);
   cache = {
     label: raw.label,

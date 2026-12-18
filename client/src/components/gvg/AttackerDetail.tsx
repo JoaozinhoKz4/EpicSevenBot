@@ -17,11 +17,22 @@ export function AttackerDetail({ attacker, data, owned, onSelect }: any) {
   return (
     <div className={cx("g-detail")}>
       <div className={cx("g-detail-head")}>
-        <span className={cx("g-team named")}><span className={cx("g-hero")}><HeroIcon code={attacker.code} size={60} /><span className={cx("g-hero-name")}>{attacker.name}</span></span></span>
+        <span className={cx("g-team named")}>
+          <span className={cx("g-hero")}>
+            <HeroIcon code={attacker.code} size={60} />
+            <span className={cx("g-hero-name")}>{attacker.name}</span>
+          </span>
+        </span>
         <div className={cx("g-detail-stats")}>
-          <span className={cx("chip")}>Vitórias: <b>{fmtInt(attacker.w)}</b></span>
-          <span className={cx("chip")}>Aproveitamento: <b>{pct(attacker.rate)}</b></span>
-          <span className={cx("chip")}>Defesas derrubadas: <b>{attacker.defs}</b></span>
+          <span className={cx("chip")}>
+            Vitórias: <b>{fmtInt(attacker.w)}</b>
+          </span>
+          <span className={cx("chip")}>
+            Aproveitamento: <b>{pct(attacker.rate)}</b>
+          </span>
+          <span className={cx("chip")}>
+            Defesas derrubadas: <b>{attacker.defs}</b>
+          </span>
           {owned.size > 0 && <span className={cx("chip")}>{owned.has(attacker.code) ? "✓ Na sua conta" : "Não está na sua conta"}</span>}
         </div>
       </div>
@@ -38,8 +49,12 @@ export function AttackerDetail({ attacker, data, owned, onSelect }: any) {
             <div key={i} className={cx(`g-counter vs ${owned.size && haveCount(c.heroes, owned) === 3 ? "can" : ""}`)}>
               <Team team={c.heroes} owned={owned} size={34} />
               <span className={cx("g-vs")}>contra</span>
-              <Button className={cx("g-vs-def")} onClick={() => onSelect(d.id)} title="Abrir essa defesa"><Team team={d.heroes} size={28} /></Button>
-              <span className={cx("g-wl")}>{fmtInt(c.w)}–{fmtInt(c.l)}</span>
+              <Button className={cx("g-vs-def")} onClick={() => onSelect(d.id)} title="Abrir essa defesa">
+                <Team team={d.heroes} size={28} />
+              </Button>
+              <span className={cx("g-wl")}>
+                {fmtInt(c.w)}–{fmtInt(c.l)}
+              </span>
               <RateBar rate={c.rate} battles={c.battles} />
             </div>
           ))}

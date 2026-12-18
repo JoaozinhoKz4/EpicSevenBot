@@ -13,7 +13,17 @@ export function Spinner({ label, className }: { label?: ReactNode; className?: s
 }
 
 /** Estado vazio de uma lista ou painel: título curto, explicação e ação opcional. */
-export function EmptyState({ title, children, action, className }: { title: ReactNode; children?: ReactNode; action?: ReactNode; className?: string }) {
+export function EmptyState({
+  title,
+  children,
+  action,
+  className,
+}: {
+  title: ReactNode;
+  children?: ReactNode;
+  action?: ReactNode;
+  className?: string;
+}) {
   return (
     <div className={clsx(styles.empty, className)}>
       <p className={styles.emptyTitle}>{title}</p>

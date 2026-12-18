@@ -29,11 +29,13 @@ export function IsNumberish(options?: ValidationOptions) {
     {
       name: "isNumberish",
       validator: {
-        validate: (v) => v === "" || (typeof v === "number" && Number.isFinite(v)) || (typeof v === "string" && Number.isFinite(Number(v.replace(",", ".")))),
+        validate: (v) =>
+          v === "" ||
+          (typeof v === "number" && Number.isFinite(v)) ||
+          (typeof v === "string" && Number.isFinite(Number(v.replace(",", ".")))),
         defaultMessage: (a) => `${a?.property}: informe um número.`,
       },
     },
     options,
   );
 }
-

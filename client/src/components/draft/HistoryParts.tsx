@@ -23,13 +23,20 @@ export function Mini({ code, heroes, banned, onClick, title }: any) {
 /** Marcar o resultado do draft que acabou de terminar (fica no histórico da conta). */
 export function DraftResult({ draft, onChange }: any) {
   if (!draft) return null;
-  const set = (result) => rtaApi.patchDraft(draft.id, { result: draft.result === result ? null : result })
-    .then((r) => onChange?.(r.draft)).catch(() => {});
+  const set = (result) =>
+    rtaApi
+      .patchDraft(draft.id, { result: draft.result === result ? null : result })
+      .then((r) => onChange?.(r.draft))
+      .catch(() => {});
   return (
     <div className={cx("row dh-result")}>
       <span className={cx("muted small")}>Draft salvo no seu histórico. Como foi a partida? (dá para marcar depois em "Meus drafts")</span>
-      <Button className={cx(draft.result === "win" ? "on win" : "")} onClick={() => set("win")}>✓ Venci</Button>
-      <Button className={cx(draft.result === "loss" ? "on loss" : "")} onClick={() => set("loss")}>✗ Perdi</Button>
+      <Button className={cx(draft.result === "win" ? "on win" : "")} onClick={() => set("win")}>
+        ✓ Venci
+      </Button>
+      <Button className={cx(draft.result === "loss" ? "on loss" : "")} onClick={() => set("loss")}>
+        ✗ Perdi
+      </Button>
     </div>
   );
 }
@@ -42,14 +49,19 @@ export function HeroSearch({ heroes, onPick, exclude }: any) {
     if (!t) return [];
     return [...heroes.values()].filter((h) => !exclude.has(h.code) && norm(h.name).includes(t)).slice(0, 10);
   }, [q, heroes, exclude]);
-  const pick = (code) => { onPick(code); setQ(""); };
+  const pick = (code) => {
+    onPick(code);
+    setQ("");
+  };
   return (
     <div className={cx("dh-search")}>
       <Input
         value={q}
         placeholder="Buscar herói pelo nome (Enter escolhe o primeiro)…"
         onChange={(e) => setQ(e.target.value)}
-        onKeyDown={(e) => { if (e.key === "Enter" && list[0]) pick(list[0].code); }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && list[0]) pick(list[0].code);
+        }}
       />
       {list.length > 0 && (
         <div className={cx("dh-suggest")}>

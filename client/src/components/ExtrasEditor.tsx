@@ -11,34 +11,59 @@ import { Button, Input, Select, bindStyles } from "../ui";
 const cx = bindStyles(styles);
 
 let artifactsPromise: any = null;
-const loadArtifacts = () => (artifactsPromise ||= catalogApi.artifacts().catch((e: any) => { artifactsPromise = null; throw e; }));
+const loadArtifacts = () =>
+  (artifactsPromise ||= catalogApi.artifacts().catch((e: any) => {
+    artifactsPromise = null;
+    throw e;
+  }));
 
 const ORDER = ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd", "chc", "chd", "eff", "efr", "final_atk", "final_hp", "final_def"];
 const FINAL_PT = { final_atk: "Ataque final", final_hp: "Vida final", final_def: "Defesa final" };
 // Linhas da grade de bônus manuais: [rótulo, chave fixa, chave %]
 const MANUAL_ROWS = [
-  ["Ataque", "atk", "atk_pct"], ["Defesa", "def", "def_pct"], ["Vida", "hp", "hp_pct"],
-  ["Velocidade", "spd"], ["Chance crít.", "chc"], ["Dano crít.", "chd"], ["Eficácia", "eff"], ["Resistência", "efr"],
+  ["Ataque", "atk", "atk_pct"],
+  ["Defesa", "def", "def_pct"],
+  ["Vida", "hp", "hp_pct"],
+  ["Velocidade", "spd"],
+  ["Chance crít.", "chc"],
+  ["Dano crít.", "chd"],
+  ["Eficácia", "eff"],
+  ["Resistência", "efr"],
 ];
-const FINAL_ROWS = [["Ataque final", "atk"], ["Defesa final", "def"], ["Vida final", "hp"]];
+const FINAL_ROWS = [
+  ["Ataque final", "atk"],
+  ["Defesa final", "def"],
+  ["Vida final", "hp"],
+];
 
 const isPct = (k) => PCT_STATS.has(k) || k.startsWith("final_");
 const fmtVal = (k, v) => (isPct(k) ? `${v}%` : Math.round(v).toLocaleString("pt-BR"));
 const statName = (k) => FINAL_PT[k] || (STAT_PT[k] || k).replace(" %", "");
 export const bonusText = (bonus) =>
-  ORDER.filter((k) => bonus?.[k]).map((k) => `${statName(k)} +${fmtVal(k, bonus[k])}`).join(" · ");
+  ORDER.filter((k) => bonus?.[k])
+    .map((k) => `${statName(k)} +${fmtVal(k, bonus[k])}`)
+    .join(" · ");
 
 function artifactLabel(a, level) {
   const lv = Number(level) || 0;
   const at = (b) => Math.round((b * 13 - b) * (lv / 30) + b);
-  const parts = [a.stats.attack && `Atq ${at(a.stats.attack)}`, a.stats.health && `Vida ${at(a.stats.health)}`, a.stats.defense && `Def ${at(a.stats.defense)}`].filter(Boolean);
+  const parts = [
+    a.stats.attack && `Atq ${at(a.stats.attack)}`,
+    a.stats.health && `Vida ${at(a.stats.health)}`,
+    a.stats.defense && `Def ${at(a.stats.defense)}`,
+  ].filter(Boolean);
   return `${a.name} (${a.rarity}★${parts.length ? ` · ${parts.join(" / ")}` : ""})`;
 }
 
 const EMPTY = { artifact: "", artifactLevel: 30, imprint: "", ee: "", stars: 6, manual: {}, final: {} };
 const fromSaved = (s) => ({
-  artifact: s?.artifact || "", artifactLevel: s?.artifactLevel ?? 30, imprint: s?.imprint || "", ee: s?.ee ?? "",
-  stars: s?.stars || 6, manual: { ...(s?.manual || {}) }, final: { ...(s?.final || {}) },
+  artifact: s?.artifact || "",
+  artifactLevel: s?.artifactLevel ?? 30,
+  imprint: s?.imprint || "",
+  ee: s?.ee ?? "",
+  stars: s?.stars || 6,
+  manual: { ...(s?.manual || {}) },
+  final: { ...(s?.final || {}) },
 });
 
 function Num({ value, onChange, suffix, title }: any) {
@@ -78,7 +103,10 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
         setSel(fromSaved(x.selected));
       })
       .catch((e: any) => alive && setError(e.message));
-    return () => { alive = false; clearTimeout(timer.current); };
+    return () => {
+      alive = false;
+      clearTimeout(timer.current);
+    };
   }, [code]);
 
   function save(next, delay = 0) {
@@ -106,12 +134,18 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
   const mine = arts.filter((a) => a.role === role);
   const any = arts.filter((a) => !a.role);
   const other = arts.filter((a) => a.role && a.role !== role);
-  const opt = (a) => <option key={a.name} value={a.name}>{artifactLabel(a, sel.artifactLevel)}</option>;
+  const opt = (a) => (
+    <option key={a.name} value={a.name}>
+      {artifactLabel(a, sel.artifactLevel)}
+    </option>
+  );
   const ee = info.ee;
   const bonus = bonusText(info.bonus);
   const setManual = (k, v) => save({ ...sel, manual: { ...sel.manual, [k]: v } }, 600);
   const setFinal = (k, v) => save({ ...sel, final: { ...sel.final, [k]: v } }, 600);
-  const nExtra = Object.values(sel.manual).filter((v) => v !== "" && Number(v)).length + Object.values(sel.final).filter((v) => v !== "" && Number(v)).length;
+  const nExtra =
+    Object.values(sel.manual).filter((v) => v !== "" && Number(v)).length +
+    Object.values(sel.final).filter((v) => v !== "" && Number(v)).length;
   const hasAny = Boolean(info.selected);
 
   const main = (
@@ -133,8 +167,16 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
       )}
       <label className={cx("x-field x-inline")}>
         <span className={cx("x-label")}>Nível</span>
-        <Select value={sel.artifactLevel} disabled={!sel.artifact} onChange={(e) => save({ ...sel, artifactLevel: Number(e.target.value) })}>
-          {Array.from({ length: 31 }, (_, i) => 30 - i).map((n) => <option key={n} value={n}>+{n}</option>)}
+        <Select
+          value={sel.artifactLevel}
+          disabled={!sel.artifact}
+          onChange={(e) => save({ ...sel, artifactLevel: Number(e.target.value) })}
+        >
+          {Array.from({ length: 31 }, (_, i) => 30 - i).map((n) => (
+            <option key={n} value={n}>
+              +{n}
+            </option>
+          ))}
         </Select>
       </label>
       <hr />
@@ -155,11 +197,20 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
       </label>
       <hr />
       <label className={cx("x-field")}>
-        <span className={cx("x-label")} title="Equipamento exclusivo">EE</span>
+        <span className={cx("x-label")} title="Equipamento exclusivo">
+          EE
+        </span>
         {ee ? (
           <span className={cx("x-ee")}>
-            <Num value={sel.ee} suffix={isPct(ee.key) ? "%" : ""} title={`Faixa do EE: ${ee.min} a ${ee.max}`} onChange={(v) => save({ ...sel, ee: v }, 600)} />
-            <span className={cx("muted small")}>{statName(ee.key)}, de {fmtVal(ee.key, ee.min)} a {fmtVal(ee.key, ee.max)}</span>
+            <Num
+              value={sel.ee}
+              suffix={isPct(ee.key) ? "%" : ""}
+              title={`Faixa do EE: ${ee.min} a ${ee.max}`}
+              onChange={(v) => save({ ...sel, ee: v }, 600)}
+            />
+            <span className={cx("muted small")}>
+              {statName(ee.key)}, de {fmtVal(ee.key, ee.min)} a {fmtVal(ee.key, ee.max)}
+            </span>
           </span>
         ) : (
           <span className={cx("muted small")}>Este herói não tem EE com status.</span>
@@ -188,7 +239,9 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
           </div>
         ))}
       </div>
-      <h5>Multiplicadores finais <span className={cx("muted small")}>(ex.: artefato da Lethe)</span></h5>
+      <h5>
+        Multiplicadores finais <span className={cx("muted small")}>(ex.: artefato da Lethe)</span>
+      </h5>
       <div className={cx("x-grid")}>
         {FINAL_ROWS.map(([label, k]) => (
           <div key={k} className={cx("x-grid-row")}>
@@ -210,11 +263,15 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
             <summary className={cx("small")}>Outros bônus e multiplicadores{nExtra ? ` (${nExtra})` : ""}</summary>
             {extra}
           </details>
-        ) : extra}
+        ) : (
+          extra
+        )}
       </div>
       <div className={cx("x-sum small")}>
         {bonus ? (
-          <><span className={cx("muted")}>Soma:</span> {bonus}</>
+          <>
+            <span className={cx("muted")}>Soma:</span> {bonus}
+          </>
         ) : hasAny ? (
           <span className={cx("muted")}>Nenhum bônus de status.</span>
         ) : fallback ? (
@@ -223,7 +280,13 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
           <span className={cx("muted")}>Nada escolhido ainda.</span>
         )}
         {hasAny && (
-          <Button type="button" size="icon" className={cx("x-clear")} title="Apaga artefato, imprint, EE e bônus deste herói" onClick={() => save({ ...EMPTY, manual: {}, final: {} })}>
+          <Button
+            type="button"
+            size="icon"
+            className={cx("x-clear")}
+            title="Apaga artefato, imprint, EE e bônus deste herói"
+            onClick={() => save({ ...EMPTY, manual: {}, final: {} })}
+          >
             Limpar
           </Button>
         )}

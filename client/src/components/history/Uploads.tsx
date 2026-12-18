@@ -22,7 +22,9 @@ export function Uploads({ snapshots, onChange }: any) {
     setBusy(true);
     try {
       const r = await historyApi.importFile(file, new Date(date).getTime());
-      setMsg(r.duplicate ? `Esse arquivo já está no histórico (${dateTxt(r.entry.date, true)}).` : "✓ Arquivo antigo adicionado ao histórico.");
+      setMsg(
+        r.duplicate ? `Esse arquivo já está no histórico (${dateTxt(r.entry.date, true)}).` : "✓ Arquivo antigo adicionado ao histórico.",
+      );
       setFile(null);
       onChange();
     } catch (e: any) {
@@ -39,19 +41,42 @@ export function Uploads({ snapshots, onChange }: any) {
 
   return (
     <section className={cx("h-uploads")}>
-      <h2>Registros <span className={cx("muted small")}>({snapshots.length})</span></h2>
+      <h2>
+        Registros <span className={cx("muted small")}>({snapshots.length})</span>
+      </h2>
       <ul className={cx("h-snaps")}>
         {snapshots.map((s, i) => (
           <li key={s.id}>
-            <span className={cx("h-snap-date")}>{dateTxt(s.date, true)}{i === 0 && <span className={cx("badge")}>mais recente</span>}</span>
+            <span className={cx("h-snap-date")}>
+              {dateTxt(s.date, true)}
+              {i === 0 && <span className={cx("badge")}>mais recente</span>}
+            </span>
             <span className={cx("muted small")}>
-              {s.kind === "manual" ? <><b className={cx("h-kind")}>✎ {s.note || "Ajuste manual"}</b> · </> : s.kind === "import" ? "arquivo antigo · " : ""}
+              {s.kind === "manual" ? (
+                <>
+                  <b className={cx("h-kind")}>✎ {s.note || "Ajuste manual"}</b> ·{" "}
+                </>
+              ) : s.kind === "import" ? (
+                "arquivo antigo · "
+              ) : (
+                ""
+              )}
               {s.file} · {s.items} itens · {s.geared} heróis equipados
             </span>
             {confirm === s.id ? (
-              <span className={cx("h-confirm")}>Excluir? <Button className={cx("linkish")} onClick={() => remove(s.id)}>Sim</Button> <Button className={cx("linkish")} onClick={() => setConfirm(null)}>Não</Button></span>
+              <span className={cx("h-confirm")}>
+                Excluir?{" "}
+                <Button className={cx("linkish")} onClick={() => remove(s.id)}>
+                  Sim
+                </Button>{" "}
+                <Button className={cx("linkish")} onClick={() => setConfirm(null)}>
+                  Não
+                </Button>
+              </span>
             ) : (
-              <Button size="icon" title="Excluir esta importação do histórico" onClick={() => setConfirm(s.id)}>✕</Button>
+              <Button size="icon" title="Excluir esta importação do histórico" onClick={() => setConfirm(s.id)}>
+                ✕
+              </Button>
             )}
           </li>
         ))}
@@ -59,12 +84,28 @@ export function Uploads({ snapshots, onChange }: any) {
       </ul>
       <details className={cx("h-old")}>
         <summary>Adicionar um gear.txt antigo</summary>
-        <p className={cx("muted small")}>Tem exports antigos do Fribbels? Eles entram no histórico com a data que você escolher, sem trocar o gear atual.</p>
+        <p className={cx("muted small")}>
+          Tem exports antigos do Fribbels? Eles entram no histórico com a data que você escolher, sem trocar o gear atual.
+        </p>
         <div className={cx("row")}>
           <Button onClick={() => input.current?.click()}>{file ? file.name : "Escolher arquivo"}</Button>
-          <input ref={input} type="file" accept=".txt,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = ""; }} />
+          <input
+            ref={input}
+            type="file"
+            accept=".txt,.json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) pick(f);
+              e.target.value = "";
+            }}
+          />
           {file && <Input type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} title="Data do export" />}
-          {file && <Button variant="primary" disabled={busy || !date} onClick={send}>{busy ? "Enviando..." : "Adicionar"}</Button>}
+          {file && (
+            <Button variant="primary" disabled={busy || !date} onClick={send}>
+              {busy ? "Enviando..." : "Adicionar"}
+            </Button>
+          )}
         </div>
         {msg && <p className={cx("small")}>{msg}</p>}
       </details>

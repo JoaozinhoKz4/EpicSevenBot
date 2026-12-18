@@ -13,15 +13,32 @@ const text = (v: unknown, max = 60) => String(v ?? "").slice(0, max);
 export function sanitizeBuild(b: any) {
   if (!b || typeof b !== "object") throw new BadRequestException("Build inválida.");
   const items = (Array.isArray(b.items) ? b.items : []).slice(0, 6).map((it: any) => ({
-    slot: text(it?.slot, 12), set: text(it?.set, 20), level: num(it?.level), enhance: num(it?.enhance),
+    slot: text(it?.slot, 12),
+    set: text(it?.set, 20),
+    level: num(it?.level),
+    enhance: num(it?.enhance),
     main: { type: text(it?.main?.type, 10), value: num(it?.main?.value) },
-    subs: Object.fromEntries(Object.entries(it?.subs || {}).slice(0, 4).map(([k, v]) => [text(k, 10), num(v)])),
+    subs: Object.fromEntries(
+      Object.entries(it?.subs || {})
+        .slice(0, 4)
+        .map(([k, v]) => [text(k, 10), num(v)]),
+    ),
     reforged: Boolean(it?.reforged),
   }));
   if (!items.length) throw new BadRequestException("A build não tem peças.");
-  const damage = Object.fromEntries(Object.entries(b.damage || {}).filter(([k]) => /^S[123]$/.test(k)).map(([k, d]: [string, any]) => [k, {
-    normal: num(d?.normal), crit: num(d?.crit), expected: num(d?.expected), targets: num(d?.targets),
-  }]));
+  const damage = Object.fromEntries(
+    Object.entries(b.damage || {})
+      .filter(([k]) => /^S[123]$/.test(k))
+      .map(([k, d]: [string, any]) => [
+        k,
+        {
+          normal: num(d?.normal),
+          crit: num(d?.crit),
+          expected: num(d?.expected),
+          targets: num(d?.targets),
+        },
+      ]),
+  );
   return {
     hero: { code: text(b.hero?.code, 12), name: text(b.hero?.name, 60) },
     stats: Object.fromEntries(STATS.map((k) => [k, num(b.stats?.[k])])),

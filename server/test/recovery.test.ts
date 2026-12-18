@@ -3,10 +3,16 @@ import test from "node:test";
 import { buildRecoveryQuiz, checkRecoveryAnswers } from "../src/domain/recovery.js";
 
 let seed = 7;
-const rng = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+const rng = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
 
 const item = (id: string, slot: string, hero: string | null, main: string, value: number, set = "speed", sub = id.length) => ({
-  id, slot, set, enhance: 15, main: { type: main, value }, subs: { chc: sub, spd: 4 }, equippedBy: hero,
+  id,
+  slot,
+  set,
+  enhance: 15,
+  main: { type: main, value },
+  subs: { chc: sub, spd: 4 },
+  equippedBy: hero,
 });
 
 const items = [
@@ -34,7 +40,12 @@ test("perguntas de recuperação: uma por herói, alternativa certa entre outras
     assert.ok(q.options.every((o: any) => !("id" in o) && !("equippedBy" in o)));
   });
   assert.ok(checkRecoveryAnswers(quiz.answers, [...quiz.answers]));
-  assert.ok(!checkRecoveryAnswers(quiz.answers, quiz.answers.map((a) => (a + 1) % 4)));
+  assert.ok(
+    !checkRecoveryAnswers(
+      quiz.answers,
+      quiz.answers.map((a) => (a + 1) % 4),
+    ),
+  );
   assert.ok(!checkRecoveryAnswers(quiz.answers, [quiz.answers[0]]));
   assert.ok(!checkRecoveryAnswers(quiz.answers, "0,1"));
 });
@@ -42,7 +53,19 @@ test("perguntas de recuperação: uma por herói, alternativa certa entre outras
 test("sem gear suficiente não há perguntas", () => {
   assert.equal(buildRecoveryQuiz([], rng), null);
   // Só um herói equipado: faltam perguntas.
-  assert.equal(buildRecoveryQuiz(items.map((it) => (it.equippedBy === "Luna" ? { ...it, equippedBy: null } : it)), rng), null);
+  assert.equal(
+    buildRecoveryQuiz(
+      items.map((it) => (it.equippedBy === "Luna" ? { ...it, equippedBy: null } : it)),
+      rng,
+    ),
+    null,
+  );
   // Poucas peças no slot: faltam alternativas.
-  assert.equal(buildRecoveryQuiz(items.filter((it) => ["b1", "b2", "n1"].includes(it.id)), rng), null);
+  assert.equal(
+    buildRecoveryQuiz(
+      items.filter((it) => ["b1", "b2", "n1"].includes(it.id)),
+      rng,
+    ),
+    null,
+  );
 });

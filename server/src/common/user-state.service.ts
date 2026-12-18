@@ -12,7 +12,15 @@ import { parseGear } from "../domain/gear.js";
 import { applyFixes } from "../domain/itemFixes.js";
 import { applyManual } from "../domain/manualGear.js";
 import {
-  ArenaDefense, ArenaRecord, GearFile, GvgAttack, HeroExtras, HistorySnapshot, ItemFix, ManualHero, UserHero,
+  ArenaDefense,
+  ArenaRecord,
+  GearFile,
+  GvgAttack,
+  HeroExtras,
+  HistorySnapshot,
+  ItemFix,
+  ManualHero,
+  UserHero,
 } from "../database/entities.js";
 
 export const BUILT_MIN_PIECES = 4;
@@ -111,7 +119,14 @@ export class UserStateService {
       manual: { heroes: Object.fromEntries(manual.map((r) => [r.heroCode, r.data])) },
       fixes: Object.fromEntries(fixes.map((r) => [r.itemId, r.data])),
       notes: notes.map((n) => ({
-        id: n.id, defId: n.defenseId, attack: n.attackKey, heroes: n.heroes, text: n.text, result: n.result, artifacts: n.artifacts, at: n.at.toISOString(),
+        id: n.id,
+        defId: n.defenseId,
+        attack: n.attackKey,
+        heroes: n.heroes,
+        text: n.text,
+        result: n.result,
+        artifacts: n.artifacts,
+        at: n.at.toISOString(),
       })),
       arena: {
         defenses: defenses.map((d) => ({ id: d.defId, heroes: d.heroes, label: d.label, at: d.at.toISOString() })),
@@ -125,7 +140,14 @@ export class UserStateService {
       history: this.historyRepo(s, snaps),
       onSave: (kind: string, value: unknown) => this.onSave(s, kind, value),
     });
-    s.gear = { file: gearFile?.fileName || null, uploadedAt: gearFile?.uploadedAt || null, fileContent: gearFile?.content || null, parsedGear: EMPTY_GEAR, rawGear: EMPTY_GEAR, state: null };
+    s.gear = {
+      file: gearFile?.fileName || null,
+      uploadedAt: gearFile?.uploadedAt || null,
+      fileContent: gearFile?.content || null,
+      parsedGear: EMPTY_GEAR,
+      rawGear: EMPTY_GEAR,
+      state: null,
+    };
     if (gearFile) {
       try {
         s.gear.parsedGear = parseGear(gearFile.content);
@@ -141,7 +163,11 @@ export class UserStateService {
   /** Refaz o gear em uso: gear.txt + ajustes de peças + gear manual. */
   applyGear(s: UserState) {
     s.gear.rawGear = applyFixes(s.gear.parsedGear, s.data.fixes || {});
-    const { items, owned, geared, heroCodeById, manualCodes, skipped } = applyManual(s.gear.rawGear, s.data.manual || { heroes: {} }, heroName);
+    const { items, owned, geared, heroCodeById, manualCodes, skipped } = applyManual(
+      s.gear.rawGear,
+      s.data.manual || { heroes: {} },
+      heroName,
+    );
     s.gear.state = { items, owned, geared, heroCodeById, manualCodes, skipped };
   }
 
@@ -156,21 +182,32 @@ export class UserStateService {
   syncHeroes(s: UserState) {
     const st = s.gear.state;
     const codes = new Set<string>([...(st.owned || []), ...Object.keys(st.geared || {})]);
-    const rows = [...codes].filter((c) => /^[a-z0-9_]{2,20}$/i.test(c)).map((code) => {
-      const pieces = Number(st.geared?.[code] || 0);
-      return { userId: s.user.id, code, name: heroName(code).slice(0, 80), pieces, built: pieces >= BUILT_MIN_PIECES, manual: (st.manualCodes || []).includes(code) };
-    });
-    const repo = this.db.getRepository(UserHero);
-    s.defer((async () => {
-      await this.db.transaction(async (m) => {
-        const r = m.getRepository(UserHero);
-        const keep = rows.map((x) => x.code);
-        const qb = r.createQueryBuilder().delete().where("userId = :uid", { uid: s.user.id });
-        if (keep.length) qb.andWhere("code NOT IN (:...keep)", { keep });
-        await qb.execute();
-        for (let i = 0; i < rows.length; i += 500) await r.upsert(rows.slice(i, i + 500), ["userId", "code"]);
+    const rows = [...codes]
+      .filter((c) => /^[a-z0-9_]{2,20}$/i.test(c))
+      .map((code) => {
+        const pieces = Number(st.geared?.[code] || 0);
+        return {
+          userId: s.user.id,
+          code,
+          name: heroName(code).slice(0, 80),
+          pieces,
+          built: pieces >= BUILT_MIN_PIECES,
+          manual: (st.manualCodes || []).includes(code),
+        };
       });
-    })());
+    const repo = this.db.getRepository(UserHero);
+    s.defer(
+      (async () => {
+        await this.db.transaction(async (m) => {
+          const r = m.getRepository(UserHero);
+          const keep = rows.map((x) => x.code);
+          const qb = r.createQueryBuilder().delete().where("userId = :uid", { uid: s.user.id });
+          if (keep.length) qb.andWhere("code NOT IN (:...keep)", { keep });
+          await qb.execute();
+          for (let i = 0; i < rows.length; i += 500) await r.upsert(rows.slice(i, i + 500), ["userId", "code"]);
+        });
+      })(),
+    );
     return repo;
   }
 
@@ -183,28 +220,53 @@ export class UserStateService {
       case "extras":
         return s.defer(this.syncKeyed(HeroExtras, uid, "heroCode", prev || {}, value || {}, (code, data) => ({ heroCode: code, data })));
       case "manual":
-        return s.defer(this.syncKeyed(ManualHero, uid, "heroCode", prev?.heroes || {}, value?.heroes || {}, (code, data) => ({ heroCode: code, data })));
+        return s.defer(
+          this.syncKeyed(ManualHero, uid, "heroCode", prev?.heroes || {}, value?.heroes || {}, (code, data) => ({ heroCode: code, data })),
+        );
       case "fixes":
         return s.defer(this.syncKeyed(ItemFix, uid, "itemId", prev || {}, value || {}, (id, data) => ({ itemId: id, data })));
       case "notes":
-        return s.defer(this.syncKeyed(GvgAttack, uid, "id", byId(prev || []), byId(value || []), (id, n: any) => ({
-          id, defenseId: n.defId, attackKey: n.attack, heroes: n.heroes || null, artifacts: n.artifacts || null, result: n.result || null, text: n.text || "", at: new Date(n.at),
-        })));
+        return s.defer(
+          this.syncKeyed(GvgAttack, uid, "id", byId(prev || []), byId(value || []), (id, n: any) => ({
+            id,
+            defenseId: n.defId,
+            attackKey: n.attack,
+            heroes: n.heroes || null,
+            artifacts: n.artifacts || null,
+            result: n.result || null,
+            text: n.text || "",
+            at: new Date(n.at),
+          })),
+        );
       case "arena":
-        s.defer(this.syncKeyed(ArenaDefense, uid, "defId", byId(prev?.defenses || []), byId(value?.defenses || []), (id, d: any) => ({
-          defId: id, heroes: d.heroes, label: d.label || null, at: new Date(d.at || Date.now()),
-        })));
-        return s.defer(this.syncKeyed(ArenaRecord, uid, "id", byId(prev?.records || []), byId(value?.records || []), (id, r: any) => {
-          const { id: _i, defId, at, ...data } = r;
-          return { id, defId, at: new Date(at || Date.now()), data };
-        }));
+        s.defer(
+          this.syncKeyed(ArenaDefense, uid, "defId", byId(prev?.defenses || []), byId(value?.defenses || []), (id, d: any) => ({
+            defId: id,
+            heroes: d.heroes,
+            label: d.label || null,
+            at: new Date(d.at || Date.now()),
+          })),
+        );
+        return s.defer(
+          this.syncKeyed(ArenaRecord, uid, "id", byId(prev?.records || []), byId(value?.records || []), (id, r: any) => {
+            const { id: _i, defId, at, ...data } = r;
+            return { id, defId, at: new Date(at || Date.now()), data };
+          }),
+        );
       default:
         this.log.warn(`Gravação de tipo desconhecido: ${kind}`);
     }
   }
 
   /** Grava a diferença entre dois mapas chave -> valor (apaga o que saiu, grava o que mudou). */
-  private async syncKeyed<T extends ObjectLiteral>(entity: EntityTarget<T>, userId: string, keyCol: string, prev: Record<string, any>, next: Record<string, any>, toRow: (key: string, v: any) => Record<string, unknown>) {
+  private async syncKeyed<T extends ObjectLiteral>(
+    entity: EntityTarget<T>,
+    userId: string,
+    keyCol: string,
+    prev: Record<string, any>,
+    next: Record<string, any>,
+    toRow: (key: string, v: any) => Record<string, unknown>,
+  ) {
     const repo = this.db.getRepository(entity);
     const removed = Object.keys(prev).filter((k) => !(k in next));
     const changed = Object.keys(next).filter((k) => json(prev[k]) !== json(next[k]));

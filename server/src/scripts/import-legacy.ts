@@ -10,7 +10,17 @@ import path from "node:path";
 
 import { createDataSource } from "../database/data-source.js";
 import {
-  ArenaDefense, ArenaRecord, GearFile, GvgAttack, HeroExtras, HistorySnapshot, ItemFix, ManualHero, UsageEvent, User, UserHero,
+  ArenaDefense,
+  ArenaRecord,
+  GearFile,
+  GvgAttack,
+  HeroExtras,
+  HistorySnapshot,
+  ItemFix,
+  ManualHero,
+  UsageEvent,
+  User,
+  UserHero,
 } from "../database/entities.js";
 import { userKey } from "../domain/accounts.js";
 import { heroList, loadHeroes } from "../domain/data.js";
@@ -69,8 +79,14 @@ let createdUsers = 0;
 for (const [key, u] of Object.entries<any>(legacyUsers)) {
   if (await usersRepo.exist({ where: { key } })) continue;
   await usersRepo.insert({
-    key, name: String(u.name || key).slice(0, 40), salt: u.salt, hash: u.hash, role: u.role === "admin" ? "admin" : "user", disabled: !!u.disabled,
-    createdAt: new Date(u.createdAt || Date.now()), lastLoginAt: u.lastLoginAt ? new Date(u.lastLoginAt) : null,
+    key,
+    name: String(u.name || key).slice(0, 40),
+    salt: u.salt,
+    hash: u.hash,
+    role: u.role === "admin" ? "admin" : "user",
+    disabled: !!u.disabled,
+    createdAt: new Date(u.createdAt || Date.now()),
+    lastLoginAt: u.lastLoginAt ? new Date(u.lastLoginAt) : null,
   });
   createdUsers++;
 }
@@ -89,7 +105,14 @@ for (const u of allUsers) {
     if (have.has(entry.id)) continue;
     const snapshot = json(`history/${u.key}/${entry.id}.json`);
     if (!snapshot) continue;
-    await snapRepo.insert({ userId: u.id, snapId: entry.id, date: new Date(entry.date), entry, snapshot, raw: files.get(`history/${u.key}/${entry.id}.txt.gz`) || null });
+    await snapRepo.insert({
+      userId: u.id,
+      snapId: entry.id,
+      date: new Date(entry.date),
+      entry,
+      snapshot,
+      raw: files.get(`history/${u.key}/${entry.id}.txt.gz`) || null,
+    });
     snaps++;
   }
 }
@@ -113,17 +136,49 @@ if (!owner) {
     return r.identifiers.filter(Boolean).length;
   };
   const n = {
-    extras: await ins(HeroExtras, Object.entries(extras).map(([heroCode, data]) => ({ userId: uid, heroCode, data }))),
-    manual: await ins(ManualHero, Object.entries(manual.heroes || {}).map(([heroCode, data]) => ({ userId: uid, heroCode, data }))),
-    fixes: await ins(ItemFix, Object.entries(fixes).map(([itemId, data]) => ({ userId: uid, itemId, data }))),
-    notes: await ins(GvgAttack, notes.map((x: any) => ({
-      id: x.id, userId: uid, defenseId: x.defId, attackKey: x.attack, heroes: x.heroes || null, artifacts: x.artifacts || null, result: x.result || null, text: x.text || "", at: new Date(x.at || Date.now()),
-    }))),
-    arenaDefs: await ins(ArenaDefense, (arena.defenses || []).map((d: any) => ({ userId: uid, defId: d.id, heroes: d.heroes, label: d.label || null, at: new Date(d.at || Date.now()) }))),
-    arenaRecs: await ins(ArenaRecord, (arena.records || []).map((r: any) => {
-      const { id, defId, at, ...data } = r;
-      return { id, userId: uid, defId, at: new Date(at || Date.now()), data };
-    })),
+    extras: await ins(
+      HeroExtras,
+      Object.entries(extras).map(([heroCode, data]) => ({ userId: uid, heroCode, data })),
+    ),
+    manual: await ins(
+      ManualHero,
+      Object.entries(manual.heroes || {}).map(([heroCode, data]) => ({ userId: uid, heroCode, data })),
+    ),
+    fixes: await ins(
+      ItemFix,
+      Object.entries(fixes).map(([itemId, data]) => ({ userId: uid, itemId, data })),
+    ),
+    notes: await ins(
+      GvgAttack,
+      notes.map((x: any) => ({
+        id: x.id,
+        userId: uid,
+        defenseId: x.defId,
+        attackKey: x.attack,
+        heroes: x.heroes || null,
+        artifacts: x.artifacts || null,
+        result: x.result || null,
+        text: x.text || "",
+        at: new Date(x.at || Date.now()),
+      })),
+    ),
+    arenaDefs: await ins(
+      ArenaDefense,
+      (arena.defenses || []).map((d: any) => ({
+        userId: uid,
+        defId: d.id,
+        heroes: d.heroes,
+        label: d.label || null,
+        at: new Date(d.at || Date.now()),
+      })),
+    ),
+    arenaRecs: await ins(
+      ArenaRecord,
+      (arena.records || []).map((r: any) => {
+        const { id, defId, at, ...data } = r;
+        return { id, userId: uid, defId, at: new Date(at || Date.now()), data };
+      }),
+    ),
     gear: 0,
   };
   const gear = files.get("gear-atual.txt");
@@ -138,19 +193,32 @@ if (!owner) {
     const codes = new Set<string>([...st.owned, ...Object.keys(st.geared || {})]);
     const rows = [...codes].map((code) => {
       const pieces = Number(st.geared?.[code] || 0);
-      return { userId: uid, code, name: nameOf(code).slice(0, 80), pieces, built: pieces >= 4, manual: (st.manualCodes || []).includes(code) };
+      return {
+        userId: uid,
+        code,
+        name: nameOf(code).slice(0, 80),
+        pieces,
+        built: pieces >= 4,
+        manual: (st.manualCodes || []).includes(code),
+      };
     });
     for (let i = 0; i < rows.length; i += 500) await ds.getRepository(UserHero).upsert(rows.slice(i, i + 500), ["userId", "code"]);
   }
-  console.log(`Conta "${owner.name}" recebeu: gear ${n.gear}, bônus ${n.extras}, gear manual ${n.manual}, ajustes ${n.fixes}, ataques GvG ${n.notes}, defesas Arena ${n.arenaDefs}, ataques Arena ${n.arenaRecs}.`);
+  console.log(
+    `Conta "${owner.name}" recebeu: gear ${n.gear}, bônus ${n.extras}, gear manual ${n.manual}, ajustes ${n.fixes}, ataques GvG ${n.notes}, defesas Arena ${n.arenaDefs}, ataques Arena ${n.arenaRecs}.`,
+  );
 }
 
 // ---------- Eventos de uso antigos ----------
-const legacyEvents = await ds.query(`SELECT 1 FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'legacy_usage_events'`);
+const legacyEvents = await ds.query(
+  `SELECT 1 FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'legacy_usage_events'`,
+);
 if (legacyEvents.length) {
   const rows = await ds.query(`SELECT user_key, kind, hero, created_at FROM legacy_usage_events`);
   if (rows.length) {
-    await ds.getRepository(UsageEvent).insert(rows.map((r: any) => ({ userId: byKey.get(r.user_key)?.id || null, kind: r.kind, hero: r.hero, createdAt: r.created_at })));
+    await ds
+      .getRepository(UsageEvent)
+      .insert(rows.map((r: any) => ({ userId: byKey.get(r.user_key)?.id || null, kind: r.kind, hero: r.hero, createdAt: r.created_at })));
   }
   await ds.query(`DROP TABLE legacy_usage_events`);
   console.log(`Métricas: ${rows.length} eventos antigos importados.`);

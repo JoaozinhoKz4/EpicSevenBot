@@ -14,13 +14,18 @@ const fileOf = (season) => path.join(RTA_DIR, `${season.replace(/[^\w-]/g, "_")}
 
 function cachedSeasons() {
   if (!fs.existsSync(RTA_DIR)) return [];
-  return fs.readdirSync(RTA_DIR).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
+  return fs
+    .readdirSync(RTA_DIR)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => f.slice(0, -5));
 }
 
 /** Lê do cache. Sem temporada: a mais recente baixada. */
 export function loadSeason(season) {
   if (!season) {
-    const all = cachedSeasons().map((s) => loadSeason(s)).filter(Boolean);
+    const all = cachedSeasons()
+      .map((s) => loadSeason(s))
+      .filter(Boolean);
     all.sort((a, b) => String(b.fetchedAt).localeCompare(String(a.fetchedAt)));
     // Prefere a temporada atual do site (a primeira da lista de temporadas).
     const current = all[0]?.seasons?.[0]?.code;

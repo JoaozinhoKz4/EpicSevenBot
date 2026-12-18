@@ -52,17 +52,22 @@ export class Scorer {
       w = STATS.map((s) => Number(target.weights?.[s] ?? 0) || 0);
     }
     let sum = w.reduce((a, b) => a + b, 0);
-    if (sum <= 0) { w = new Array(N).fill(0); w[STAT_IDX.spd] = 1; sum = 1; }
+    if (sum <= 0) {
+      w = new Array(N).fill(0);
+      w[STAT_IDX.spd] = 1;
+      sum = 1;
+    }
     this.w = w.map((x) => x / sum);
     this.hasMin = hasValues(target.min);
     this.hasMax = hasValues(target.max);
-    const lim = (o, s, d) => (o?.[s] === null || o?.[s] === "" || o?.[s] === undefined || !Number.isFinite(Number(o[s])) ? d : Number(o[s]));
+    const lim = (o, s, d) =>
+      o?.[s] === null || o?.[s] === "" || o?.[s] === undefined || !Number.isFinite(Number(o[s])) ? d : Number(o[s]);
     this.min = STATS.map((s) => lim(target.min, s, -Infinity));
     this.max = STATS.map((s) => lim(target.max, s, Infinity));
     // Filtros de métricas derivadas (EHP, dano...), como os "rating filters" do Fribbels.
-    this.dFilters = DERIVED_KEYS
-      .map((k) => [k, lim(target.min, k, -Infinity), lim(target.max, k, Infinity)])
-      .filter(([, lo, hi]) => lo > -Infinity || hi < Infinity);
+    this.dFilters = DERIVED_KEYS.map((k) => [k, lim(target.min, k, -Infinity), lim(target.max, k, Infinity)]).filter(
+      ([, lo, hi]) => lo > -Infinity || hi < Infinity,
+    );
   }
 
   /** V: status finais (array de 8) -> nota (100 = igual à referência). */
@@ -160,13 +165,25 @@ export class HeroOptimizer {
     const ranked = [...this.pool[slot]].sort((a, b) => this.sc.itemProxy(this.vec.get(b.id)) - this.sc.itemProxy(this.vec.get(a.id)));
     const chosen = [];
     const ids = new Set<any>();
-    const add = (it) => { if (!ids.has(it.id)) { ids.add(it.id); chosen.push(it); } };
+    const add = (it) => {
+      if (!ids.has(it.id)) {
+        ids.add(it.id);
+        chosen.push(it);
+      }
+    };
     if (this.forceSets) {
       // Garante peças de cada set exigido; o resto sai do ranking geral.
       const per = Math.max(2, Math.floor(k / (this.reqs.length + 1)));
-      for (const [s] of this.reqs) ranked.filter((it) => it.set === s).slice(0, per).forEach(add);
+      for (const [s] of this.reqs)
+        ranked
+          .filter((it) => it.set === s)
+          .slice(0, per)
+          .forEach(add);
     }
-    for (const it of ranked) { if (chosen.length >= k) break; add(it); }
+    for (const it of ranked) {
+      if (chosen.length >= k) break;
+      add(it);
+    }
     return chosen;
   }
 
@@ -203,7 +220,8 @@ export class HeroOptimizer {
 
     const A = this.half(SLOTS.slice(0, 3), cands, setKeys);
     const B = this.half(SLOTS.slice(3), cands, setKeys);
-    const nA = A.combos.length, nB = B.combos.length;
+    const nA = A.combos.length,
+      nB = B.combos.length;
     const keep = Math.max(top * 20, 100);
     let best = []; // [score, a, b]
     let threshold = -Infinity;
@@ -214,17 +232,26 @@ export class HeroOptimizer {
     const fixed = this.sc.fixed.map((x, i) => x / mult[i]);
 
     for (let a = 0; a < nA; a++) {
-      const ao = a * N, ac = a * M;
+      const ao = a * N,
+        ac = a * M;
       for (let b = 0; b < nB; b++) {
-        const bo = b * N, bc = b * M;
+        const bo = b * N,
+          bc = b * M;
         for (let j = 0; j < M; j++) C[j] = A.cnt[ac + j] + B.cnt[bc + j];
         let okSets = true;
-        for (let r = 0; r < reqIdx.length; r++) if (C[reqIdx[r]] < reqP[r]) { okSets = false; break; }
+        for (let r = 0; r < reqIdx.length; r++)
+          if (C[reqIdx[r]] < reqP[r]) {
+            okSets = false;
+            break;
+          }
         if (!okSets) continue;
         for (let i = 0; i < N; i++) V[i] = fixed[i] + A.vec[ao + i] + B.vec[bo + i];
         for (let j = 0; j < M; j++) {
           const times = (C[j] / need[j]) | 0;
-          if (times) { const t = tab[j]; for (let i = 0; i < N; i++) V[i] += t[i] * times; }
+          if (times) {
+            const t = tab[j];
+            for (let i = 0; i < N; i++) V[i] += t[i] * times;
+          }
         }
         if (hasMult) for (let i = 0; i < 3; i++) V[i] *= mult[i];
         if (!this.sc.ok(V)) continue;
@@ -243,13 +270,21 @@ export class HeroOptimizer {
     const builds = best.map(([, a, b]) => [...A.combos[a], ...B.combos[b]]);
     const combos = nA * nB;
     if (!builds.length) {
-      return { builds: [], error: "Nenhuma combinação atende aos sets e aos filtros de status pedidos. Tente afrouxar os mínimos.", combos, seconds: (Date.now() - t0) / 1000 };
+      return {
+        builds: [],
+        error: "Nenhuma combinação atende aos sets e aos filtros de status pedidos. Tente afrouxar os mínimos.",
+        combos,
+        seconds: (Date.now() - t0) / 1000,
+      };
     }
     // Refinamento: troca peça a peça com o inventário completo.
     const refined = builds.slice(0, Math.max(top * 3, 15)).map((b) => this.refine(b));
     const uniq = new Map<any, any>();
     for (const b of [...refined, ...builds]) {
-      const key = b.map((it) => it.id).sort().join("|");
+      const key = b
+        .map((it) => it.id)
+        .sort()
+        .join("|");
       if (uniq.has(key)) continue;
       const r = this.evalBuild(b);
       if (r.ok) uniq.set(key, { ...r, build: b });
@@ -275,13 +310,17 @@ export class HeroOptimizer {
     for (let round = 0; round < 4; round++) {
       let improved = false;
       SLOTS.forEach((slot, si) => {
-        let bestIt = build[si], bestS = cur.score;
+        let bestIt = build[si],
+          bestS = cur.score;
         for (const it of this.pool[slot]) {
           if (it.id === build[si].id) continue;
           const trial = [...build];
           trial[si] = it;
           const r = this.evalBuild(trial);
-          if (r.ok && r.score > bestS + 1e-9) { bestIt = it; bestS = r.score; }
+          if (r.ok && r.score > bestS + 1e-9) {
+            bestIt = it;
+            bestS = r.score;
+          }
         }
         if (bestIt !== build[si]) {
           build[si] = bestIt;
@@ -332,8 +371,21 @@ export function optimizeMany(targets, items, options: any = {}) {
   const results = [];
   for (const t of targets) {
     const avail = items.filter((it) => !used.has(it.id) && it.enhance >= minEnhance);
-    const head = { code: t.code, name: t.name, target: { sets: t.sets, mains: t.mains, ref: t.ref, source: t.source, artifact: t.artifact } };
-    if (!t.base) { results.push({ ...head, builds: [], error: "Herói ainda sem status base: o Fribbels e o E7GW não têm os dados dele. O bot tenta de novo sozinho todo dia (ou use o ⟳ Sync da aba GvG).", warnings: [] }); continue; }
+    const head = {
+      code: t.code,
+      name: t.name,
+      target: { sets: t.sets, mains: t.mains, ref: t.ref, source: t.source, artifact: t.artifact },
+    };
+    if (!t.base) {
+      results.push({
+        ...head,
+        builds: [],
+        error:
+          "Herói ainda sem status base: o Fribbels e o E7GW não têm os dados dele. O bot tenta de novo sozinho todo dia (ou use o ⟳ Sync da aba GvG).",
+        warnings: [],
+      });
+      continue;
+    }
     const warnings = [];
     const want = rankBy ? top * 4 : top;
     let res = new HeroOptimizer(t, avail, options).run(want);
@@ -355,7 +407,9 @@ export function optimizeMany(targets, items, options: any = {}) {
     if (res.builds.length) for (const it of res.builds[0].items) used.add(it.id);
     const eq = options.equipped?.[t.code];
     // Peças da melhor build que precisam ser reforjadas (só aparece com options.reforge).
-    const reforge = (res.builds[0]?.items || []).filter((it) => it.reforged).map((it) => ({ id: it.id, slot: it.slot, score: it.reforged.score }));
+    const reforge = (res.builds[0]?.items || [])
+      .filter((it) => it.reforged)
+      .map((it) => ({ id: it.id, slot: it.slot, score: it.reforged.score }));
     results.push({ ...head, ...res, warnings, reforge, equipped: eq?.length ? withDamage(t.code, describeEquipped(t, eq)) : null });
   }
   return results;

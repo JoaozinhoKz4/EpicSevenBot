@@ -7,7 +7,9 @@ import { clone, userData } from "./context.js";
 
 const SUB_KEYS = ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd", "chc", "chd", "eff", "efr"];
 const MAINS = {
-  weapon: ["atk"], helmet: ["hp"], armor: ["def"],
+  weapon: ["atk"],
+  helmet: ["hp"],
+  armor: ["def"],
   necklace: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "chc", "chd"],
   ring: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "eff", "efr"],
   boots: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd"],
@@ -91,7 +93,14 @@ export function applyFixes(parsed, fixes = loadFixes()) {
     const f = fixes[it.id];
     if (!f) return it;
     const { updatedAt, ...rest } = f;
-    return { ...it, ...rest, main: rest.main ? { ...rest.main } : it.main, subs: rest.subs ? { ...rest.subs } : it.subs, fixed: true, fixedAt: updatedAt };
+    return {
+      ...it,
+      ...rest,
+      main: rest.main ? { ...rest.main } : it.main,
+      subs: rest.subs ? { ...rest.subs } : it.subs,
+      fixed: true,
+      fixedAt: updatedAt,
+    };
   });
   return { ...parsed, items };
 }

@@ -21,10 +21,17 @@ const HEADERS = {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export const countersUrl = (names) =>
-  `${E7GW}/counters?` + [...names].sort().map((n, i) => `d${i + 1}=${encodeURIComponent(n)}`).join("&");
+  `${E7GW}/counters?` +
+  [...names]
+    .sort()
+    .map((n, i) => `d${i + 1}=${encodeURIComponent(n)}`)
+    .join("&");
 
 async function get(url, as = "text", timeout = 40000) {
-  const r = await fetch(url, { headers: { ...HEADERS, Accept: as === "json" ? "application/json" : "text/html" }, signal: AbortSignal.timeout(timeout) });
+  const r = await fetch(url, {
+    headers: { ...HEADERS, Accept: as === "json" ? "application/json" : "text/html" },
+    signal: AbortSignal.timeout(timeout),
+  });
   if (!r.ok) throw new Error(`HTTP ${r.status} em ${new URL(url).host}`);
   return as === "json" ? r.json() : r.text();
 }
@@ -38,12 +45,18 @@ export const syncStatus = () => ({ ...job, warnings: [...job.warnings] });
  * tem ganha os status base da página do E7GW. Nada aqui derruba o Sync: só vira aviso.
  * Devolve {warnings, added: [nomes novos], newHeroes: [nomes sem Fribbels], elements: [novos tipos]}.
  */
-export async function syncHeroes({ fetchJson = (u) => get(u, "json", 30000), fetchText = (u) => get(u, "text", 20000), refreshFribbels = updateData } = {}) {
+export async function syncHeroes({
+  fetchJson = (u) => get(u, "json", 30000),
+  fetchText = (u) => get(u, "text", 20000),
+  refreshFribbels = updateData,
+} = {}) {
   const warnings = [];
   job.step = "Heróis: dados do Fribbels";
   try {
     const r = await refreshFribbels();
-    const bad = Object.entries(r || {}).filter(([, v]) => v !== "ok").map(([k]) => k);
+    const bad = Object.entries(r || {})
+      .filter(([, v]) => v !== "ok")
+      .map(([k]) => k);
     if (bad.length) warnings.push(`não consegui baixar ${bad.join(", ")} (vale a cópia anterior)`);
   } catch (e) {
     warnings.push(`Fribbels: ${e.message}`);
@@ -55,7 +68,9 @@ export async function syncHeroes({ fetchJson = (u) => get(u, "json", 30000), fet
   const before = loadCatalog();
   const fribbels = loadHeroes();
   const inFribbels = (code) => Boolean(fribbels[code] && !fribbels[code].fromCatalog);
-  const knownElements = new Set<any>([...Object.values(fribbels).map((h) => h.attribute), ...Object.values(before.heroes).map((h) => h.element)].filter(Boolean));
+  const knownElements = new Set<any>(
+    [...Object.values(fribbels).map((h) => h.attribute), ...Object.values(before.heroes).map((h) => h.element)].filter(Boolean),
+  );
   let list;
   try {
     list = parseTakinhaHeroes(await fetchJson(TAKINHA_HEROES));
@@ -76,8 +91,9 @@ export async function syncHeroes({ fetchJson = (u) => get(u, "json", 30000), fet
   }
   // Status base no E7GW para quem o Fribbels não tem (e ainda não tem status, ou tem há mais de 7 dias).
   const week = Date.now() - 7 * 864e5;
-  const todo = Object.values(heroes).filter((h) => h.element && h.cls && !inFribbels(h.code)
-    && (!h.base || (h.baseAt && Date.parse(h.baseAt) < week)));
+  const todo = Object.values(heroes).filter(
+    (h) => h.element && h.cls && !inFribbels(h.code) && (!h.base || (h.baseAt && Date.parse(h.baseAt) < week)),
+  );
   job.total += todo.length;
   let noStats = 0;
   for (const h of todo) {
@@ -96,7 +112,9 @@ export async function syncHeroes({ fetchJson = (u) => get(u, "json", 30000), fet
   const elements = [...new Set<any>(list.map((h) => h.element).filter((e) => e && !knownElements.has(e)))];
   saveCatalog({ collected: new Date().toISOString(), source: "sync", heroes });
   resetHeroes();
-  const newHeroes = Object.values(heroes).filter((h) => h.element && !inFribbels(h.code)).map((h) => h.name);
+  const newHeroes = Object.values(heroes)
+    .filter((h) => h.element && !inFribbels(h.code))
+    .map((h) => h.name);
   return { warnings, added, newHeroes, elements };
 }
 
@@ -206,14 +224,25 @@ async function syncKits(names) {
 
 export function startSync(onSaved) {
   if (job.running) return false;
-  Object.assign(job, { running: true, step: "Começando", done: 0, total: 0, error: null, warnings: [], heroes: null, startedAt: new Date().toISOString(), finishedAt: null });
+  Object.assign(job, {
+    running: true,
+    step: "Começando",
+    done: 0,
+    total: 0,
+    error: null,
+    warnings: [],
+    heroes: null,
+    startedAt: new Date().toISOString(),
+    finishedAt: null,
+  });
   runSync(onSaved)
     .then((w) => Object.assign(job, { running: false, warnings: w, finishedAt: new Date().toISOString() }))
     .catch((e) => {
       console.error("Sync de GvG falhou:", e);
-      const msg = e.name === "TimeoutError" || /fetch failed|ENOTFOUND|ECONN/i.test(`${e.message} ${e.cause?.code || ""}`)
-        ? "não consegui falar com o E7GW (sem resposta). Tente de novo mais tarde; os dados anteriores continuam valendo."
-        : `${e.message}. Os dados anteriores continuam valendo.`;
+      const msg =
+        e.name === "TimeoutError" || /fetch failed|ENOTFOUND|ECONN/i.test(`${e.message} ${e.cause?.code || ""}`)
+          ? "não consegui falar com o E7GW (sem resposta). Tente de novo mais tarde; os dados anteriores continuam valendo."
+          : `${e.message}. Os dados anteriores continuam valendo.`;
       Object.assign(job, { running: false, error: msg, finishedAt: new Date().toISOString() });
     });
   return true;
@@ -232,7 +261,16 @@ export function autoSyncHeroes() {
     const cat = loadCatalog();
     const last = cat.source === "sync" ? Date.parse(cat.collected || "") || 0 : 0;
     if (job.running || Date.now() - last < every) return;
-    Object.assign(job, { running: true, step: "Heróis (automático)", done: 0, total: 2, error: null, warnings: [], startedAt: new Date().toISOString(), finishedAt: null });
+    Object.assign(job, {
+      running: true,
+      step: "Heróis (automático)",
+      done: 0,
+      total: 2,
+      error: null,
+      warnings: [],
+      startedAt: new Date().toISOString(),
+      finishedAt: null,
+    });
     try {
       const r = await syncHeroes();
       if (r.added.length) console.log(`Heróis novos no catálogo: ${r.added.join(", ")}`);
@@ -256,14 +294,24 @@ function readLookups() {
     return {};
   }
 }
-export const lookupKey = (names) => [...names].map((n) => n.toLowerCase()).sort().join("|");
+export const lookupKey = (names) =>
+  [...names]
+    .map((n) => n.toLowerCase())
+    .sort()
+    .join("|");
 export function cachedLookups() {
   return readLookups();
 }
 export async function lookupDefense(names) {
   const c = parseCounters(await get(countersUrl(names)));
   const all = readLookups();
-  all[lookupKey(names)] = { heroes: names, captured: c.captured, counters: c.counters, community: c.community, fetchedAt: new Date().toISOString() };
+  all[lookupKey(names)] = {
+    heroes: names,
+    captured: c.captured,
+    counters: c.counters,
+    community: c.community,
+    fetchedAt: new Date().toISOString(),
+  };
   fs.mkdirSync(GVG_DIR, { recursive: true });
   fs.writeFileSync(LOOKUP_FILE, JSON.stringify(all));
   return all[lookupKey(names)];

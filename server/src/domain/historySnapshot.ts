@@ -18,13 +18,21 @@ export function heroInfo(text) {
       if (h?.id == null) continue;
       out[String(h.id)] = { code: h.code || null, name: h.name || h.code || "?", stars: h.stars ?? null, awaken: h.awaken ?? null };
     }
-  } catch { /* lista crua de itens: sem heróis */ }
+  } catch {
+    /* lista crua de itens: sem heróis */
+  }
   return out;
 }
 
 export const compactItem = (it) => ({
-  id: it.id, slot: it.slot, set: it.set, rank: it.rank, level: it.level, enhance: it.enhance,
-  main: it.main, subs: Object.fromEntries(Object.entries(it.subs).map(([k, v]) => [k, Math.round(v * 10) / 10])),
+  id: it.id,
+  slot: it.slot,
+  set: it.set,
+  rank: it.rank,
+  level: it.level,
+  enhance: it.enhance,
+  main: it.main,
+  subs: Object.fromEntries(Object.entries(it.subs).map(([k, v]) => [k, Math.round(v * 10) / 10])),
   ...(it.autoFix?.length ? { autoFix: it.autoFix } : {}),
   ...(it.noLevel ? { noLevel: true } : {}),
   ...(it.fixed ? { fixed: true } : {}),
@@ -49,7 +57,9 @@ export function buildSnapshot(raw, { manual = null, fixes = loadFixes() } = {}) 
   const realId: Record<string, any> = {};
   for (const [id, code] of Object.entries(heroCodeById || {})) {
     if (!id.startsWith(MANUAL_PREFIX)) continue;
-    const copies = Object.entries(info).filter(([, h]) => h.code === code).sort((a, b) => (b[1].stars || 0) - (a[1].stars || 0) || (b[1].awaken || 0) - (a[1].awaken || 0));
+    const copies = Object.entries(info)
+      .filter(([, h]) => h.code === code)
+      .sort((a, b) => (b[1].stars || 0) - (a[1].stars || 0) || (b[1].awaken || 0) - (a[1].awaken || 0));
     realId[id] = copies[0]?.[0] || id;
   }
   const heroes: Record<string, any> = {};
@@ -74,14 +84,27 @@ export function buildSnapshot(raw, { manual = null, fixes = loadFixes() } = {}) 
     h.items = [...bySlot.values()].sort((a, b) => SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot]);
   }
   return {
-    v: SNAP_VERSION, fixes: fixesStamp(fixes), manual: manual && Object.keys(manual.heroes || {}).length ? manual : null,
-    heroes, owners, itemIds: items.map((it) => it.id), itemCount: items.length,
+    v: SNAP_VERSION,
+    fixes: fixesStamp(fixes),
+    manual: manual && Object.keys(manual.heroes || {}).length ? manual : null,
+    heroes,
+    owners,
+    itemIds: items.map((it) => it.id),
+    itemCount: items.length,
   };
 }
 
-export const snapHash = (snap) => crypto.createHash("sha1").update(JSON.stringify([snap.heroes, snap.owners])).digest("hex");
+export const snapHash = (snap) =>
+  crypto
+    .createHash("sha1")
+    .update(JSON.stringify([snap.heroes, snap.owners]))
+    .digest("hex");
 // Peça digitada no gear manual tem id fixo por slot: muda de build quando muda de status.
-export const buildKey = (items) => items.map((it) => (it.manual ? `${it.id}:${it.set}:${it.main.value}:${JSON.stringify(it.subs)}` : it.id)).sort().join(",");
+export const buildKey = (items) =>
+  items
+    .map((it) => (it.manual ? `${it.id}:${it.set}:${it.main.value}:${JSON.stringify(it.subs)}` : it.id))
+    .sort()
+    .join(",");
 
 export function statsFor(code, items) {
   const catalog = loadHeroes();
@@ -92,6 +115,7 @@ export function statsFor(code, items) {
   const d = derived(st);
   return {
     ...Object.fromEntries(Object.entries(st).map(([k, v]) => [k, Math.round(v)])),
-    ehp: Math.round(d.ehp), dmg: Math.round(d.dmg),
+    ehp: Math.round(d.ehp),
+    dmg: Math.round(d.dmg),
   };
 }

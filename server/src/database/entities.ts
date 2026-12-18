@@ -1,6 +1,15 @@
 // Entidades do banco (TypeORM). Tudo que é da conta tem userId e some junto com a conta (ON DELETE CASCADE).
 import {
-  Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToOne, PrimaryColumn, PrimaryGeneratedColumn, UpdateDateColumn,
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  OneToOne,
+  PrimaryColumn,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from "typeorm";
 import type { Relation } from "typeorm";
 
@@ -271,6 +280,22 @@ export class UsageEvent {
 }
 
 export const ENTITIES = [
-  User, Session, PasswordReset, PasswordRecovery, RateHit, SharedBuild, GearFile, UserHero, HeroExtras, ManualHero, ItemFix, HistorySnapshot,
-  RtaDraft, GvgAttack, GvgDefense, ArenaDefense, ArenaRecord, UsageEvent,
+  User,
+  Session,
+  PasswordReset,
+  PasswordRecovery,
+  RateHit,
+  SharedBuild,
+  GearFile,
+  UserHero,
+  HeroExtras,
+  ManualHero,
+  ItemFix,
+  HistorySnapshot,
+  RtaDraft,
+  GvgAttack,
+  GvgDefense,
+  ArenaDefense,
+  ArenaRecord,
+  UsageEvent,
 ];

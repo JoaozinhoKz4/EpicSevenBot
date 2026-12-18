@@ -1,13 +1,32 @@
 import { PCT_STATS } from "../../constants";
 
-export const FOUR = new Set(["attack", "speed", "destruction", "lifesteal", "counter", "rage", "revenge", "injury", "protection", "reversal", "riposte", "warfare", "weakening"]);
+export const FOUR = new Set([
+  "attack",
+  "speed",
+  "destruction",
+  "lifesteal",
+  "counter",
+  "rage",
+  "revenge",
+  "injury",
+  "protection",
+  "reversal",
+  "riposte",
+  "warfare",
+  "weakening",
+]);
 
 export const SEL_KEY = "e7history-hero";
 
 export const dateTxt = (iso, withTime = false) =>
-  iso ? new Date(iso).toLocaleString("pt-BR", withTime
-    ? { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }
-    : { day: "2-digit", month: "2-digit", year: "numeric" }) : "–";
+  iso
+    ? new Date(iso).toLocaleString(
+        "pt-BR",
+        withTime
+          ? { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }
+          : { day: "2-digit", month: "2-digit", year: "numeric" },
+      )
+    : "–";
 
 export const val = (k, v) => (PCT_STATS.has(k) ? `${Math.round(v)}%` : Math.round(v));
 

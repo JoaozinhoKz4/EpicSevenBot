@@ -6,7 +6,15 @@ import { parseGear } from "../src/domain/gear.js";
 import { estimateRolls, isReforgeable, reforgeCandidates, reforgeItem } from "../src/domain/reforge.js";
 
 const epic = (subs: Record<string, number>, extra: any = {}) => ({
-  id: "x", slot: "boots", set: "speed", level: 85, enhance: 15, rank: "Epic", main: { type: "atk_pct", value: 60 }, subs, ...extra,
+  id: "x",
+  slot: "boots",
+  set: "speed",
+  level: 85,
+  enhance: 15,
+  rank: "Epic",
+  main: { type: "atk_pct", value: 60 },
+  subs,
+  ...extra,
 });
 
 test("reforja: rolls bem definidos (flats e velocidade no máximo)", () => {
@@ -46,11 +54,18 @@ test("reforja: candidatos do gear de teste, ordenados pela nota", () => {
     // Toda peça Épica +15 soma 9 rolls (4 iniciais + 5 aprimoramentos), e nenhum sub passa de 6.
     const rolls = Object.values(item.reforged.rolls as Record<string, number>);
     assert.ok(rolls.every((r) => r >= 1 && r <= 6));
-    if (item.rank === "Epic" && Object.keys(item.subs).length === 4) assert.equal(rolls.reduce((a, b) => a + b, 0), 9, JSON.stringify(item.reforged.from));
+    if (item.rank === "Epic" && Object.keys(item.subs).length === 4)
+      assert.equal(
+        rolls.reduce((a, b) => a + b, 0),
+        9,
+        JSON.stringify(item.reforged.from),
+      );
   }
   // Só os status pedidos entram na nota.
   const spdOnly = reforgeCandidates(items, new Set(["spd"]));
-  assert.ok(spdOnly.every(({ item, score }) => score === Math.round((item.reforged.gain.spd || 0) * 2 * 10) / 10 || item.main.type === "spd"));
+  assert.ok(
+    spdOnly.every(({ item, score }) => score === Math.round((item.reforged.gain.spd || 0) * 2 * 10) / 10 || item.main.type === "spd"),
+  );
 });
 
 test("otimizador com reforja: builds iguais ou melhores e lista do que reforjar", async () => {
@@ -62,6 +77,9 @@ test("otimizador com reforja: builds iguais ou melhores e lista do que reforjar"
   const [ref] = optimizeMany(targets, items, { reforge: true });
   assert.ok(ref.builds.length > 0);
   assert.ok(ref.builds[0].score >= plain.builds[0].score, "reforjar não pode piorar a melhor build");
-  assert.deepEqual(ref.reforge.map((r: any) => r.id), ref.builds[0].items.filter((i: any) => i.reforged).map((i: any) => i.id));
+  assert.deepEqual(
+    ref.reforge.map((r: any) => r.id),
+    ref.builds[0].items.filter((i: any) => i.reforged).map((i: any) => i.id),
+  );
   assert.deepEqual(plain.reforge, []);
 });

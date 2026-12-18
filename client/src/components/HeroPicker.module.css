@@ -1,10 +1,61 @@
-.hero-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 6px; }
-.hero-tile { display: flex; align-items: center; gap: 8px; text-align: left; padding: 5px 8px; }
-.hero-tile img, .hero-tile .noicon { width: 30px; height: 30px; border-radius: 50%; background: #000; flex: none; display: grid; place-items: center; }
-.hero-tile :global(.tile-name) { flex: 1; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hero-tile .tile-tags { color: var(--good); font-size: 11px; display: flex; gap: 2px; }
-.hero-tile:global(.sel) { border-color: var(--good); }
-.new-tag { font-size: 0.7em; padding: 0 4px; border-radius: 6px; background: #4fd1c5; color: #0b1220; font-weight: 700; text-transform: uppercase; }
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.hero-tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 5px 8px;
+}
+.hero-tile img,
+.hero-tile .noicon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #000;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.hero-tile :global(.tile-name) {
+  flex: 1;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hero-tile .tile-tags {
+  color: var(--good);
+  font-size: 11px;
+  display: flex;
+  gap: 2px;
+}
+.hero-tile:global(.sel) {
+  border-color: var(--good);
+}
+.new-tag {
+  font-size: 0.7em;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: #4fd1c5;
+  color: #0b1220;
+  font-weight: 700;
+  text-transform: uppercase;
+}
 /* Herói sem status base (ou com status provisório do E7GW) no seletor. */
-.nodata-tag { padding: 0 4px; border-radius: 4px; background: #b4432f; color: #fff; font-size: 10px; }
-.nodata-tag:global(.soft) { background: var(--panel2); color: inherit; border: 1px solid var(--line); }
+.nodata-tag {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #b4432f;
+  color: #fff;
+  font-size: 10px;
+}
+.nodata-tag:global(.soft) {
+  background: var(--panel2);
+  color: inherit;
+  border: 1px solid var(--line);
+}

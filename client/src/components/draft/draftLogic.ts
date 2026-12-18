@@ -9,7 +9,10 @@ export { heroIconUrl as ICON } from "../../ui/HeroIcon";
 export const ELEMENT_PT = { fire: "Fogo", ice: "Gelo", wind: "Terra", light: "Luz", dark: "Trevas", aether: "Éter" };
 // As cores dos elementos conhecidos ficam em ui/tokens.css (--el-*) e em .el-tag[data-el].
 const KNOWN_ELEMENT_COLORS = new Set(["fire", "ice", "wind", "light", "dark", "aether"]);
-const cap = (s) => String(s).replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+const cap = (s) =>
+  String(s)
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 export const elementName = (k) => (k ? ELEMENT_PT[k] || cap(k) : "");
 export const className = (k) => (k ? CLASS_PT[k] || cap(k) : "");
 
@@ -37,7 +40,12 @@ export function applyMeta(meta) {
   for (const c of meta?.classes || []) if (c?.key && !CLASS_PT[c.key]) CLASS_PT[c.key] = c.pt || cap(c.key);
 }
 export const CLASS_PT = {
-  warrior: "Guerreiro", knight: "Cavaleiro", assassin: "Assassino", ranger: "Arqueiro", mage: "Mago", manauser: "Espiritualista",
+  warrior: "Guerreiro",
+  knight: "Cavaleiro",
+  assassin: "Assassino",
+  ranger: "Arqueiro",
+  mage: "Mago",
+  manauser: "Espiritualista",
 };
 export const PHASES = [
   ["preban", "Pré-ban"],
@@ -120,7 +128,9 @@ export function turnText(ph) {
   }
   if (ph.phase === "pick") {
     const n = ph.left === 2 ? "2 heróis" : "1 herói";
-    return ph.turn === "me" ? `Sua vez: escolha ${n}.` : `Vez do oponente: marque ${ph.left === 2 ? "os 2 heróis" : "o herói"} que ele escolheu.`;
+    return ph.turn === "me"
+      ? `Sua vez: escolha ${n}.`
+      : `Vez do oponente: marque ${ph.left === 2 ? "os 2 heróis" : "o herói"} que ele escolheu.`;
   }
   if (ph.phase === "postban") {
     return ph.turn === "me" ? "Pós-ban: escolha um herói do oponente para banir." : "Pós-ban do oponente: marque qual herói seu ele baniu.";

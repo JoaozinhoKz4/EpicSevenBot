@@ -6,7 +6,9 @@ export function loadSaved() {
   try {
     const v = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
     if (v?.setup && Array.isArray(v.actions)) return v;
-  } catch { /* nada salvo */ }
+  } catch {
+    /* nada salvo */
+  }
   return { setup: DEFAULT_SETUP, actions: [], season: "", onlyOwned: false, onlyBuilt: false };
 }
 

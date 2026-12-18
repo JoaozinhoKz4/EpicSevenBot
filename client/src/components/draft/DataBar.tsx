@@ -18,7 +18,8 @@ export function DataBar({ status, info, season, setSeason, onUpdate }: any) {
             {!seasons.length && <option value="">(nenhuma baixada)</option>}
             {seasons.slice(0, 8).map((s) => (
               <option key={s.code} value={s.code}>
-                {s.name}{cached.has(s.code) ? "" : " (não baixada)"}
+                {s.name}
+                {cached.has(s.code) ? "" : " (não baixada)"}
               </option>
             ))}
           </Select>
@@ -34,7 +35,14 @@ export function DataBar({ status, info, season, setSeason, onUpdate }: any) {
         </Button>
       </div>
       {job?.running && (
-        <ProgressBar className={cx("d-progress")} size="lg" tone="info" value={job.total ? (100 * job.done) / job.total : 0} minVisible={3} label="Download dos dados de RTA">
+        <ProgressBar
+          className={cx("d-progress")}
+          size="lg"
+          tone="info"
+          value={job.total ? (100 * job.done) / job.total : 0}
+          minVisible={3}
+          label="Download dos dados de RTA"
+        >
           {job.total ? `Baixando heróis ${job.done}/${job.total}${job.current ? ` · ${job.current}` : ""}` : "Lendo a lista de heróis..."}
         </ProgressBar>
       )}

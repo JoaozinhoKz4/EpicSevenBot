@@ -73,7 +73,9 @@ export function extractKit(habilidades) {
       passive: Boolean(s.passiva),
       buffs: (s.buff || []).map((o) => o.nome).filter(Boolean),
       debuffs: (s.debuff || []).map((o) => o.nome).filter(Boolean),
-      text: String(s.texto || "").replace(/\+\+|--|\*\*/g, "").slice(0, 420),
+      text: String(s.texto || "")
+        .replace(/\+\+|--|\*\*/g, "")
+        .slice(0, 420),
     });
   }
   return { tags, skills };

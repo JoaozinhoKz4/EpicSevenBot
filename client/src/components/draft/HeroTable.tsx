@@ -27,15 +27,25 @@ export function HeroTable({ stats, heroes }: any) {
     <div className={cx("dh-table-wrap")}>
       <div className={cx("row")}>
         <div className={cx("seg")}>
-          <Button className={cx(mode === "mine" ? "on" : "")} onClick={() => setMode("mine")}>Meus heróis</Button>
-          <Button className={cx(mode === "against" ? "on" : "")} onClick={() => setMode("against")}>Contra (heróis do oponente)</Button>
+          <Button className={cx(mode === "mine" ? "on" : "")} onClick={() => setMode("mine")}>
+            Meus heróis
+          </Button>
+          <Button className={cx(mode === "against" ? "on" : "")} onClick={() => setMode("against")}>
+            Contra (heróis do oponente)
+          </Button>
         </div>
-        <label className={cx("small")}>Mínimo de partidas com resultado
+        <label className={cx("small")}>
+          Mínimo de partidas com resultado
           <Select value={min} onChange={(e) => setMin(Number(e.target.value))}>
-            {[1, 3, 5, 10].map((n) => <option key={n} value={n}>{n}</option>)}
+            {[1, 3, 5, 10].map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
           </Select>
         </label>
-        <label className={cx("small")}>Ordem
+        <label className={cx("small")}>
+          Ordem
           <Select value={sort} onChange={(e) => setSort(e.target.value)}>
             <option value="games">Mais jogados</option>
             <option value="wr">Maior win rate</option>
@@ -48,24 +58,42 @@ export function HeroTable({ stats, heroes }: any) {
           ? "Seu win rate com cada herói que você pickou. Herói que levou pós-ban não jogou, então conta só na coluna de pós-bans."
           : "Seu win rate nas partidas em que o oponente tinha o herói em campo (depois do seu pós-ban)."}
       </p>
-      {!rows.length ? <p className={cx("muted small")}>Nada com esse filtro ainda.</p> : (
+      {!rows.length ? (
+        <p className={cx("muted small")}>Nada com esse filtro ainda.</p>
+      ) : (
         <table className={cx("dh-table")}>
           <thead>
             <tr>
-              <th>Herói</th><th>Jogos</th><th>V</th><th>D</th><th>Sem resultado</th>{mode === "mine" && <th>Pós-ban</th>}<th>Win rate</th>
+              <th>Herói</th>
+              <th>Jogos</th>
+              <th>V</th>
+              <th>D</th>
+              <th>Sem resultado</th>
+              {mode === "mine" && <th>Pós-ban</th>}
+              <th>Win rate</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((h) => (
               <tr key={h.code}>
-                <td><span className={cx("dh-hero")}><Mini code={h.code} heroes={heroes} /> {heroes.get(h.code)?.name || h.name || h.code}</span></td>
+                <td>
+                  <span className={cx("dh-hero")}>
+                    <Mini code={h.code} heroes={heroes} /> {heroes.get(h.code)?.name || h.name || h.code}
+                  </span>
+                </td>
                 <td>{h.games}</td>
                 <td className={cx("good")}>{h.wins}</td>
                 <td className={cx("bad")}>{h.losses}</td>
                 <td className={cx("muted")}>{h.pending || ""}</td>
                 {mode === "mine" && <td className={cx("muted")}>{h.postbanned || ""}</td>}
                 <td>
-                  <ProgressBar className={cx("dh-bar")} size="xs" tone={h.winRate >= 0.5 ? "good" : "bad"} value={(h.winRate ?? 0) * 100} label="Taxa de vitória" />
+                  <ProgressBar
+                    className={cx("dh-bar")}
+                    size="xs"
+                    tone={h.winRate >= 0.5 ? "good" : "bad"}
+                    value={(h.winRate ?? 0) * 100}
+                    label="Taxa de vitória"
+                  />
                   <b>{pct(h.winRate)}</b>
                 </td>
               </tr>

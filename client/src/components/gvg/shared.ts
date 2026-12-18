@@ -1,5 +1,3 @@
-
-
 export const MODE_KEY = "e7gvg-modo";
 
 export const MINE_KEY = "e7gvg-so-meus";
@@ -11,11 +9,30 @@ export const LOW_SAMPLE = 30;
 export const POS_PT = { Front: "Frente", Back: "Trás", Top: "Cima", Bottom: "Baixo", Left: "Esquerda", Right: "Direita", Center: "Centro" };
 
 export const SETS_PT = {
-  Speed: "Velocidade", Health: "Vida", Defense: "Defesa", Attack: "Ataque", Critical: "Crítico", Hit: "Eficácia",
-  Destruction: "Destruição", Lifesteal: "Vampirismo", Counter: "Contra-ataque", Resist: "Resistência", Unity: "União",
-  Rage: "Fúria", Immunity: "Imunidade", Penetration: "Penetração", Revenge: "Vingança", Injury: "Ferimento",
-  Protection: "Proteção", Torrent: "Torrente", Reversal: "Reversão", Riposte: "Retaliação", Warfare: "Guerra",
-  Pursuit: "Perseguição", Weakening: "Enfraquecimento", Fervor: "Fervor",
+  Speed: "Velocidade",
+  Health: "Vida",
+  Defense: "Defesa",
+  Attack: "Ataque",
+  Critical: "Crítico",
+  Hit: "Eficácia",
+  Destruction: "Destruição",
+  Lifesteal: "Vampirismo",
+  Counter: "Contra-ataque",
+  Resist: "Resistência",
+  Unity: "União",
+  Rage: "Fúria",
+  Immunity: "Imunidade",
+  Penetration: "Penetração",
+  Revenge: "Vingança",
+  Injury: "Ferimento",
+  Protection: "Proteção",
+  Torrent: "Torrente",
+  Reversal: "Reversão",
+  Riposte: "Retaliação",
+  Warfare: "Guerra",
+  Pursuit: "Perseguição",
+  Weakening: "Enfraquecimento",
+  Fervor: "Fervor",
 };
 
 export const pct = (v, d = 1) => (v == null ? "–" : `${(v * 100).toFixed(d).replace(".", ",")}%`);
@@ -44,5 +61,9 @@ export function readLs(key, fallback) {
 }
 
 export function writeLs(key, v) {
-  try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* armazenamento indisponível */ }
+  try {
+    localStorage.setItem(key, JSON.stringify(v));
+  } catch {
+    /* armazenamento indisponível */
+  }
 }

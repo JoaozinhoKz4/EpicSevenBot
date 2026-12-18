@@ -10,17 +10,33 @@ export function ConfirmEmail({ token, onDone }: { token: string; onDone: () => v
     const url = new URL(window.location.href);
     url.searchParams.delete("confirm-email");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-    authApi.confirmEmail(token)
-      .then((r) => setResult({ ok: true, text: `E-mail ${r.email} confirmado na conta ${r.name}. Agora dá para recuperar a senha por ele.` }))
+    authApi
+      .confirmEmail(token)
+      .then((r) =>
+        setResult({ ok: true, text: `E-mail ${r.email} confirmado na conta ${r.name}. Agora dá para recuperar a senha por ele.` }),
+      )
       .catch((e: any) => setResult({ ok: false, text: e.message }));
   }, [token]);
   return (
     <div className={cx("login-page")}>
       <div className={cx("login-card")}>
-        <div className={cx("login-brand")}><span className={cx("brand-mark")} aria-hidden="true">◆</span>Planejador E7</div>
+        <div className={cx("login-brand")}>
+          <span className={cx("brand-mark")} aria-hidden="true">
+            ◆
+          </span>
+          Planejador E7
+        </div>
         <h2 className={cx("login-title")}>Confirmar e-mail</h2>
-        {!result ? <p><span className={cx("spinner")} /> Confirmando...</p> : <p className={cx(result.ok ? "modal-ok" : "err")}>{result.text}</p>}
-        <Button variant="primary" className={cx("login-go")} onClick={onDone} disabled={!result}>Continuar</Button>
+        {!result ? (
+          <p>
+            <span className={cx("spinner")} /> Confirmando...
+          </p>
+        ) : (
+          <p className={cx(result.ok ? "modal-ok" : "err")}>{result.text}</p>
+        )}
+        <Button variant="primary" className={cx("login-go")} onClick={onDone} disabled={!result}>
+          Continuar
+        </Button>
       </div>
     </div>
   );
@@ -35,7 +51,11 @@ export function EmailModal({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
 
-  const load = () => authApi.account().then(setInfo).catch((e: any) => setError(e.message));
+  const load = () =>
+    authApi
+      .account()
+      .then(setInfo)
+      .catch((e: any) => setError(e.message));
   useEffect(() => {
     load();
   }, []);
@@ -67,14 +87,24 @@ export function EmailModal({ onClose }: { onClose: () => void }) {
     <Modal open onOpenChange={(o) => !o && onClose()} title="E-mail da conta" size="sm">
       <form className={cx("pw-form")} onSubmit={save}>
         {!info ? (
-          error ? <p className={cx("err")}>{error}</p> : <p><span className={cx("spinner")} /></p>
+          error ? (
+            <p className={cx("err")}>{error}</p>
+          ) : (
+            <p>
+              <span className={cx("spinner")} />
+            </p>
+          )
         ) : (
           <>
             <p className={cx("muted small")}>
               Opcional. Com um e-mail confirmado, "Esqueci minha senha" manda um link para ele. Ele não aparece para outras pessoas.
             </p>
-            <p>E-mail confirmado: <b>{info.email || "nenhum"}</b></p>
-            {info.pendingEmail && <p className={cx("muted small")}>Esperando confirmação: {info.pendingEmail} (confira a caixa de entrada e o spam).</p>}
+            <p>
+              E-mail confirmado: <b>{info.email || "nenhum"}</b>
+            </p>
+            {info.pendingEmail && (
+              <p className={cx("muted small")}>Esperando confirmação: {info.pendingEmail} (confira a caixa de entrada e o spam).</p>
+            )}
             {!info.mailEnabled ? (
               <p className={cx("err")}>O envio de e-mail não está configurado neste servidor.</p>
             ) : (
@@ -90,9 +120,19 @@ export function EmailModal({ onClose }: { onClose: () => void }) {
             {error && <p className={cx("err")}>{error}</p>}
             {msg && <p className={cx("modal-ok")}>{msg}</p>}
             <div className={cx("modal-foot")}>
-              {info.mailEnabled && <Button type="submit" variant="primary" disabled={busy || !email.trim() || !password}>{busy ? "Enviando..." : "Enviar confirmação"}</Button>}
-              {(info.email || info.pendingEmail) && <Button type="button" onClick={remove} disabled={busy || !password}>Remover e-mail</Button>}
-              <Button type="button" onClick={onClose}>Fechar</Button>
+              {info.mailEnabled && (
+                <Button type="submit" variant="primary" disabled={busy || !email.trim() || !password}>
+                  {busy ? "Enviando..." : "Enviar confirmação"}
+                </Button>
+              )}
+              {(info.email || info.pendingEmail) && (
+                <Button type="button" onClick={remove} disabled={busy || !password}>
+                  Remover e-mail
+                </Button>
+              )}
+              <Button type="button" onClick={onClose}>
+                Fechar
+              </Button>
             </div>
           </>
         )}

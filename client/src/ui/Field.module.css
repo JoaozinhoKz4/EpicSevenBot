@@ -1,18 +1,37 @@
 @layer ui {
-.control {
-  font: inherit;
-  color: var(--text);
-  background: var(--panel2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  padding: 6px 10px;
-  min-width: 0;
-}
-.control:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.control:disabled { opacity: .55; }
-.grow { flex: 1; }
-.number { width: 80px; }
+  .control {
+    font: inherit;
+    color: var(--text);
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 6px 10px;
+    min-width: 0;
+  }
+  .control:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .control:disabled {
+    opacity: 0.55;
+  }
+  .grow {
+    flex: 1;
+  }
+  .number {
+    width: 80px;
+  }
 
-.check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
-.check input { margin: 0; padding: 0; accent-color: var(--accent); }
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .check input {
+    margin: 0;
+    padding: 0;
+    accent-color: var(--accent);
+  }
 }

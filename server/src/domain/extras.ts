@@ -17,9 +17,17 @@ export const STAR_OPTIONS = { 6: "lv60SixStarFullyAwakened", 5: "lv50FiveStarFul
 
 // Tipo do jogo -> chave de bônus usada em stats.js (e se o valor vem em fração).
 const TYPE = {
-  att_rate: ["atk_pct", true], max_hp_rate: ["hp_pct", true], def_rate: ["def_pct", true],
-  att: ["atk", false], max_hp: ["hp", false], def: ["def", false], speed: ["spd", false],
-  cri: ["chc", true], cri_dmg: ["chd", true], acc: ["eff", true], res: ["efr", true],
+  att_rate: ["atk_pct", true],
+  max_hp_rate: ["hp_pct", true],
+  def_rate: ["def_pct", true],
+  att: ["atk", false],
+  max_hp: ["hp", false],
+  def: ["def", false],
+  speed: ["spd", false],
+  cri: ["chc", true],
+  cri_dmg: ["chd", true],
+  acc: ["eff", true],
+  res: ["efr", true],
 };
 const round1 = (x) => Math.round(x * 10) / 10;
 
@@ -39,7 +47,9 @@ export function loadArtifacts() {
     try {
       raw = JSON.parse(fs.readFileSync(file, "utf8"));
       break;
-    } catch { /* tenta o próximo */ }
+    } catch {
+      /* tenta o próximo */
+    }
   }
   artifactsCache = Object.values(raw || {})
     .filter((a) => a?.name && a.stats)
@@ -67,7 +77,9 @@ function heroRaw(code) {
     try {
       const raw = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "herodata.json"), "utf8"));
       for (const h of Object.values(raw)) if (h?.code) rawHeroes.set(h.code, h);
-    } catch { /* sem dados de heróis */ }
+    } catch {
+      /* sem dados de heróis */
+    }
   }
   return rawHeroes.get(code) || null;
 }
@@ -88,11 +100,17 @@ export function heroExtrasInfo(code) {
     ? {
         type: imp.type,
         key: TYPE[imp.type]?.[0] || null,
-        grades: IMPRINT_GRADES.filter((g) => imp.grades?.[g] != null).map((g) => ({ grade: g, ...(convert(imp.type, imp.grades[g]) || { key: null, value: round1(imp.grades[g] * 100) }) })),
+        grades: IMPRINT_GRADES.filter((g) => imp.grades?.[g] != null).map((g) => ({
+          grade: g,
+          ...(convert(imp.type, imp.grades[g]) || { key: null, value: round1(imp.grades[g] * 100) }),
+        })),
       }
     : null;
   const ee = h?.ex_equip?.[0]?.stat;
-  const eeInfo = ee && convert(ee.type, ee.value) ? { key: convert(ee.type, ee.value).key, min: convert(ee.type, ee.value).value, max: convert(ee.type, ee.value * 2).value } : null;
+  const eeInfo =
+    ee && convert(ee.type, ee.value)
+      ? { key: convert(ee.type, ee.value).key, min: convert(ee.type, ee.value).value, max: convert(ee.type, ee.value * 2).value }
+      : null;
   return { code, role: h?.role || null, imprint, ee: eeInfo };
 }
 
@@ -142,10 +160,16 @@ export function saveExtras(code, sel) {
 export function extrasBonus(code, sel = loadExtras()[code]) {
   if (!sel) return null;
   const bonus: Record<string, any> = {};
-  const add = (k, v) => { if (k && v) bonus[k] = round1((bonus[k] || 0) + v); };
+  const add = (k, v) => {
+    if (k && v) bonus[k] = round1((bonus[k] || 0) + v);
+  };
   if (sel.artifact) {
     const st = artifactStats(sel.artifact, sel.artifactLevel ?? MAX_ARTIFACT_LEVEL);
-    if (st) { add("atk", st.atk); add("hp", st.hp); add("def", st.def); }
+    if (st) {
+      add("atk", st.atk);
+      add("hp", st.hp);
+      add("def", st.def);
+    }
   }
   const info = heroExtrasInfo(code);
   const g = info.imprint?.grades.find((x) => x.grade === sel.imprint);
@@ -166,11 +190,19 @@ export function extrasLabel(sel) {
     sel.stars === 5 && "5★",
     sel.manual && "bônus manual",
     sel.final && "multiplicador final",
-  ].filter(Boolean).join(" · ");
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /** Resposta da API para o editor. */
 export function extrasPayload(code) {
   const sel = loadExtras()[code] || null;
-  return { ...heroExtrasInfo(code), selected: sel, bonus: extrasBonus(code, sel) || {}, label: extrasLabel(sel), base: sel?.stars === 5 ? heroBase(code, 5) : null };
+  return {
+    ...heroExtrasInfo(code),
+    selected: sel,
+    bonus: extrasBonus(code, sel) || {},
+    label: extrasLabel(sel),
+    base: sel?.stars === 5 ? heroBase(code, 5) : null,
+  };
 }

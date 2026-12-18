@@ -19,7 +19,11 @@ export function Bar({ label, value }: any) {
 }
 
 export function Stars({ n }: any) {
-  return n ? <span className={cx("p-stars")} title={`${n} estrelas`}>{"★".repeat(n)}</span> : null;
+  return n ? (
+    <span className={cx("p-stars")} title={`${n} estrelas`}>
+      {"★".repeat(n)}
+    </span>
+  ) : null;
 }
 
 export function HeroDetail({ hero, tiers, manualTier, onMove, onExtras, stageRef, focus, focusLabel }: any) {
@@ -39,11 +43,17 @@ export function HeroDetail({ hero, tiers, manualTier, onMove, onExtras, stageRef
           <div className={cx("p-detail-name")}>{hero.name}</div>
           <div className={cx("muted small")}>
             <Stars n={hero.rarity} />{" "}
-            {hero.attribute && <span className={cx("el-tag")} data-el={hero.attribute}>{elementName(hero.attribute)}</span>}
+            {hero.attribute && (
+              <span className={cx("el-tag")} data-el={hero.attribute}>
+                {elementName(hero.attribute)}
+              </span>
+            )}
             {className(hero.role) && `${hero.attribute ? " · " : ""}${className(hero.role)}`}
           </div>
         </div>
-        <span className={cx(`p-score big ${level(hero.score)}`)} title={`Nota ${focus === "all" ? "geral" : `em ${focusLabel}`} (0 a 100)`}>{hero.score}</span>
+        <span className={cx(`p-score big ${level(hero.score)}`)} title={`Nota ${focus === "all" ? "geral" : `em ${focusLabel}`} (0 a 100)`}>
+          {hero.score}
+        </span>
       </div>
       <div className={cx(`p-bars focus-${focus}`)}>
         <Bar label="RTA" value={hero.rtaScore} />
@@ -53,9 +63,13 @@ export function HeroDetail({ hero, tiers, manualTier, onMove, onExtras, stageRef
       {hero.why.length ? (
         <ul className={cx("p-why")}>
           {/* O modo em foco vem primeiro. */}
-          {[...hero.why].sort((a, b) => Number(b.kind === focus) - Number(a.kind === focus)).map((w, i) => (
-            <li key={i} className={cx(`${w.kind} ${focus !== "all" && w.kind !== focus ? "dim" : ""}`)}>{w.text}</li>
-          ))}
+          {[...hero.why]
+            .sort((a, b) => Number(b.kind === focus) - Number(a.kind === focus))
+            .map((w, i) => (
+              <li key={i} className={cx(`${w.kind} ${focus !== "all" && w.kind !== focus ? "dim" : ""}`)}>
+                {w.text}
+              </li>
+            ))}
         </ul>
       ) : (
         <p className={cx("muted small")}>Não aparece entre os heróis usados no RTA, nos estágios de PVE nem na GvG.</p>
@@ -78,7 +92,9 @@ export function HeroDetail({ hero, tiers, manualTier, onMove, onExtras, stageRef
         <p className={cx("muted small")}>Sem equipamento no gear enviado.</p>
       )}
       <div className={cx("p-extras")}>
-        <h4>Bônus fora do gear <span className={cx("muted small")}>entra nos status acima e na aba Builds</span></h4>
+        <h4>
+          Bônus fora do gear <span className={cx("muted small")}>entra nos status acima e na aba Builds</span>
+        </h4>
         <ExtrasEditor key={hero.code} code={hero.code} onSaved={onExtras} compact />
       </div>
       <div className={cx("p-move")}>
@@ -88,7 +104,11 @@ export function HeroDetail({ hero, tiers, manualTier, onMove, onExtras, stageRef
             {t.label}
           </Button>
         ))}
-        {manualTier && <Button size="icon" title="Voltar para a faixa calculada" onClick={() => onMove(hero.code, null)}>↺ automático</Button>}
+        {manualTier && (
+          <Button size="icon" title="Voltar para a faixa calculada" onClick={() => onMove(hero.code, null)}>
+            ↺ automático
+          </Button>
+        )}
       </div>
     </div>
   );
