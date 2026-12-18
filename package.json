@@ -14,7 +14,7 @@
     "legacy:import": "npm run legacy:import -w server",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
     "password:reset-link": "npm run password:reset-link -w server --",
-    "data:download": "npm run data:download -w server"
+    "data:download": "npm run data:download -w server --"
   },
   "devDependencies": {
     "concurrently": "10.1.0"
