@@ -85,7 +85,8 @@ function dispose(player, host) {
  * Palco com o herói animado. Sem animação disponível (herói sem rig, sem rede, teto de palcos),
  * mostra o ícone parado.
  */
-export default function SpineStage({ code, height = 260, className = "" }: any) {
+/** A altura do palco vem do CSS: a classe passada em className (ex.: .d-stage) define o tamanho. */
+export default function SpineStage({ code, className = "" }: any) {
   const box = useRef(null);
   const [visible, setVisible] = useState(false);
   const [state, setState] = useState("loading"); // loading | ok | none
@@ -144,7 +145,7 @@ export default function SpineStage({ code, height = 260, className = "" }: any) 
   }, [visible, code]);
 
   return (
-    <div ref={box} className={`spine-stage ${state} ${className}`} style={{ height }}>
+    <div ref={box} className={`spine-stage ${state} ${className}`}>
       {state !== "ok" && code && <img className="spine-fallback" src={`/api/icon/${encodeURIComponent(code)}`} alt="" loading="lazy" />}
     </div>
   );

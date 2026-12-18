@@ -1,10 +1,5 @@
-:root {
-  --bg: #14161b; --panel: #1c1f26; --panel2: #232731; --line: #2e3340; --text: #e7e9ee; --muted: #9aa1b1;
-  --accent: #6aa8ff; --good: #4fd18b; --warn: #f2c14e; --bad: #ff6b6b; --radius: 10px;
-  color-scheme: dark;
-}
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: var(--font); }
 header { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 header h1 { font-size: 18px; margin: 0; }
 header .sub { color: var(--muted); font-size: 13px; }
@@ -124,5 +119,14 @@ table.cmp .score-row td { border-top: 1px solid var(--line); }
 .switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Tipo (elemento) do herói; a cor vem de --el (elementos novos usam cor neutra). */
-.el-tag { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 0.85em; color: var(--el, #9aa3b2); border: 1px solid color-mix(in srgb, var(--el, #9aa3b2) 55%, transparent); background: color-mix(in srgb, var(--el, #9aa3b2) 14%, transparent); }
+.el-tag { --el: var(--el-neutral); display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 0.85em; color: var(--el); border: 1px solid color-mix(in srgb, var(--el) 55%, transparent); background: color-mix(in srgb, var(--el) 14%, transparent); }
+.el-tag[data-el="fire"] { --el: var(--el-fire); }
+.el-tag[data-el="ice"] { --el: var(--el-ice); }
+.el-tag[data-el="wind"] { --el: var(--el-wind); }
+.el-tag[data-el="light"] { --el: var(--el-light); }
+.el-tag[data-el="dark"] { --el: var(--el-dark); }
+.el-tag[data-el="aether"] { --el: var(--el-aether); }
+.text-good { color: var(--good); }
 .new-tag { font-size: 0.7em; padding: 0 4px; border-radius: 6px; background: #4fd1c5; color: #0b1220; font-weight: 700; text-transform: uppercase; }
+.mains-title { margin-top: 12px; }
+.mains-slot { width: 56px; }

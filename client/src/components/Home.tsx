@@ -27,7 +27,7 @@ export default function Home({ tabs, gear, loaded, onGo }: any) {
 
       <div className="home-cards">
         {tabs.map((t, i) => (
-          <button key={t.key} className="home-card" onClick={() => onGo(t.key)} style={{ animationDelay: `${i * 70}ms` }}>
+          <button key={t.key} className="home-card" onClick={() => onGo(t.key)}>
             <span className="home-card-ico" aria-hidden="true">{t.icon}</span>
             <span className="home-card-step muted small">Passo {i + 1}</span>
             <span className="home-card-title">{t.label}</span>

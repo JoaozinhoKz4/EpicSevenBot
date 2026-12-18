@@ -7,17 +7,32 @@ export const ICON = (code) => `/api/icon/${encodeURIComponent(code)}`;
 // Tipos do jogo. O servidor (/api/meta) completa estas listas com qualquer elemento/classe novo
 // que aparecer nos dados (applyMeta); o que ainda não tiver nome aparece com o nome cru.
 export const ELEMENT_PT = { fire: "Fogo", ice: "Gelo", wind: "Terra", light: "Luz", dark: "Trevas", aether: "Éter" };
-export const ELEMENT_COLOR = { fire: "#e5533d", ice: "#4fa3e8", wind: "#5cb85c", light: "#e8c547", dark: "#a25ad8", aether: "#4fd1c5" };
+// As cores dos elementos conhecidos ficam em ui/tokens.css (--el-*) e em .el-tag[data-el].
+const KNOWN_ELEMENT_COLORS = new Set(["fire", "ice", "wind", "light", "dark", "aether"]);
 const cap = (s) => String(s).replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 export const elementName = (k) => (k ? ELEMENT_PT[k] || cap(k) : "");
 export const className = (k) => (k ? CLASS_PT[k] || cap(k) : "");
-export const elementColor = (k) => ELEMENT_COLOR[k] || "#9aa3b2";
+
+/**
+ * Elemento novo vindo do servidor com cor própria: cria a regra .el-tag[data-el="..."] numa folha de
+ * estilo gerada em tempo de execução, sem estilo inline. Cores inválidas são ignoradas (fica a neutra).
+ */
+let elementSheet: CSSStyleSheet | null = null;
+function registerElementColor(key: string, color: string) {
+  if (KNOWN_ELEMENT_COLORS.has(key) || typeof document === "undefined" || !CSS.supports("color", color)) return;
+  if (!elementSheet) {
+    elementSheet = new CSSStyleSheet();
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, elementSheet];
+  }
+  elementSheet.insertRule(`.el-tag[data-el="${CSS.escape(key)}"] { --el: ${color}; }`);
+  KNOWN_ELEMENT_COLORS.add(key);
+}
 /** Junta o que o servidor sabe (elementos/classes novos) às listas acima. */
 export function applyMeta(meta) {
   for (const e of meta?.elements || []) {
     if (!e?.key) continue;
     if (!ELEMENT_PT[e.key]) ELEMENT_PT[e.key] = e.pt || cap(e.key);
-    if (!ELEMENT_COLOR[e.key] && e.color) ELEMENT_COLOR[e.key] = e.color;
+    if (e.color) registerElementColor(e.key, e.color);
   }
   for (const c of meta?.classes || []) if (c?.key && !CLASS_PT[c.key]) CLASS_PT[c.key] = c.pt || cap(c.key);
 }

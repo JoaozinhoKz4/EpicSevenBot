@@ -119,13 +119,13 @@ function TeamColumn({ side, s, ph, heroes, removeFrom, contrib }: any) {
   useEffect(() => {
     if (picks.length > lastLen.current) showOff(picks[picks.length - 1]);
     lastLen.current = picks.length;
-  }, [picks.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [picks.length]);
   const c = new Map<string, number>((contrib || []).map((x) => [x.code, x.pp]));
   return (
     <div className={`d-team ${mine ? "me" : "opp"}`}>
       <h3>{mine ? "Meu time" : "Oponente"} {first && <span className="badge">1º pick</span>}</h3>
       <div className="d-stage-wrap" ref={stageRef}>
-        {shown ? <SpineStage key={shown} code={shown} height={190} className="d-stage" /> : <div className="d-stage empty">{mine ? "Seus picks aparecem aqui" : "Picks do oponente"}</div>}
+        {shown ? <SpineStage key={shown} code={shown} className="d-stage" /> : <div className="d-stage empty">{mine ? "Seus picks aparecem aqui" : "Picks do oponente"}</div>}
         {shown && <span className="d-stage-name">{heroes.get(shown)?.name || shown}</span>}
       </div>
       <div className="d-prebans">
@@ -310,7 +310,7 @@ function HeroGrid({ list, s, ph, act, owned, onlyOwned }: any) {
   return (
     <section className="d-pool">
       <div className="row">
-        <h2 style={{ margin: 0 }}>Heróis</h2>
+        <h2 className="d-pool-title">Heróis</h2>
         <input className="grow" placeholder="Buscar herói (nome em inglês)" value={q} onChange={(e) => setQ(e.target.value)} />
         <select value={el} onChange={(e) => setEl(e.target.value)}>
           <option value="">Todos os elementos</option>
