@@ -90,7 +90,7 @@ export function arenaPayload() {
 }
 
 /** Cria a defesa (ou devolve a que já existe com os mesmos heróis). */
-export function addDefense({ heroes, label }) {
+export function addDefense({ heroes, label }: { heroes?: unknown; label?: unknown }) {
   const codes = cleanTeam(heroes, 2, MAX_DEF);
   if (!codes) throw new Error("Escolha os heróis da defesa (até 4).");
   const db = read();
@@ -118,7 +118,7 @@ export function deleteDefense(id) {
  *    Um novo registro do mesmo time substitui o anterior (é sempre a foto mais nova do jogo).
  *  - kind "luta": uma luta sua (result win/loss).
  */
-export function addRecord({ defId, attack, kind, rate, battles, result, text }) {
+export function addRecord({ defId, attack, kind, rate, battles, result, text }: Record<string, any>) {
   const db = read();
   const def = db.defenses.find((d) => d.id === String(defId || ""));
   if (!def) throw new Error("Defesa não encontrada.");

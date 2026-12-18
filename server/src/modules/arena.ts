@@ -5,6 +5,7 @@ import { State } from "../common/auth.js";
 import { rule } from "../common/errors.js";
 import type { UserState } from "../common/user-state.service.js";
 import { MetricsService } from "./metrics.js";
+import { ArenaDefenseDto, ArenaRecordDto } from "./dto/game.dto.js";
 
 @Controller("api/arena")
 export class ArenaController {
@@ -16,7 +17,7 @@ export class ArenaController {
   }
 
   @Post("defenses")
-  addDefense(@Body() body: any) {
+  addDefense(@Body() body: ArenaDefenseDto) {
     const def = rule(() => addDefense(body || {}));
     return { ...arenaPayload(), id: def.id };
   }
@@ -27,7 +28,7 @@ export class ArenaController {
   }
 
   @Post("records")
-  addRecord(@Body() body: any, @State() s: UserState) {
+  addRecord(@Body() body: ArenaRecordDto, @State() s: UserState) {
     const record = rule(() => addRecord(body || {}));
     if (record.kind === "luta") this.metrics.track(s.user.id, "team", record.attack);
     return { ...arenaPayload(), record };

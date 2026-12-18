@@ -17,6 +17,7 @@ import { type AppRequest, State } from "../common/auth.js";
 import { rule } from "../common/errors.js";
 import { BUILT_MIN_PIECES, heroName, type UserState, UserStateService } from "../common/user-state.service.js";
 import { MetricsService } from "./metrics.js";
+import { ExtrasDto, ImportCodeDto, ItemFixDto, ManualGearDto, OptimizeDto } from "./dto/game.dto.js";
 
 const okCode = (c: string) => /^[a-z0-9_]{2,20}$/i.test(c);
 
@@ -157,7 +158,7 @@ export class GearController {
   }
 
   @Put("extras/:code")
-  saveExtras(@Param("code") code: string, @Body() body: any) {
+  saveExtras(@Param("code") code: string, @Body() body: ExtrasDto) {
     if (!okCode(code)) throw new BadRequestException("Herói inválido.");
     saveExtras(code, body || {});
     return extrasPayload(code);
@@ -193,7 +194,7 @@ export class GearController {
   }
 
   @Put("manual-gear/:code")
-  saveManual(@Param("code") code: string, @Body() body: any, @State() s: UserState) {
+  saveManual(@Param("code") code: string, @Body() body: ManualGearDto, @State() s: UserState) {
     rule(() => saveManualHero(code, body || {}, new Set(s.gear.rawGear.items.map((i: any) => i.id))));
     this.gear.refresh(s);
     this.gear.recordManualChange(s, `Gear manual: ${heroName(code)}`);
@@ -210,7 +211,7 @@ export class GearController {
 
   // Lê um código: não salva, só devolve as peças para o editor (peça igual no gear.txt vira "do inventário").
   @Post("manual-gear-import")
-  importManual(@Body() body: any, @State() s: UserState) {
+  importManual(@Body() body: ImportCodeDto, @State() s: UserState) {
     const r = rule(() => importCode(body?.text, s.gear.rawGear.items));
     return { ...r, name: heroName(r.code) };
   }
@@ -233,7 +234,7 @@ export class GearController {
   }
 
   @Put("item-fix/:id")
-  putFix(@Param("id") id: string, @Body() body: any, @State() s: UserState) {
+  putFix(@Param("id") id: string, @Body() body: ItemFixDto, @State() s: UserState) {
     const fix = rule(() => saveFix(s.gear.parsedGear.items.find((it: any) => it.id === id), body || {}));
     this.gear.refresh(s);
     const history = this.gear.recordManualChange(s, "Ajuste de peça");
@@ -250,7 +251,7 @@ export class GearController {
 
   // ---------- Otimizador ----------
   @Post("optimize")
-  optimize(@Body() body: any, @State() s: UserState) {
+  optimize(@Body() body: OptimizeDto, @State() s: UserState) {
     if (!s.gear.state.items.length) throw new BadRequestException("Envie um arquivo de gear primeiro.");
     const { targets = [], options = {} } = body || {};
     this.metrics.track(s.user.id, "build", targets.map((t: any) => t?.code));

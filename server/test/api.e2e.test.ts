@@ -83,6 +83,10 @@ describe("API de contas (Postgres)", { skip }, () => {
 
     const b = client();
     assert.equal((await b("/api/auth/login", { name: "alice", password: "errada" })).status, 400);
+    // Corpo com tipo errado: barrado pelo DTO, no formato único de erro da API.
+    const bad = await b("/api/auth/login", { name: 123, password: ["x"] });
+    assert.equal(bad.status, 400);
+    assert.deepEqual(bad.data, { error: "Preencha os campos com texto." });
     assert.equal((await b("/api/auth/login", { name: "alice", password: "senha-forte-1" })).status, 201);
   });
 

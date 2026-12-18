@@ -19,6 +19,7 @@ import { hashResetToken, issueResetToken, publicUrl, RESET_HOURS } from "../comm
 import { hitRateLimit, pruneRateHits } from "../common/rate-limit.js";
 import { type AuthUser, UserStateService } from "../common/user-state.service.js";
 import { checkRecoveryAnswers, recoveryQuizFromGear } from "../domain/recovery.js";
+import { ChangePasswordDto, CredentialsDto, PasswordDto, RecoverAnswerDto, RecoverEmailDto, RecoverStartDto, ResetPasswordDto, SetEmailDto, TokenDto } from "./dto/auth.dto.js";
 
 // "Esqueci minha senha" pelo gear: limites de tentativas.
 const RECOVERY_ENABLED = process.env.GEAR_RECOVERY !== "false";
@@ -422,7 +423,7 @@ export class AuthController {
 
   @Public()
   @Post("register")
-  async register(@Body() body: any, @Res({ passthrough: true }) res: Response): Promise<AuthResult> {
+  async register(@Body() body: CredentialsDto, @Res({ passthrough: true }) res: Response): Promise<AuthResult> {
     const { token, user } = await this.auth.register(body?.name, body?.password);
     setSessionCookie(res, token);
     return { user: { name: user.name, role: user.role } };
@@ -430,7 +431,7 @@ export class AuthController {
 
   @Public()
   @Post("login")
-  async login(@Body() body: any, @Res({ passthrough: true }) res: Response): Promise<AuthResult> {
+  async login(@Body() body: CredentialsDto, @Res({ passthrough: true }) res: Response): Promise<AuthResult> {
     const { token, user } = await this.auth.login(body?.name, body?.password);
     setSessionCookie(res, token);
     return { user: { name: user.name, role: user.role } };
@@ -439,13 +440,13 @@ export class AuthController {
   /** Confere um link de redefinição antes de mostrar o formulário. */
   @Public()
   @Post("reset/check")
-  checkReset(@Body() body: any) {
+  checkReset(@Body() body: TokenDto) {
     return this.auth.checkReset(String(body?.token || ""));
   }
 
   @Public()
   @Post("reset")
-  async reset(@Body() body: any, @Res({ passthrough: true }) res: Response) {
+  async reset(@Body() body: ResetPasswordDto, @Res({ passthrough: true }) res: Response) {
     const { token, user } = await this.auth.resetPassword(String(body?.token || ""), body?.password);
     setSessionCookie(res, token);
     return { user: { name: user.name, role: user.role } };
@@ -454,20 +455,20 @@ export class AuthController {
   /** Esqueci minha senha: perguntas sobre o gear equipado nos heróis da conta. */
   @Public()
   @Post("recover/start")
-  recoverStart(@Body() body: any, @Req() req: AppRequest) {
+  recoverStart(@Body() body: RecoverStartDto, @Req() req: AppRequest) {
     return this.auth.recoveryStart(String(body?.name || ""), req.ip || "");
   }
 
   @Public()
   @Post("recover/answer")
-  recoverAnswer(@Body() body: any) {
+  recoverAnswer(@Body() body: RecoverAnswerDto) {
     return this.auth.recoveryAnswer(String(body?.id || ""), body?.answers);
   }
 
   /** Esqueci minha senha por e-mail (nome da conta ou e-mail). */
   @Public()
   @Post("recover/email")
-  recoverEmail(@Body() body: any, @Req() req: AppRequest) {
+  recoverEmail(@Body() body: RecoverEmailDto, @Req() req: AppRequest) {
     return this.auth.recoverByEmail(String(body?.login || ""), req.ip || "");
   }
 
@@ -478,24 +479,24 @@ export class AuthController {
 
   /** Cadastrar/trocar e-mail (manda link de confirmação). */
   @Post("email")
-  setEmail(@Body() body: any, @CurrentUser() u: AuthUser) {
+  setEmail(@Body() body: SetEmailDto, @CurrentUser() u: AuthUser) {
     return this.auth.setEmail(u, String(body?.password || ""), String(body?.email || ""));
   }
 
   @Post("email/remove")
-  removeEmail(@Body() body: any, @CurrentUser() u: AuthUser) {
+  removeEmail(@Body() body: PasswordDto, @CurrentUser() u: AuthUser) {
     return this.auth.removeEmail(u, String(body?.password || ""));
   }
 
   /** Link de confirmação aberto (?confirm-email=). Público: a pessoa pode abrir em outro aparelho. */
   @Public()
   @Post("email/confirm")
-  confirmEmail(@Body() body: any) {
+  confirmEmail(@Body() body: TokenDto) {
     return this.auth.confirmEmail(String(body?.token || ""));
   }
 
   @Post("password")
-  changePassword(@Body() body: any, @CurrentUser() u: AuthUser) {
+  changePassword(@Body() body: ChangePasswordDto, @CurrentUser() u: AuthUser) {
     return this.auth.changePassword(u, body?.current, body?.password);
   }
 

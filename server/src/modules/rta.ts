@@ -11,6 +11,7 @@ import { ApiError, rule } from "../common/errors.js";
 import { heroName, type UserState } from "../common/user-state.service.js";
 import { GearService } from "./gear.js";
 import { MetricsService } from "./metrics.js";
+import { DraftUpdateDto, ManualDraftDto, RecommendDto, SeasonDto } from "./dto/game.dto.js";
 
 @Injectable()
 export class RtaService {
@@ -59,7 +60,7 @@ export class RtaController {
   }
 
   @Post("update")
-  update(@Body() body: any) {
+  update(@Body() body: SeasonDto) {
     return { started: startUpdate(body?.season || null), status: rtaStatus() };
   }
 
@@ -72,7 +73,7 @@ export class RtaController {
 
   /** Sugestões do passo atual. Quando o draft chega no resultado, ele entra no histórico da conta. */
   @Post("recommend")
-  async recommend(@Body() body: any, @State() s: UserState) {
+  async recommend(@Body() body: RecommendDto, @State() s: UserState) {
     const { season, state: draft, onlyOwned, onlyBuilt } = body || {};
     const m = this.rta.requireModel(season);
     // Montados filtram mais que "da conta": se os dois estiverem ligados, vale o de montados.
@@ -110,7 +111,7 @@ export class RtaController {
 
   /** Registra uma partida jogada sem passar pelo simulador. */
   @Post("drafts")
-  async create(@Body() body: any, @State() s: UserState) {
+  async create(@Body() body: ManualDraftDto, @State() s: UserState) {
     const d: any = rule(() => manualDraft(body));
     if (!d.season) d.season = this.rta.model(null)?.data?.season || null;
     const saved = await this.drafts.save(this.drafts.create({ ...d, userId: s.user.id }));
@@ -120,7 +121,7 @@ export class RtaController {
 
   /** Marca o resultado (win/loss) e/ou escreve uma nota no draft. */
   @Patch("drafts/:id")
-  async update1(@Param("id") id: string, @Body() body: any, @State() s: UserState) {
+  async update1(@Param("id") id: string, @Body() body: DraftUpdateDto, @State() s: UserState) {
     const d = await this.drafts.findOne({ where: { id, userId: s.user.id } });
     if (!d) throw new NotFoundException("Draft não encontrado.");
     if (body?.result !== undefined) {

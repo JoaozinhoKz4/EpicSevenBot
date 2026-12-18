@@ -223,7 +223,7 @@ function saveNotes(list) {
 const okCode = (c) => /^[a-z0-9_]{2,20}$/i.test(String(c));
 
 /** Nota num ataque: `attack` = chave do time listado, ou `heroes` = seu próprio time (3 códigos). */
-export function addNote({ defId, attack, heroes, text, result, artifacts }) {
+export function addNote({ defId, attack, heroes, text, result, artifacts }: Record<string, any>) {
   const t = String(text || "").trim().slice(0, 2000);
   const def = String(defId || "").slice(0, 80);
   if (!def) throw new Error("Defesa não informada.");

@@ -10,6 +10,7 @@ import { State } from "../common/auth.js";
 import { rule } from "../common/errors.js";
 import { heroName, type UserState } from "../common/user-state.service.js";
 import { MetricsService } from "./metrics.js";
+import { GvgDefenseDto, GvgNoteDto, LookupDto } from "./dto/game.dto.js";
 
 const okCode = (c: unknown) => typeof c === "string" && /^[a-z0-9_]{2,20}$/i.test(c);
 const team = (list: unknown, min: number, max: number) => {
@@ -46,7 +47,7 @@ export class GvgController {
 
   // Busca no E7GW os ataques de uma defesa fora do top 50 (ou de um trio digitado).
   @Post("lookup")
-  async lookup(@Body() body: any) {
+  async lookup(@Body() body: LookupDto) {
     const names = Array.isArray(body?.names) ? body.names.map(String).filter(Boolean).slice(0, 3) : [];
     if (names.length !== 3) throw new BadRequestException("Informe os 3 heróis da defesa.");
     try {
@@ -63,7 +64,7 @@ export class GvgController {
 
   // ---------- Seus ataques (notas nos ataques de cada defesa) ----------
   @Post("notes")
-  addNote(@Body() body: any, @State() s: UserState) {
+  addNote(@Body() body: GvgNoteDto, @State() s: UserState) {
     const note = rule(() => addNote(body || {}));
     this.metrics.track(s.user.id, "team", note.heroes || []);
     return { note, notes: loadNotes() };
@@ -95,7 +96,7 @@ export class GvgController {
   }
 
   @Post("defenses")
-  async addDefense(@Body() body: any, @State() s: UserState) {
+  async addDefense(@Body() body: GvgDefenseDto, @State() s: UserState) {
     const heroes = team(body?.heroes, 3, 3);
     if (!heroes) throw new BadRequestException("Escolha os 3 heróis da sua defesa.");
     const attackers = body?.attackers?.length ? team(body.attackers, 1, 3) : null;
