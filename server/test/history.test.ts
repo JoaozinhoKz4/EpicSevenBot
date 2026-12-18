@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import test from "node:test";
 // Histórico e ajustes ficam só em memória nos testes (context.js).
 const { resetUserData } = await import("../src/domain/context.js");
@@ -22,7 +20,7 @@ test("foto do gear guarda a build de cada herói e o dono de cada item", { skip 
 
 test("histórico separa builds diferentes do mesmo herói e não duplica arquivo igual", { skip }, () => {
   const raw = fs.readFileSync(GEAR, "utf8");
-  const data = JSON.parse(raw.replace(/^﻿/, ""));
+  const data = JSON.parse(raw.replace(/^\uFEFF/, ""));
   assert.equal(recordUpload(user, raw, { date: Date.parse("2026-11-01") }).saved, true);
   assert.equal(recordUpload(user, raw, { date: Date.parse("2026-11-02") }).duplicate, true);
 

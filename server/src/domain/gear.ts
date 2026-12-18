@@ -168,7 +168,7 @@ export function itemStats(item) {
 /** Aceita o gear.txt do Fribbels/scanner, um save completo do Fribbels ou uma lista crua. */
 export function parseGear(text) {
   if (Buffer.isBuffer(text)) text = text.toString("utf8");
-  text = text.replace(/^﻿/, "");
+  text = text.replace(/^\uFEFF/, "");
   const data = JSON.parse(text);
   let raws = [];
   const heroNames: Record<string, any> = {};

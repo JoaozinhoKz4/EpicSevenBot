@@ -1,7 +1,6 @@
 // Dados de heróis (Fribbels) e builds de referência (Samuh / takinhaflix).
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { normSet, normSlot, normStat, setNeed } from "./gear.js";
 import { loadCatalog, resetCatalog } from "./heroes.js";
 

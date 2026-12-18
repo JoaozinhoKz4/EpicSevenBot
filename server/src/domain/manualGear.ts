@@ -2,11 +2,7 @@
 // Para cada herói você diz que ele está na conta e quais peças ele usa: uma peça do seu inventário
 // (do gear.txt, pelo id) ou uma peça digitada na mão. Fica em data/manual-gear.json e é juntado ao
 // gear.txt em todas as abas (Builds, Prioridades, GvG, Arena, Draft).
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { SLOTS, normSet, normStat } from "./gear.js";
-import { DATA_DIR } from "./paths.js";
 import { clone, userData } from "./context.js";
 
 export const MANUAL_PREFIX = "manual:";

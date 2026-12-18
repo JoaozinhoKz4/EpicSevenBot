@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DATA_DIR } from "./data.js";
-import { clone, userData } from "./context.js";
+import { userData } from "./context.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT = path.join(HERE, "extras/artifacts-snapshot.json");

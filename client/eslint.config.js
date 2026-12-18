@@ -5,6 +5,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
+import prettier from "eslint-config-prettier";
 import globals from "globals";
 
 export default tseslint.config(
@@ -33,4 +34,6 @@ export default tseslint.config(
     files: ["src/ui/ProgressBar.tsx"],
     rules: { "react/forbid-dom-props": "off", "react/forbid-component-props": "off" },
   },
+  // Por último: desliga as regras de formatação, que são do Prettier.
+  prettier,
 );

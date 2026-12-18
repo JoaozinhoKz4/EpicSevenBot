@@ -3,7 +3,8 @@
 import { BadGatewayException, BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Post } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
-import { addNote, deleteNote, gvgPayload, loadGvg, loadNotes, resetGvg, teamKey } from "../domain/gvg/index.js";
+import { gvgPayload, loadGvg, resetGvg, teamKey } from "../domain/gvg/index.js";
+import { addNote, deleteNote, loadNotes } from "../domain/gvg/notes.js";
 import { lookupDefense, startSync, syncStatus } from "../domain/gvg/sync.js";
 import { GvgDefense } from "../database/entities.js";
 import { State } from "../common/auth.js";

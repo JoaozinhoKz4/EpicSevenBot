@@ -2,11 +2,7 @@
 // principal zerado, set novo, substatus trocado), você corrige a peça uma vez e o ajuste vale para
 // sempre: fica em data/item-fixes.json pelo id da peça no jogo, que não muda entre exports.
 // É aplicado em todo gear.txt lido (atual, novos envios e o histórico).
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { SLOTS } from "./gear.js";
-import { DATA_DIR } from "./paths.js";
 import { clone, userData } from "./context.js";
 
 const SUB_KEYS = ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "spd", "chc", "chd", "eff", "efr"];

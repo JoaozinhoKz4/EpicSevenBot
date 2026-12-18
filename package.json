@@ -13,11 +13,15 @@
     "docker:up": "docker compose up -d --build",
     "legacy:import": "npm run legacy:import -w server",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
-    "lint": "npm run lint -w client",
+    "lint": "npm run lint -w server && npm run lint -w client",
     "password:reset-link": "npm run password:reset-link -w server --",
-    "data:download": "npm run data:download -w server --"
+    "data:download": "npm run data:download -w server --",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "concurrently": "10.1.0"
+    "concurrently": "10.1.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3"
   }
 }

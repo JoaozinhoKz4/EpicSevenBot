@@ -188,7 +188,7 @@ async function syncKits(names) {
       const hab = j?.ficha?.habilidades || j?.habilidades;
       if (!Array.isArray(hab) || !hab.length) throw new Error("sem habilidades");
       const k = extractKit(hab);
-      kits.heroes[n] = { at: new Date().toISOString(), tags: k.tags, skills: k.skills.map(({ text, ...rest }) => rest) };
+      kits.heroes[n] = { at: new Date().toISOString(), tags: k.tags, skills: k.skills.map(({ text: _text, ...rest }) => rest) };
     } catch {
       failed++;
     }

@@ -1,7 +1,4 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { test } from "node:test";
 import { applyManual, deleteManualHero, loadManual, saveManualHero } from "../src/domain/manualGear.js";
 import { resetUserData } from "../src/domain/context.js";

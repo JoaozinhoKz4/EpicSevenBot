@@ -6,9 +6,6 @@
 //  - os dados de GvG do E7GW para cada trio que está dentro da defesa (a GvG também é contra a IA);
 //  - a leitura dos kits ("quem countera quem"), feita no navegador com o mesmo código da GvG.
 // Tudo fica no banco, separado por conta.
-import fs from "node:fs";
-import path from "node:path";
-import { DATA_DIR } from "../data.js";
 import { loadGvg, teamKey } from "../gvg/index.js";
 import { clone, userData } from "../context.js";
 
