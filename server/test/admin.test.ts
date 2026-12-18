@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkInput, checkPassword, envAdmins, hashPassword, newSalt } from "../src/domain/accounts.js";
+import { checkInput, checkPassword, envAdmins, hashPassword, newSalt, normalizeEmail } from "../src/domain/accounts.js";
 import { draftKey, draftStats, draftSummary, manualDraft } from "../src/domain/rta/drafts.js";
 
 test("senha com scrypt confere só com a senha certa", () => {
@@ -11,9 +11,15 @@ test("senha com scrypt confere só com a senha certa", () => {
 });
 
 test("validação do cadastro", () => {
-  assert.equal(checkInput("  João  ", "1234"), "João");
-  assert.throws(() => checkInput("a", "1234"), /2 a 30/);
-  assert.throws(() => checkInput("João", "12"), /4 caracteres/);
+  assert.equal(checkInput("  João  ", "12345678"), "João");
+  assert.throws(() => checkInput("a", "12345678"), /2 a 30/);
+  // Senha nova: mínimo PASSWORD_MIN (padrão 8).
+  assert.throws(() => checkInput("João", "1234"), /8 caracteres/);
+});
+
+test("e-mail: normaliza e recusa formato inválido", () => {
+  assert.equal(normalizeEmail("  Ana@Exemplo.COM "), "ana@exemplo.com");
+  for (const bad of ["", "ana", "ana@", "ana@exemplo", "a b@exemplo.com", "@exemplo.com"]) assert.throws(() => normalizeEmail(bad), /inválido/);
 });
 
 test("ADMIN_USERS vira chaves de usuário", () => {

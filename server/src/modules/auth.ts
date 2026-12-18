@@ -6,12 +6,16 @@ import {
 import { InjectDataSource } from "@nestjs/typeorm";
 import type { Response } from "express";
 import { DataSource, In, IsNull, LessThan, MoreThan, Not } from "typeorm";
-import { checkInput, checkPassword, envAdmins, hashPassword, newSalt, newToken, ROLES, SESSION_DAYS, userKey } from "../domain/accounts.js";
+import {
+  checkInput, checkNewPassword, checkPassword, envAdmins, hashPassword, newSalt, newToken, normalizeEmail, PASSWORD_MIN, ROLES, SESSION_DAYS, userKey,
+} from "../domain/accounts.js";
 import {
   ArenaDefense, GearFile, GvgAttack, GvgDefense, HistorySnapshot, PasswordRecovery, PasswordReset, RtaDraft, Session, User, UserHero,
 } from "../database/entities.js";
 import { type AppRequest, clearSessionCookie, CurrentUser, Public, roleOf, setSessionCookie } from "../common/auth.js";
-import { hashResetToken, issueResetToken, RESET_HOURS } from "../common/password-reset.js";
+import { linkMail, mailEnabled, sendMail } from "../common/mailer.js";
+import { hashResetToken, issueResetToken, publicUrl, RESET_HOURS } from "../common/password-reset.js";
+import { hitRateLimit, pruneRateHits } from "../common/rate-limit.js";
 import { type AuthUser, UserStateService } from "../common/user-state.service.js";
 import { checkRecoveryAnswers, recoveryQuizFromGear } from "../domain/recovery.js";
 
@@ -22,8 +26,18 @@ const RECOVERY_MAX_TRIES = Math.max(1, Number(process.env.RECOVERY_MAX_TRIES) ||
 const RECOVERY_WINDOW_HOURS = Math.max(1, Number(process.env.RECOVERY_WINDOW_HOURS) || 24);
 /** Tempo para responder as perguntas. */
 const RECOVERY_MINUTES = 10;
-/** Por endereço (IP), para ninguém sair testando várias contas. */
+/** Por endereço (IP), para ninguém sair testando várias contas (vale para o gear e para o e-mail). */
 const RECOVERY_PER_IP_HOUR = 10;
+/** E-mails de recuperação por conta e por hora (passou disso, não envia, mas a resposta é a mesma). */
+const RECOVERY_MAILS_PER_HOUR = 3;
+/** E-mails de confirmação por conta e por hora (ao cadastrar ou trocar o e-mail). */
+const CONFIRM_MAILS_PER_HOUR = 5;
+/** Resposta da recuperação por e-mail: igual exista a conta ou não, para não revelar quais contas existem. */
+const EMAIL_SENT_MESSAGE = "Se essa conta existir e tiver um e-mail confirmado, enviamos um link para redefinir a senha. Confira também a caixa de spam.";
+/** Resposta das perguntas do gear quando não dá para abrir (conta inexistente, bloqueada ou sem gear): uma só. */
+const GEAR_UNAVAILABLE_MESSAGE =
+  "Não foi possível abrir as perguntas. Confira o nome da conta; se estiver certo, ela pode estar sem gear importado suficiente ou bloqueada. Tente pelo e-mail ou peça a um admin um link de redefinição.";
+const UNIQUE_VIOLATION = "23505";
 
 @Injectable()
 export class AuthService implements OnApplicationBootstrap {
@@ -48,6 +62,7 @@ export class AuthService implements OnApplicationBootstrap {
     await this.sessions.delete({ expiresAt: LessThan(new Date()) });
     await this.resets.delete({ expiresAt: LessThan(new Date(Date.now() - 7 * 864e5)) });
     await this.recoveries.delete({ createdAt: LessThan(new Date(Date.now() - 7 * 864e5)) });
+    await pruneRateHits(this.db);
   }
 
   /** Sem nenhum admin (contas antigas, de antes dos perfis), a conta mais antiga vira admin. */
@@ -99,7 +114,11 @@ export class AuthService implements OnApplicationBootstrap {
 
   // ---------- Senha ----------
   private checkNewPassword(password: string) {
-    if (String(password || "").length < 4) throw new BadRequestException("A senha precisa ter pelo menos 4 caracteres.");
+    try {
+      checkNewPassword(password);
+    } catch (e) {
+      throw new BadRequestException((e as Error).message);
+    }
   }
 
   private async setPassword(userId: string, password: string) {
@@ -120,7 +139,7 @@ export class AuthService implements OnApplicationBootstrap {
   private async validReset(token: string) {
     const r = token ? await this.resets.findOne({ where: { tokenHash: hashResetToken(token), usedAt: IsNull(), expiresAt: MoreThan(new Date()) } }) : null;
     const u = r ? await this.users.findOne({ where: { id: r.userId } }) : null;
-    if (!r || !u) throw new BadRequestException("Este link de redefinição não vale mais (já foi usado, expirou ou foi trocado por outro). Peça um novo a um admin.");
+    if (!r || !u) throw new BadRequestException("Este link de redefinição não vale mais (já foi usado, expirou ou foi trocado por outro). Peça um novo.");
     if (u.disabled) throw new BadRequestException("Esta conta está bloqueada. Fale com um admin.");
     return { r, u };
   }
@@ -155,17 +174,10 @@ export class AuthService implements OnApplicationBootstrap {
   }
 
   // ---------- Esqueci minha senha (perguntas sobre o gear) ----------
-  private readonly ipTries = new Map<string, number[]>();
-
+  /** Limite por IP, no banco (tabela rate_hits), somando as recuperações pelo gear e pelo e-mail. */
   private limitIp(ip: string) {
-    const now = Date.now();
-    const recent = (this.ipTries.get(ip) || []).filter((t) => now - t < 3600e3);
-    if (recent.length >= RECOVERY_PER_IP_HOUR) {
-      throw new HttpException("Muitas tentativas de recuperação a partir deste endereço. Tente de novo daqui a uma hora.", HttpStatus.TOO_MANY_REQUESTS);
-    }
-    recent.push(now);
-    this.ipTries.set(ip, recent);
-    if (this.ipTries.size > 5000) for (const [k, v] of this.ipTries) if (!v.some((t) => now - t < 3600e3)) this.ipTries.delete(k);
+    return hitRateLimit(this.db, `recover-ip:${ip || "?"}`, RECOVERY_PER_IP_HOUR, 3600e3,
+      "Muitas tentativas de recuperação a partir deste endereço. Tente de novo daqui a uma hora.");
   }
 
   /** Tentativas que não deram certo (erradas, ou abertas e não respondidas) dentro da janela. */
@@ -188,17 +200,15 @@ export class AuthService implements OnApplicationBootstrap {
   /** Abre uma tentativa: sorteia as perguntas a partir do gear.txt da conta. */
   async recoveryStart(name: string, ip: string) {
     if (!RECOVERY_ENABLED) throw new BadRequestException("A recuperação pelo gear está desativada neste servidor. Peça a um admin um link de redefinição.");
-    this.limitIp(ip || "?");
+    await this.limitIp(ip);
     const u = name ? await this.users.findOne({ where: { key: userKey(String(name)) } }) : null;
-    if (!u) throw new BadRequestException("Conta não encontrada.");
-    if (u.disabled) throw new BadRequestException("Esta conta está bloqueada. Fale com um admin.");
+    // Mesma mensagem para conta inexistente, bloqueada ou sem gear: a tela não confirma se a conta existe.
+    if (!u || u.disabled) throw new BadRequestException(GEAR_UNAVAILABLE_MESSAGE);
     const tries = await this.failedTries(u.id);
     if (tries.length >= RECOVERY_MAX_TRIES) throw this.triesError(tries);
     const file = await this.db.getRepository(GearFile).findOne({ where: { userId: u.id } });
     const quiz = file ? recoveryQuizFromGear(file.content) : null;
-    if (!quiz) {
-      throw new BadRequestException("Esta conta não tem gear importado suficiente para as perguntas (precisa de um gear.txt com heróis equipados). Peça a um admin um link de redefinição.");
-    }
+    if (!quiz) throw new BadRequestException(GEAR_UNAVAILABLE_MESSAGE);
     const r = await this.recoveries.save(this.recoveries.create({
       userId: u.id, answers: quiz.answers, ip: ip ? String(ip).slice(0, 64) : null, expiresAt: new Date(Date.now() + RECOVERY_MINUTES * 60e3),
     }));
@@ -229,6 +239,105 @@ export class AuthService implements OnApplicationBootstrap {
     const reset = await issueResetToken(this.db, u.id, null);
     this.log.log(`Recuperação de senha pelo gear de "${u.name}" confirmada.`);
     return { token: reset.token };
+  }
+
+  // ---------- E-mail da conta (opcional, com confirmação) ----------
+
+  /** Dados da conta para a tela de configurações. */
+  async account(actor: AuthUser) {
+    const u = await this.users.findOneOrFail({ where: { id: actor.id } });
+    const pendingValid = !!u.pendingEmail && !!u.emailTokenExpiresAt && u.emailTokenExpiresAt > new Date();
+    return { name: u.name, email: u.email, pendingEmail: pendingValid ? u.pendingEmail : null, mailEnabled: mailEnabled(), passwordMin: PASSWORD_MIN };
+  }
+
+  /**
+   * Cadastra ou troca o e-mail: pede a senha atual e manda um link de confirmação para o e-mail novo.
+   * O e-mail antigo (se houver) continua valendo até o novo ser confirmado.
+   */
+  async setEmail(actor: AuthUser, password: string, email: string) {
+    if (!mailEnabled()) throw new BadRequestException("O envio de e-mail não está configurado neste servidor.");
+    const u = await this.users.findOneOrFail({ where: { id: actor.id } });
+    if (!checkPassword(password, u.salt, u.hash)) throw new BadRequestException("A senha atual não confere.");
+    let clean: string;
+    try {
+      clean = normalizeEmail(email);
+    } catch (e) {
+      throw new BadRequestException((e as Error).message);
+    }
+    if (clean === u.email) throw new BadRequestException("Esse já é o e-mail confirmado da conta.");
+    if (await this.users.exist({ where: { email: clean, id: Not(u.id) } })) throw new BadRequestException("Esse e-mail já está em uso em outra conta.");
+    await hitRateLimit(this.db, `confirm-mail:${u.id}`, CONFIRM_MAILS_PER_HOUR, 3600e3, "Muitos e-mails de confirmação em pouco tempo. Tente de novo daqui a uma hora.");
+
+    const token = newToken();
+    const expiresAt = new Date(Date.now() + RESET_HOURS * 3600e3);
+    await this.users.update(u.id, { pendingEmail: clean, emailTokenHash: hashResetToken(token), emailTokenExpiresAt: expiresAt });
+    const url = `${publicUrl()}/?confirm-email=${token}`;
+    const sent = await sendMail(linkMail(clean, "Confirme seu e-mail no Planejador E7",
+      `Olá, ${u.name}! Confirme este e-mail para poder recuperar a senha da sua conta no Planejador E7.`,
+      "Confirmar e-mail", url, `O link vale ${RESET_HOURS} h. Se não foi você, ignore esta mensagem.`));
+    if (!sent) throw new BadRequestException("Não foi possível enviar o e-mail de confirmação agora. Tente de novo mais tarde.");
+    this.log.log(`"${u.name}" pediu para confirmar um e-mail novo.`);
+    return { pendingEmail: clean, hours: RESET_HOURS };
+  }
+
+  /** Abre o link de confirmação: o e-mail pendente vira o e-mail da conta. */
+  async confirmEmail(token: string) {
+    const u = token ? await this.users.findOne({ where: { emailTokenHash: hashResetToken(token), emailTokenExpiresAt: MoreThan(new Date()) } }) : null;
+    if (!u || !u.pendingEmail) throw new BadRequestException("Este link de confirmação não vale mais (expirou ou foi trocado por outro).");
+    try {
+      await this.users.update(u.id, { email: u.pendingEmail, emailVerifiedAt: new Date(), pendingEmail: null, emailTokenHash: null, emailTokenExpiresAt: null });
+    } catch (e: any) {
+      // Outra conta confirmou o mesmo e-mail entre o pedido e o clique (índice único).
+      if (e?.code === UNIQUE_VIOLATION) throw new BadRequestException("Esse e-mail já foi confirmado em outra conta.");
+      throw e;
+    }
+    this.log.log(`"${u.name}" confirmou o e-mail.`);
+    return { name: u.name, email: u.pendingEmail };
+  }
+
+  /** Remove o e-mail da conta (e cancela uma confirmação pendente). Pede a senha atual. */
+  async removeEmail(actor: AuthUser, password: string) {
+    const u = await this.users.findOneOrFail({ where: { id: actor.id } });
+    if (!checkPassword(password, u.salt, u.hash)) throw new BadRequestException("A senha atual não confere.");
+    await this.users.update(u.id, { email: null, emailVerifiedAt: null, pendingEmail: null, emailTokenHash: null, emailTokenExpiresAt: null });
+    return { ok: true };
+  }
+
+  /**
+   * Esqueci minha senha por e-mail: aceita o nome da conta ou o e-mail. Se houver conta ativa com e-mail
+   * confirmado, manda o mesmo link de redefinição do admin. A resposta é sempre a mesma (EMAIL_SENT_MESSAGE).
+   */
+  async recoverByEmail(login: string, ip: string) {
+    if (!mailEnabled()) throw new BadRequestException("A recuperação por e-mail não está disponível neste servidor. Use as perguntas sobre o gear ou peça um link a um admin.");
+    await this.limitIp(ip);
+    const text = String(login || "").trim();
+    let u: User | null = null;
+    if (text.includes("@")) {
+      try {
+        u = await this.users.findOne({ where: { email: normalizeEmail(text) } });
+      } catch {
+        u = null; // formato inválido: segue como "não achou", sem revelar nada
+      }
+    } else if (text) {
+      u = await this.users.findOne({ where: { key: userKey(text) } });
+    }
+    if (u && !u.disabled && u.email) {
+      let allowed = true;
+      try {
+        await hitRateLimit(this.db, `recover-mail:${u.id}`, RECOVERY_MAILS_PER_HOUR, 3600e3, "");
+      } catch {
+        allowed = false; // limite da conta: não envia de novo, mas responde igual
+      }
+      if (allowed) {
+        const reset = await issueResetToken(this.db, u.id, null);
+        await sendMail(linkMail(u.email, "Redefinir a senha do Planejador E7",
+          `Olá, ${u.name}! Recebemos um pedido para redefinir a senha da sua conta.`,
+          "Redefinir senha", `${publicUrl()}${reset.path}`,
+          `O link vale ${RESET_HOURS} h e serve uma vez só. Se não foi você, ignore esta mensagem: a senha atual continua valendo.`));
+        this.log.log(`Link de redefinição enviado por e-mail para "${u.name}".`);
+      }
+    }
+    return { ok: true, message: EMAIL_SENT_MESSAGE };
   }
 
   hasUsers() {
@@ -307,7 +416,7 @@ export class AuthController {
   @Public()
   @Get("me")
   async me(@CurrentUser() u: AuthUser | null) {
-    return { user: u ? { name: u.name, role: u.role } : null, hasUsers: await this.auth.hasUsers() };
+    return { user: u ? { name: u.name, role: u.role } : null, hasUsers: await this.auth.hasUsers(), mailEnabled: mailEnabled(), passwordMin: PASSWORD_MIN };
   }
 
   @Public()
@@ -352,6 +461,36 @@ export class AuthController {
   @Post("recover/answer")
   recoverAnswer(@Body() body: any) {
     return this.auth.recoveryAnswer(String(body?.id || ""), body?.answers);
+  }
+
+  /** Esqueci minha senha por e-mail (nome da conta ou e-mail). */
+  @Public()
+  @Post("recover/email")
+  recoverEmail(@Body() body: any, @Req() req: AppRequest) {
+    return this.auth.recoverByEmail(String(body?.login || ""), req.ip || "");
+  }
+
+  @Get("account")
+  account(@CurrentUser() u: AuthUser) {
+    return this.auth.account(u);
+  }
+
+  /** Cadastrar/trocar e-mail (manda link de confirmação). */
+  @Post("email")
+  setEmail(@Body() body: any, @CurrentUser() u: AuthUser) {
+    return this.auth.setEmail(u, String(body?.password || ""), String(body?.email || ""));
+  }
+
+  @Post("email/remove")
+  removeEmail(@Body() body: any, @CurrentUser() u: AuthUser) {
+    return this.auth.removeEmail(u, String(body?.password || ""));
+  }
+
+  /** Link de confirmação aberto (?confirm-email=). Público: a pessoa pode abrir em outro aparelho. */
+  @Public()
+  @Post("email/confirm")
+  confirmEmail(@Body() body: any) {
+    return this.auth.confirmEmail(String(body?.token || ""));
   }
 
   @Post("password")

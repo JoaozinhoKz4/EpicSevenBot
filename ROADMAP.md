@@ -5,8 +5,7 @@ forem entrando.
 
 ## Próximas funcionalidades
 
-1. **Recuperação de senha por e-mail** — e-mail opcional na conta (com confirmação) e envio do link de
-   redefinição; a pergunta sobre o gear e o link do admin continuam como alternativas.
+1. ~~**Recuperação de senha por e-mail**~~ — feito (Fase 1): e-mail opcional com confirmação e link pelo Resend.
 2. **Reforja de peças lv85** — simular a reforja (+ valores de reforja nos subs) para o otimizador considerar o gear
    reforjado e sugerir quais peças vale reforjar.
 3. **Dano por skill** — fórmulas de dano das skills de cada herói (multiplicadores, escalonamento com vida/defesa/
@@ -22,16 +21,10 @@ forem entrando.
 
 ## Melhorias
 
-- **Segurança das contas:** a tela de recuperação diz se a conta existe (assim como o cadastro); avaliar respostas
-  genéricas. O limite por IP fica em memória e zera ao reiniciar o backend; levar para o banco se houver mais de
-  uma instância. Avaliar exigir senha mais forte (hoje, 4 caracteres).
+- ~~**Segurança das contas**~~ — feito (Fase 1): respostas genéricas na recuperação, limite por IP no banco e senha
+  mínima de 8 caracteres (`PASSWORD_MIN`). O cadastro ainda diz se o nome já existe, o que é inevitável.
 - **Mais de uma instância do backend:** o estado por conta fica em cache na memória, então hoje só roda uma
   instância. Mover o cache para o banco ou um Redis se precisar escalar.
-- **Testes de ponta a ponta:** testes da API com um Postgres de teste (cadastro, login, gear, recuperação de senha)
-  e alguns testes da interface.
-- **CI no GitHub:** rodar `npm run typecheck`, `npm test` e o build a cada push.
-- **Backup do banco:** rotina de backup do Postgres (pg_dump) no docker-compose e instruções de restauração.
-- **README:** a seção da aba Builds ainda fala em Express; atualizar para NestJS e separar o README em partes
-  (uso, deploy, desenvolvimento).
+- **Testes de ponta a ponta:** os da API de contas já existem (Fase 1); faltam gear e testes da interface.
 - **Limpeza:** apagar a tabela antiga `app_files` depois de conferir a importação dos dados legados.
 - **Celular:** revisar as telas em tela pequena (Draft RTA e GvG principalmente).

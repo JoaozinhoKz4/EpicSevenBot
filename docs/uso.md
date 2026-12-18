@@ -21,14 +21,22 @@ usando como alvo as builds equipadas do Samuh (epicseven.takinhaflix.com/samuh).
 
 ## Senha esquecida
 
-As contas não têm e-mail, então há dois caminhos: provar a posse da conta pelo gear, ou um link de uso único.
+Há três caminhos: o e-mail confirmado na conta (opcional), provar a posse da conta pelo gear, ou um link de uso
+único gerado por um admin. Todos terminam na mesma tela de nova senha.
 
+- **Por e-mail:** logado, o botão **E-mail** no cabeçalho cadastra um e-mail (pede a senha atual). O servidor manda
+  um link de confirmação e o e-mail só passa a valer depois que a pessoa abre esse link; um e-mail confirmado
+  pertence a uma conta só. Depois, em "Esqueci minha senha" → **Por e-mail**, basta digitar o nome da conta ou o
+  e-mail, e chega um link de redefinição (o mesmo do admin, com validade de `RESET_HOURS`). A resposta na tela é sempre
+  a mesma, exista a conta ou não, e cada conta recebe no máximo 3 desses e-mails por hora. O envio usa o Resend
+  (`RESEND_API_KEY`, veja [deploy.md](deploy.md)); sem a chave, essa opção some da tela.
 - **Esqueci minha senha (pelo gear):** na tela de entrada, a pessoa informa a conta e responde 2 perguntas do tipo
   "qual bota está equipada em Arby?", escolhendo entre 4 peças do mesmo slot da própria conta (de preferência com
   o mesmo principal). As perguntas saem do último gear.txt importado na conta. Acertando as duas, segue para a tela
   de nova senha (o mesmo fluxo do link). Cada tentativa vale 10 minutos; a conta tem `RECOVERY_MAX_TRIES` tentativas
-  (padrão 3) a cada `RECOVERY_WINDOW_HOURS` (padrão 24 h), e cada endereço IP pode abrir 10 tentativas por hora.
-  Conta sem gear importado (ou com poucos heróis equipados) não tem perguntas e precisa do link do admin.
+  (padrão 3) a cada `RECOVERY_WINDOW_HOURS` (padrão 24 h), e cada endereço IP pode abrir 10 tentativas de recuperação
+  por hora, somando gear e e-mail (contadas no banco, na tabela `rate_hits`). Conta inexistente, bloqueada ou sem
+  gear suficiente recebe a mesma mensagem, para a tela não revelar quais contas existem.
   `GEAR_RECOVERY=false` desliga esse caminho. As tentativas ficam na tabela `password_recoveries`.
 - **Pela aba Admin:** em "Contas e acessos", o botão **Link de senha** gera o link para a conta. O admin manda o link
   para a pessoa, que abre, escolhe a nova senha e já entra. O link vale `RESET_HOURS` (padrão 24 h), funciona uma vez
@@ -37,7 +45,9 @@ As contas não têm e-mail, então há dois caminhos: provar a posse da conta pe
   `docker compose exec backend node server/dist/scripts/reset-link.js "Nome da conta"`
   (fora do Docker: `npm run password:reset-link -- "Nome da conta"`). O link completo usa `PUBLIC_URL`.
 - **Logado:** o botão **Senha** no cabeçalho troca a senha (pede a atual) e encerra as outras sessões.
-- Só o hash (sha256) do token fica no banco (tabela `password_resets`).
+- Só o hash (sha256) dos tokens fica no banco (tabela `password_resets` e, para a confirmação de e-mail, `users`).
+- Senha nova (cadastro, troca e redefinição) precisa ter pelo menos `PASSWORD_MIN` caracteres (padrão 8). Contas
+  antigas com senha mais curta continuam entrando normalmente até trocarem a senha.
 
 ## Como usar
 
