@@ -1,10 +1,17 @@
-// Senha: tela do link de redefinição (?reset=TOKEN), "Esqueci minha senha" (perguntas sobre o gear da conta)
-// e janela "Trocar senha" para quem está logado.
+// Senha e e-mail: tela do link de redefinição (?reset=TOKEN), "Esqueci minha senha" (por e-mail ou pelas
+// perguntas sobre o gear da conta), confirmação de e-mail (?confirm-email=TOKEN) e as janelas "Trocar senha"
+// e "E-mail" para quem está logado.
 import { useEffect, useState } from "react";
 import { api, fmt, SET_PT, SLOT_PT, STAT_PT } from "../../constants";
 
 const post = (path: string, body: any) =>
   api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+/** Tamanho mínimo de senha nova: vem do servidor (/api/auth/me, PASSWORD_MIN) e começa no padrão dele. */
+export let PASSWORD_MIN = 8;
+export const setPasswordMin = (n?: number) => {
+  if (n && n > 0) PASSWORD_MIN = n;
+};
 
 /** Token de redefinição na URL (?reset=...), se houver. */
 export const resetTokenFromUrl = () => new URLSearchParams(window.location.search).get("reset") || "";
@@ -60,14 +67,14 @@ export function ResetPassword({ token, onDone, onCancel }: { token: string; onDo
             </p>
             <label className="login-field">
               <span>Nova senha</span>
-              <input type="password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={4} required />
+              <input type="password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={PASSWORD_MIN} required />
             </label>
             <label className="login-field">
               <span>Repita a nova senha</span>
               <input type="password" value={password2} onChange={(e) => setPassword2(e.target.value)} autoComplete="new-password" required />
             </label>
             {error && <p className="err">{error}</p>}
-            <button className="primary login-go" disabled={busy || password.length < 4}>
+            <button className="primary login-go" disabled={busy || password.length < PASSWORD_MIN}>
               {busy ? <><span className="spinner" /> Aguarde...</> : "Salvar senha e entrar"}
             </button>
           </>
@@ -125,7 +132,7 @@ export function ChangePasswordModal({ onClose }: { onClose: () => void }) {
             </label>
             <label className="login-field">
               <span>Nova senha</span>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={4} required />
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={PASSWORD_MIN} required />
             </label>
             <label className="login-field">
               <span>Repita a nova senha</span>
@@ -134,7 +141,7 @@ export function ChangePasswordModal({ onClose }: { onClose: () => void }) {
             {error && <p className="err">{error}</p>}
             <p className="muted small">As sessões abertas em outros aparelhos serão encerradas.</p>
             <div className="modal-foot">
-              <button className="primary" disabled={busy || !current || password.length < 4}>{busy ? "Salvando..." : "Salvar"}</button>
+              <button className="primary" disabled={busy || !current || password.length < PASSWORD_MIN}>{busy ? "Salvando..." : "Salvar"}</button>
               <button type="button" onClick={onClose}>Cancelar</button>
             </div>
           </>
@@ -161,7 +168,12 @@ function GearOption({ o }: { o: any }) {
  * Esqueci minha senha (sem e-mail): a pessoa informa a conta e responde qual peça está equipada em alguns
  * heróis, segundo o último gear.txt importado. Acertando tudo, segue para a tela de nova senha.
  */
-export function RecoverPassword({ initialName = "", onToken, onCancel }: { initialName?: string; onToken: (token: string) => void; onCancel: () => void }) {
+export function RecoverPassword({ initialName = "", mailEnabled = false, onToken, onCancel }: {
+  initialName?: string; mailEnabled?: boolean; onToken: (token: string) => void; onCancel: () => void;
+}) {
+  // Com e-mail configurado no servidor, o padrão é o e-mail; as perguntas do gear continuam como alternativa.
+  const [mode, setMode] = useState<"email" | "gear">(mailEnabled ? "email" : "gear");
+  const [sent, setSent] = useState("");
   const [name, setName] = useState(initialName);
   const [quiz, setQuiz] = useState<any>(null);
   const [picks, setPicks] = useState<number[]>([]);
@@ -176,6 +188,21 @@ export function RecoverPassword({ initialName = "", onToken, onCancel }: { initi
       const q = await post("/api/auth/recover/start", { name });
       setQuiz(q);
       setPicks(q.questions.map(() => -1));
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Pede o link por e-mail. A resposta é sempre a mesma, exista a conta ou não. */
+  async function byEmail(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      const r = await post("/api/auth/recover/email", { login: name });
+      setSent(r.message);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -202,13 +229,37 @@ export function RecoverPassword({ initialName = "", onToken, onCancel }: { initi
 
   return (
     <div className="login-page">
-      <form className="login-card rc-card" onSubmit={quiz ? answer : start}>
+      <form className="login-card rc-card" onSubmit={mode === "email" ? byEmail : quiz ? answer : start}>
         <div className="login-brand"><span className="brand-mark" aria-hidden="true">◆</span>Planejador E7</div>
         <h2 className="login-title">Esqueci minha senha</h2>
-        {!quiz ? (
+        {mailEnabled && !quiz && (
+          <div className="rc-modes" role="tablist">
+            <button type="button" className={mode === "email" ? "on" : ""} onClick={() => { setMode("email"); setError(""); }}>Por e-mail</button>
+            <button type="button" className={mode === "gear" ? "on" : ""} onClick={() => { setMode("gear"); setError(""); setSent(""); }}>Pelo gear</button>
+          </div>
+        )}
+        {mode === "email" ? (
+          sent ? (
+            <p className="modal-ok">{sent}</p>
+          ) : (
+            <>
+              <p className="muted small login-sub">
+                Digite o nome da conta ou o e-mail confirmado nela. Mandamos um link para você escolher uma senha nova.
+              </p>
+              <label className="login-field">
+                <span>Nome da conta ou e-mail</span>
+                <input autoFocus value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" maxLength={254} required />
+              </label>
+              {error && <p className="err">{error}</p>}
+              <button className="primary login-go" disabled={busy || !name.trim()}>
+                {busy ? <><span className="spinner" /> Enviando...</> : "Enviar link"}
+              </button>
+            </>
+          )
+        ) : !quiz ? (
           <>
             <p className="muted small login-sub">
-              Como as contas não têm e-mail, você confirma que a conta é sua dizendo qual peça está equipada em alguns
+              Sem e-mail, você confirma que a conta é sua dizendo qual peça está equipada em alguns
               dos seus heróis, segundo o último gear.txt que você importou. Acertando tudo, você escolhe uma senha nova.
             </p>
             <label className="login-field">
@@ -245,9 +296,117 @@ export function RecoverPassword({ initialName = "", onToken, onCancel }: { initi
           </>
         )}
         <p className="muted small login-foot">
-          Não importou gear ou não lembra? Peça a um admin um link de redefinição.{" "}
+          {mode === "email" ? "Não cadastrou e-mail? Use as perguntas do gear ou peça a um admin um link." : "Não importou gear ou não lembra? Peça a um admin um link de redefinição."}{" "}
           <button type="button" className="linkish" onClick={onCancel}>Voltar para a entrada</button>
         </p>
+      </form>
+    </div>
+  );
+}
+
+// ---------- E-mail da conta ----------
+
+/** Token de confirmação de e-mail na URL (?confirm-email=...), se houver. */
+export const confirmEmailTokenFromUrl = () => new URLSearchParams(window.location.search).get("confirm-email") || "";
+
+/** Tela aberta pelo link do e-mail de confirmação: confirma na hora e mostra o resultado. */
+export function ConfirmEmail({ token, onDone }: { token: string; onDone: () => void }) {
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => {
+    // Tira o token da barra de endereço: o link é de uso único.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("confirm-email");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    post("/api/auth/email/confirm", { token })
+      .then((r) => setResult({ ok: true, text: `E-mail ${r.email} confirmado na conta ${r.name}. Agora dá para recuperar a senha por ele.` }))
+      .catch((e) => setResult({ ok: false, text: e.message }));
+  }, [token]);
+  return (
+    <div className="login-page">
+      <div className="login-card">
+        <div className="login-brand"><span className="brand-mark" aria-hidden="true">◆</span>Planejador E7</div>
+        <h2 className="login-title">Confirmar e-mail</h2>
+        {!result ? <p><span className="spinner" /> Confirmando...</p> : <p className={result.ok ? "modal-ok" : "err"}>{result.text}</p>}
+        <button className="primary login-go" onClick={onDone} disabled={!result}>Continuar</button>
+      </div>
+    </div>
+  );
+}
+
+/** Janela "E-mail" (logado): mostra o e-mail confirmado, cadastra/troca (com confirmação) ou remove. */
+export function EmailModal({ onClose }: { onClose: () => void }) {
+  const [info, setInfo] = useState<any>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [msg, setMsg] = useState("");
+
+  const load = () => api("/api/auth/account").then(setInfo).catch((e) => setError(e.message));
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function run(path: string, body: any, ok: (r: any) => string) {
+    setError("");
+    setMsg("");
+    setBusy(true);
+    try {
+      const r = await post(path, body);
+      setMsg(ok(r));
+      setPassword("");
+      setEmail("");
+      await load();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    run("/api/auth/email", { email, password }, (r) => `Mandamos um link para ${r.pendingEmail}. Abra em até ${r.hours} h para confirmar.`);
+  };
+  const remove = () => run("/api/auth/email/remove", { password }, () => "E-mail removido da conta.");
+
+  return (
+    <div className="modal" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <form className="modal-card pw-card" onSubmit={save}>
+        <div className="modal-head">
+          <h2>E-mail da conta</h2>
+          <button type="button" className="icon" onClick={onClose} title="Fechar">✕</button>
+        </div>
+        {!info ? (
+          error ? <p className="err">{error}</p> : <p><span className="spinner" /></p>
+        ) : (
+          <>
+            <p className="muted small">
+              Opcional. Com um e-mail confirmado, "Esqueci minha senha" manda um link para ele. Ele não aparece para outras pessoas.
+            </p>
+            <p>E-mail confirmado: <b>{info.email || "nenhum"}</b></p>
+            {info.pendingEmail && <p className="muted small">Esperando confirmação: {info.pendingEmail} (confira a caixa de entrada e o spam).</p>}
+            {!info.mailEnabled ? (
+              <p className="err">O envio de e-mail não está configurado neste servidor.</p>
+            ) : (
+              <label className="login-field">
+                <span>{info.email ? "Trocar para" : "E-mail"}</span>
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={254} />
+              </label>
+            )}
+            <label className="login-field">
+              <span>Senha atual</span>
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+            </label>
+            {error && <p className="err">{error}</p>}
+            {msg && <p className="modal-ok">{msg}</p>}
+            <div className="modal-foot">
+              {info.mailEnabled && <button className="primary" disabled={busy || !email.trim() || !password}>{busy ? "Enviando..." : "Enviar confirmação"}</button>}
+              {(info.email || info.pendingEmail) && <button type="button" onClick={remove} disabled={busy || !password}>Remover e-mail</button>}
+              <button type="button" onClick={onClose}>Fechar</button>
+            </div>
+          </>
+        )}
       </form>
     </div>
   );

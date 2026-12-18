@@ -3,6 +3,8 @@ import crypto from "node:crypto";
 
 export const ROLES = ["user", "admin"];
 export const SESSION_DAYS = 90;
+/** Tamanho mínimo da senha nova (cadastro, troca e redefinição). Senhas antigas mais curtas continuam entrando. */
+export const PASSWORD_MIN = Math.max(4, Number(process.env.PASSWORD_MIN) || 8);
 
 /** Chave do usuário: minúsculas, sem acento, só letras, números, _, . e -. */
 export const userKey = (name) =>
@@ -23,8 +25,23 @@ export function checkInput(name, password) {
   name = String(name || "").trim();
   if (name.length < 2 || name.length > 30) throw new Error("O nome precisa ter de 2 a 30 caracteres.");
   if (!/^[\p{L}\p{N} _.-]+$/u.test(name)) throw new Error("Use só letras, números, espaço, ponto, _ ou - no nome.");
-  if (String(password || "").length < 4) throw new Error("A senha precisa ter pelo menos 4 caracteres.");
+  checkNewPassword(password);
   return name;
+}
+
+/** Valida uma senha nova; lança erro com a mensagem em português. */
+export function checkNewPassword(password) {
+  if (String(password || "").length < PASSWORD_MIN) throw new Error(`A senha precisa ter pelo menos ${PASSWORD_MIN} caracteres.`);
+}
+
+/**
+ * Normaliza e valida um e-mail (minúsculas, sem espaços). Devolve o e-mail limpo ou lança erro.
+ * A validação é só de formato: quem prova que o e-mail é da pessoa é o link de confirmação.
+ */
+export function normalizeEmail(email) {
+  const e = String(email || "").trim().toLowerCase();
+  if (e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) throw new Error("E-mail inválido.");
+  return e;
 }
 
 /** Contas que sempre são admin (variável ADMIN_USERS, nomes separados por vírgula). */

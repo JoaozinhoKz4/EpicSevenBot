@@ -41,6 +41,9 @@ services:
       RECOVERY_MAX_TRIES: ${RECOVERY_MAX_TRIES:-3}
       RECOVERY_WINDOW_HOURS: ${RECOVERY_WINDOW_HOURS:-24}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      PASSWORD_MIN: ${PASSWORD_MIN:-8}
       WEB_PORT: ${WEB_PORT:-8080}
       TZ: ${TZ:-America/Sao_Paulo}
       PORT: 8777

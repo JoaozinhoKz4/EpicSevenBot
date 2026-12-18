@@ -18,6 +18,17 @@ export class User {
   @Column({ type: "boolean", default: false }) disabled: boolean;
   @CreateDateColumn({ type: "timestamptz" }) createdAt: Date;
   @Column({ type: "timestamptz", nullable: true }) lastLoginAt: Date | null;
+  /**
+   * E-mail confirmado (opcional), usado para mandar o link de "esqueci minha senha". Fica em minúsculas
+   * e é único entre as contas (índice parcial na migration AccountEmail).
+   */
+  @Column({ type: "varchar", length: 254, nullable: true }) email: string | null;
+  @Column({ type: "timestamptz", nullable: true }) emailVerifiedAt: Date | null;
+  /** E-mail novo esperando confirmação: só vira `email` quando a pessoa abre o link enviado para ele. */
+  @Column({ type: "varchar", length: 254, nullable: true }) pendingEmail: string | null;
+  /** sha256 do token do link de confirmação (o token em si só vai no e-mail). */
+  @Column({ type: "varchar", length: 64, nullable: true }) emailTokenHash: string | null;
+  @Column({ type: "timestamptz", nullable: true }) emailTokenExpiresAt: Date | null;
 }
 
 @Entity("sessions")
@@ -61,6 +72,18 @@ export class PasswordRecovery {
   @Column({ type: "timestamptz" }) expiresAt: Date;
   @Column({ type: "timestamptz", nullable: true }) answeredAt: Date | null;
   @Column({ type: "boolean", nullable: true }) success: boolean | null;
+}
+
+/**
+ * Limite de tentativas guardado no banco (antes ficava em memória e zerava ao reiniciar o backend).
+ * Cada linha é uma tentativa num "balde" (ex.: "recover-ip:1.2.3.4"); as antigas são apagadas na subida.
+ */
+@Entity("rate_hits")
+@Index(["bucket", "at"])
+export class RateHit {
+  @PrimaryGeneratedColumn("uuid") id: string;
+  @Column({ type: "varchar", length: 120 }) bucket: string;
+  @CreateDateColumn({ type: "timestamptz" }) at: Date;
 }
 
 /** gear.txt atual da conta (o export do Fribbels, como foi enviado). */
@@ -234,6 +257,6 @@ export class UsageEvent {
 }
 
 export const ENTITIES = [
-  User, Session, PasswordReset, PasswordRecovery, GearFile, UserHero, HeroExtras, ManualHero, ItemFix, HistorySnapshot,
+  User, Session, PasswordReset, PasswordRecovery, RateHit, GearFile, UserHero, HeroExtras, ManualHero, ItemFix, HistorySnapshot,
   RtaDraft, GvgAttack, GvgDefense, ArenaDefense, ArenaRecord, UsageEvent,
 ];

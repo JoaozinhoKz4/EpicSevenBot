@@ -1,4 +1,4 @@
-// Links de redefinição de senha. Não há e-mail nas contas, então quem gera o link é um admin (aba Admin)
+// Links de redefinição de senha. Quem gera o link é um admin (aba Admin), a recuperação por e-mail ou pelo gear,
 // ou quem tem acesso ao servidor (npm run password:reset-link). O link vale RESET_HOURS (padrão 24 h),
 // serve uma vez só e gerar um novo cancela os anteriores da mesma conta.
 import crypto from "node:crypto";

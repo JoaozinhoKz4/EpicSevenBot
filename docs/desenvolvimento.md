@@ -50,4 +50,18 @@ Para atualizar heróis e builds do Samuh: `POST /api/update-data` (admin).
 - `npm test`: testes do backend (`server/test`, com `node:test` via `tsx`), incluindo a conta dos atributos contra as builds do Samuh.
 - `npm run build`: build do backend e do frontend.
 
-O workflow `.github/workflows/ci.yml` roda os três a cada push e pull request no GitHub (Node 22, `npm ci`).
+Testes de ponta a ponta da API (`server/test/api.e2e.test.ts`): sobem o backend compilado contra um Postgres de
+verdade e testam cadastro, login, e-mail, recuperação e limites. Só rodam com `TEST_DATABASE_URL` definida e
+**apagam o banco** a cada execução. Eles usam o `server/dist` porque o tsx não gera os metadados de decorators de que
+o Nest precisa. Para rodar localmente:
+
+```bash
+docker run -d --name e7bot-test-db -e POSTGRES_PASSWORD=test -p 55432:5432 postgres:17-alpine
+npm run build
+TEST_DATABASE_URL=postgres://postgres:test@localhost:55432/postgres npm test
+```
+
+O e-mail nos testes não sai de verdade: `setMailTransport` (em `server/src/common/mailer.ts`) troca o envio por uma lista.
+
+O workflow `.github/workflows/ci.yml` roda typecheck, build e testes (com um Postgres de serviço) a cada push e pull
+request no GitHub (Node 22, `npm ci`).

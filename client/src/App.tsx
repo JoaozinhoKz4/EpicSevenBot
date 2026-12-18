@@ -12,7 +12,9 @@ import GvgTab from "./components/gvg/GvgTab";
 import ArenaTab from "./components/arena/ArenaTab";
 import HistoryTab from "./components/history/HistoryTab";
 import Login from "./components/history/Login";
-import { ChangePasswordModal, RecoverPassword, ResetPassword, resetTokenFromUrl } from "./components/history/Password";
+import {
+  ChangePasswordModal, ConfirmEmail, confirmEmailTokenFromUrl, EmailModal, RecoverPassword, ResetPassword, resetTokenFromUrl, setPasswordMin,
+} from "./components/history/Password";
 import AdminTab from "./components/admin/AdminTab";
 import { PauseAnimationsButton } from "./components/SpineStage";
 import { SpotlightLayer } from "./components/Spotlight";
@@ -184,10 +186,12 @@ function loadTab() {
 export default function App() {
   const [auth, setAuth] = useState(null); // { user, hasUsers }
   useEffect(() => {
-    api("/api/auth/me").then(setAuth).catch(() => setAuth({ user: null, hasUsers: true, offline: true }));
+    api("/api/auth/me").then((r) => { setPasswordMin(r.passwordMin); setAuth(r); }).catch(() => setAuth({ user: null, hasUsers: true, offline: true }));
   }, []);
   const [resetToken, setResetToken] = useState(resetTokenFromUrl);
   const [recover, setRecover] = useState<string | null>(null); // nome digitado ao abrir "Esqueci minha senha"
+  const [confirmToken, setConfirmToken] = useState(confirmEmailTokenFromUrl);
+  if (confirmToken) return <ConfirmEmail token={confirmToken} onDone={() => setConfirmToken("")} />;
   if (resetToken) {
     return (
       <ResetPassword
@@ -199,7 +203,7 @@ export default function App() {
   }
   if (!auth) return <div className="app login-wait"><span className="spinner" /></div>;
   if (!auth.user && !auth.offline && recover != null) {
-    return <RecoverPassword initialName={recover} onToken={(token) => { setRecover(null); setResetToken(token); }} onCancel={() => setRecover(null)} />;
+    return <RecoverPassword initialName={recover} mailEnabled={!!auth.mailEnabled} onToken={(token) => { setRecover(null); setResetToken(token); }} onCancel={() => setRecover(null)} />;
   }
   if (!auth.user && !auth.offline) {
     return <Login hasUsers={auth.hasUsers} onDone={(user) => setAuth({ user, hasUsers: true })} onForgot={(name: string) => setRecover(name || "")} />;
@@ -209,7 +213,7 @@ export default function App() {
       user={auth.user}
       onLogout={async () => {
         await api("/api/auth/logout", { method: "POST" }).catch(() => {});
-        setAuth({ user: null, hasUsers: true });
+        setAuth({ ...auth, user: null, hasUsers: true });
       }}
     />
   );
@@ -217,14 +221,17 @@ export default function App() {
 
 function UserChip({ user, onLogout }: any) {
   const [pwOpen, setPwOpen] = useState(false);
+  const [mailOpen, setMailOpen] = useState(false);
   if (!user) return null;
   return (
     <span className="user-chip" title={`Conectado como ${user.name}`}>
       <span className="user-ava" aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span>
       <b>{user.name}</b>
       <button className="linkish" onClick={() => setPwOpen(true)} title="Trocar a senha da conta">Senha</button>
+      <button className="linkish" onClick={() => setMailOpen(true)} title="E-mail para recuperar a senha">E-mail</button>
       <button className="linkish" onClick={onLogout}>Sair</button>
       {pwOpen && <ChangePasswordModal onClose={() => setPwOpen(false)} />}
+      {mailOpen && <EmailModal onClose={() => setMailOpen(false)} />}
     </span>
   );
 }
