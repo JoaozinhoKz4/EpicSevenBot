@@ -1,0 +1,42 @@
+# CI: a cada push e pull request, confere tipos, roda os testes e faz o build
+# do backend e do frontend (o mesmo que o Docker faz no deploy).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Um push novo na mesma branch cancela a execução anterior, que ficou velha.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+      # Dados externos (herodata, builds do Samuh...) que os testes usam. O cache troca toda semana,
+      # para não baixar de novo a cada push sem ficar com dados velhos por muito tempo.
+      - id: week
+        run: echo "n=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: data
+          key: e7-data-${{ steps.week.outputs.n }}
+      # --best-effort: o site do Samuh recusa (HTTP 403) downloads dos servidores do GitHub; o teste que
+      # depende dele é pulado no CI e roda localmente.
+      - run: npm run data:download -- --best-effort
+
+      - run: npm test

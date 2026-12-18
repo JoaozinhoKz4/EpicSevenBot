@@ -16,3 +16,4 @@ data/history/
 !.env.example
 # Dados do usuário (no Docker ficam no PostgreSQL)
 data/
+backups/
