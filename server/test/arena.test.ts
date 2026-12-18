@@ -18,7 +18,9 @@ test("Arena: time limpo, sem repetir e dentro do limite", () => {
 
 test("Arena: ideias da GvG acham o trio do top 50 dentro de uma defesa de 4", () => {
   const g = loadGvg();
-  const top = g.defenses.find((d) => d.rank === 1);
+  // A defesa mais bem colocada que tenha counters com heróis conhecidos: no snapshot que vem com o código
+  // (usado no CI) a top 1 pode não ter counters, ao contrário dos dados baixados mais recentes.
+  const top = [...g.defenses].sort((a, b) => a.rank - b.rank).find((d) => d.counters.some((c) => c.heroes.every((h) => h.code)));
   const trio = top.heroes.map((h) => h.code);
   const extra = Object.keys(g.kits).find((c) => !trio.includes(c));
   const ideas = gvgIdeas([...trio, extra], g);
