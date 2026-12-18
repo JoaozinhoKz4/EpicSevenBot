@@ -16,12 +16,6 @@ body { overflow: hidden; }
 ::-webkit-scrollbar-thumb { background: #3a4152; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background: #4d566c; background-clip: padding-box; border: 2px solid transparent; }
 
-/* Builds: placeholder dos resultados e opções */
-.b-empty { display: grid; gap: 4px; }
-.b-empty p { margin: 0; }
-.b-left { display: grid; gap: 16px; min-width: 0; }
-.b-right { min-width: 0; }
-
 /* -------- Modo "cabe na tela": janelas largas e altas o bastante -------- */
 @media (min-width: 1100px) and (min-height: 600px) {
   .view.fit { display: flex; flex-direction: column; overflow: hidden; }
@@ -35,23 +29,10 @@ body { overflow: hidden; }
 
   /* Builds: escolha dos heróis + opções à esquerda, resultados à direita */
   .view.fit main.builds { max-width: 1680px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 16px; }
-  .view.fit .b-left { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-  .view.fit .b-heroes { flex: 1; }
-  .view.fit .b-heroes > h2 { position: sticky; top: -16px; z-index: 3; background: var(--panel); margin: -16px -16px 12px; padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
-  .view.fit .b-options { flex: none; border-top: 3px solid var(--accent); }
-  .view.fit .b-options .row:first-of-type { margin-bottom: 0; }
-  .view.fit .b-options p { margin: 6px 0 0; }
-  .view.fit .b-right { padding-right: 4px; }
-  .view.fit .b-right .results { gap: 12px; }
 
   /* Draft: o resto do layout está em components/draft/draft.module.css */
   .view.fit main.draft { max-width: 1680px; display: flex; flex-direction: column; gap: 12px; }
   .view.fit main.draft > * { flex: none; }
-}
-
-@media (min-width: 1100px) and (min-height: 600px) {
-  /* Builds: o seletor tem altura limitada para os heróis escolhidos aparecerem logo abaixo */
-  .view.fit .b-heroes .hero-grid { max-height: min(290px, 34vh); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 }
 
 /* Prioridades: largura da aba (o resto está em components/priority/priority.module.css) */

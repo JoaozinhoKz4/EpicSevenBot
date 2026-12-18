@@ -1,7 +1,4 @@
-/* Casca do app: marca, importação de gear no cabeçalho e textos das janelas (o Modal fica em ui/Modal) */
-.brand-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; padding: 2px 4px; }
-.brand-btn:hover .brand-mark { transform: rotate(45deg); }
-.brand-btn:focus-visible { outline: 2px solid var(--accent); }
+
 .brand-mark { transition: transform .3s ease; display: inline-block; }
 
 button.linkish { all: unset; color: var(--accent); cursor: pointer; text-decoration: underline; }
@@ -15,28 +12,7 @@ main.home { max-width: 1080px; }
 @media (max-width: 640px) {
   header { padding: 12px 16px; gap: 10px; }
 }
-
-/* Filtros de status (aba Builds) */
-.f-box h4 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.f-clear { margin-left: auto; font-size: 12px; padding: 2px 8px; }
-.f-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 24px; }
-.f-col { display: grid; gap: 4px; align-content: start; }
-.f-row { display: grid; grid-template-columns: minmax(110px, 1fr) 90px 90px; gap: 6px; align-items: center; font-size: 13px; }
-.f-row input { width: 100%; }
-.f-head { font-size: 11px; color: var(--muted); font-weight: 600; }
-.f-tip { margin: 6px 0 0; }
 .badge.filt { color: var(--accent); border-color: #2b4f80; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* Atalho de artefato/imprint/EE no card do herói (aba Builds) */
-.x-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px dashed var(--accent); color: var(--accent); background: transparent; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.x-pill.set { border-style: solid; border-color: #2f6b4c; color: var(--good); }
-.x-pill.on { background: #1d2c44; }
-.hero-extras { border-top: 1px solid var(--line); padding: 12px; background: var(--panel); border-radius: 0 0 var(--radius) var(--radius); animation: modal-fade .2s ease; }
-
-/* Reforja (lv85 -> 90): dica na build, selo na peça e ganho em cada sub. */
-.reforge-tip { margin: 6px 0; padding: 6px 10px; border: 1px dashed var(--accent); border-radius: 8px; font-size: 13px; }
-.reforge-badge { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 11px; }
-.reforge-gain { color: var(--accent); font-size: 12px; }
 .up { color: #3fa66b; }
 .down { color: #d0604b; }
 
@@ -44,8 +20,3 @@ main.home { max-width: 1080px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; letter-spacing: .01em; }
 .brand-mark { color: var(--accent); font-size: 14px; text-shadow: 0 0 10px #6aa8ff88; }
 .tabs button { display: inline-flex; align-items: center; gap: 6px; transition: color .15s ease, background .15s ease; }
-.tab-ico { font-size: 12px; opacity: .7; }
-.tabs button.on .tab-ico { color: var(--accent); opacity: 1; }
-.user-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 10px 4px 4px;
-  border: 1px solid var(--line); border-radius: 999px; background: var(--panel2); }
-.user-ava { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #0b1020; font-weight: 700; font-size: 12px; }

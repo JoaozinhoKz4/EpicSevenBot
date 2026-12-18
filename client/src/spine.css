@@ -1,18 +1,5 @@
 
 
-.res-hero { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; align-items: start; }
-.res-main { min-width: 0; }
-.hero-open { display: grid; grid-template-columns: 240px minmax(0, 1fr); border-top: 1px solid var(--line); }
-.hero-open .hero-body { border-top: 0; }
-.edit-stage { margin: 12px 0 12px 12px; height: 300px; }
-.res-stage { height: 230px; }
-
-@media (max-width: 700px) {
-  .res-hero, .hero-open { grid-template-columns: 1fr; }
-  .res-stage { height: 200px; }
-  .edit-stage { margin: 12px; }
-}
-
 /* Destaque: herói abre grande no centro e voa até o palco */
 .spot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; pointer-events: none; }
 
