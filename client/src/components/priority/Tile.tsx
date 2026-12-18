@@ -1,7 +1,6 @@
-import { Button, HeroIcon } from "../../ui";
+import { Button, HeroIcon, bindStyles } from "../../ui";
 import { level } from "./shared";
 import styles from "./priority.module.css";
-import { bindStyles } from "../../ui";
 
 const cx = bindStyles(styles);
 

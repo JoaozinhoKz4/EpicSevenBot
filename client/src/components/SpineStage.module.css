@@ -1,0 +1,9 @@
+/* Personagens animados */
+.anim-toggle { font-size: 12px; padding: 5px 10px; }
+.spine-stage { position: relative; height: 260px; display: grid; place-items: center; overflow: hidden; border-radius: 10px;
+  background: radial-gradient(ellipse at 50% 85%, #2a3550 0%, #1a1f2b 55%, transparent 75%); }
+.spine-stage .spine-host { position: absolute; inset: 0; }
+.spine-stage :global(.spine-player) { background: transparent !important; width: 100%; height: 100%; }
+.spine-stage :global(.spine-player-canvas) { width: 100% !important; height: 100% !important; }
+.spine-fallback { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; opacity: .9; }
+.spine-stage:global(.ok) .spine-fallback { display: none; }

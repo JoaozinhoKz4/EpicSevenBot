@@ -120,3 +120,6 @@
   :global(.view):global(.fit) .p-note[open] p { max-height: 22vh; overflow-y: auto; }
 
 }
+.upgrade-panel { margin: 24px 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius); }
+.upgrade-panel ul { padding-left: 18px; }
+.up-piece { margin: 3px 0; font-size: 14px; }

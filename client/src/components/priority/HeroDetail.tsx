@@ -2,10 +2,9 @@ import SpineStage from "../SpineStage";
 import { SetsInUse, StatStrip } from "../Results";
 import ExtrasEditor from "../ExtrasEditor";
 import { className, elementName } from "../draft/draftLogic";
-import { Button, HeroIcon, ProgressBar } from "../../ui";
+import { Button, HeroIcon, ProgressBar, bindStyles } from "../../ui";
 import { level } from "./shared";
 import styles from "./priority.module.css";
-import { bindStyles } from "../../ui";
 
 const cx = bindStyles(styles);
 

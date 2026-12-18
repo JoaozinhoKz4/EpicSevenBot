@@ -22,3 +22,13 @@
 .login-title { margin: 4px 0 0; font-size: 18px; }
 .pw-form .login-field { margin-top: 10px; }
 @keyframes modal-pop { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+.rc-card { width: min(520px, 100%); }
+.rc-q { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.rc-q legend { padding: 0 4px; font-size: 14px; }
+.rc-opt { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); cursor: pointer; }
+.rc-modes { display: flex; gap: 6px; margin: 4px 0 10px; }
+.rc-modes button { flex: 1; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); cursor: pointer; }
+.rc-modes button:global(.on) { border-color: var(--accent); font-weight: 600; }
+.rc-opt:global(.on) { border-color: var(--accent); }
+.rc-opt input { margin-top: 3px; }
+.rc-opt-body { display: flex; flex-direction: column; gap: 2px; }

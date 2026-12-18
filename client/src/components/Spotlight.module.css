@@ -1,0 +1,14 @@
+.spot-backdrop { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #0b1020cc 0%, #0b1020ee 70%); pointer-events: auto; cursor: pointer;
+  animation: spot-fade .25s ease-out; }
+.spot-card { position: relative; width: min(560px, 86vw); height: min(620px, 72vh); pointer-events: auto; cursor: pointer;
+  transform-origin: center; animation: spot-open .45s cubic-bezier(.2,.9,.3,1.15) both; will-change: transform; }
+.spot-stage { width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 80%, #34446a 0%, #1a1f2b 55%, transparent 72%); }
+.spot-stage img { width: 200px; height: 200px; }
+.spot-name { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; font-size: 22px; font-weight: 700; letter-spacing: .3px;
+  text-shadow: 0 2px 8px #000; animation: spot-fade .5s .15s ease-out both; }
+.spot-card:global(.fly) .spot-name { opacity: 0; transition: opacity .15s; }
+@media (prefers-reduced-motion: reduce) { .spot-card, .spot-backdrop, .spot-name { animation: none; }
+
+}
+@keyframes spot-open { from { transform: scale(.55); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes spot-fade { from { opacity: 0; } to { opacity: 1; } }

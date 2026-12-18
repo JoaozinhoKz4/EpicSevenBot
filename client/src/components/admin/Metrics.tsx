@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Button, Input, ProgressBar } from "../../ui";
+import { Button, Input, ProgressBar, bindStyles } from "../../ui";
 import { adminApi } from "../../api";
 import { LISTS, PERIODS } from "./shared";
 import styles from "./admin.module.css";
-import { bindStyles } from "../../ui";
 
 const cx = bindStyles(styles);
 

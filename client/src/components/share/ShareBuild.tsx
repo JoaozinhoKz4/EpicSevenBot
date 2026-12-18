@@ -3,10 +3,13 @@
 import { useEffect, useState } from "react";
 import { fmt, SET_PT, SLOT_PT, STAT_PT } from "../../constants";
 import { shareApi } from "../../api";
-import styles from "../history/account.module.css";
+import accountStyles from "../history/account.module.css";
 import { Button, bindStyles } from "../../ui";
+import shareStyles from "./share.module.css";
 
-const cx = bindStyles(styles);
+// Usa as classes da tela de login (cartão) e as da build compartilhada.
+const cx = bindStyles({ ...accountStyles, ...shareStyles });
+
 
 /** Campos da build que vão para o link (o servidor confere e corta o resto). */
 const sharePayload = (hero: any, b: any) => ({

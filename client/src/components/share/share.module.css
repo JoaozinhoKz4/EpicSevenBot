@@ -1,0 +1,5 @@
+/* Fase 3: compartilhar, comparar e sugestão de upgrade. */
+.share-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.shared-build { max-width: 820px; }
+.shared-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; font-size: 14px; }
+.shared-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 10px 0; }

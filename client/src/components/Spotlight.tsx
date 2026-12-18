@@ -4,6 +4,10 @@
 // Clique ou Esc pulam direto para o fim.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import SpineStage, { useAnimationsPaused } from "./SpineStage";
+import styles from "./Spotlight.module.css";
+import { bindStyles } from "../ui";
+
+const cx = bindStyles(styles);
 
 const HOLD_MS = 1100; // tempo parado no centro
 const FLY_MS = 650; // viagem até o palco
@@ -95,11 +99,11 @@ export function SpotlightLayer() {
 
   if (!cur || paused) return null;
   return (
-    <div className="spot" aria-hidden="true">
-      <div ref={backdrop} className="spot-backdrop" />
-      <div ref={card} className={`spot-card ${phase}`} onClick={() => { current = null; emit(); }}>
-        <SpineStage key={cur.id} code={cur.code} className="spot-stage" />
-        {cur.name && <span className="spot-name">{cur.name}</span>}
+    <div className={cx("spot")} aria-hidden="true">
+      <div ref={backdrop} className={cx("spot-backdrop")} />
+      <div ref={card} className={cx(`spot-card ${phase}`)} onClick={() => { current = null; emit(); }}>
+        <SpineStage key={cur.id} code={cur.code} className={cx("spot-stage")} />
+        {cur.name && <span className={cx("spot-name")}>{cur.name}</span>}
       </div>
     </div>
   );

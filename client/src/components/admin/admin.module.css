@@ -24,3 +24,5 @@
 .adm-table tr.adm-off td { opacity: .6; }
 .adm-actions { display: flex; gap: 6px; }
 .adm-reset { margin: 8px 0 12px; padding: 10px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--panel2); }
+.reset-link { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.reset-link input { flex: 1; font-family: ui-monospace, monospace; font-size: 12px; }
