@@ -118,7 +118,6 @@ main.home { max-width: 1080px; }
 .rc-opt-body { display: flex; flex-direction: column; gap: 2px; }
 .reset-link { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
 .reset-link input { flex: 1; font-family: ui-monospace, monospace; font-size: 12px; }
-.adm-reset { margin: 8px 0 12px; padding: 10px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--panel2); }
 
 /* Reforja (lv85 -> 90): dica na build, selo na peça e ganho em cada sub. */
 .reforge-tip { margin: 6px 0; padding: 6px 10px; border: 1px dashed var(--accent); border-radius: 8px; font-size: 13px; }
