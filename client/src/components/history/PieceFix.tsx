@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { SET_PT, STAT_PT } from "../../constants";
 import { gearApi } from "../../api";
-
+import { cx } from "./styles";
+import { Button, Input, Select } from "../../ui";
 const MAINS = {
   weapon: ["atk"], helmet: ["hp"], armor: ["def"],
   necklace: ["atk", "atk_pct", "hp", "hp_pct", "def", "def_pct", "chc", "chd"],
@@ -30,8 +31,8 @@ export default function PieceFix({ id, onDone, onCancel }: any) {
       .catch((e) => setError(e.message));
   }, [id]);
 
-  if (error && !d) return <div className="h-fix"><p className="err">{error}</p><button onClick={onCancel}>Fechar</button></div>;
-  if (!d) return <div className="h-fix"><span className="spinner" /></div>;
+  if (error && !d) return <div className={cx("h-fix")}><p className={cx("err")}>{error}</p><Button onClick={onCancel}>Fechar</Button></div>;
+  if (!d) return <div className={cx("h-fix")}><span className={cx("spinner")} /></div>;
   const o = info.original;
   const sets = [...new Set([...Object.keys(SET_PT), o.set, d.set])];
   const setSub = (i, k, v) => setD({ ...d, subs: d.subs.map((s, j) => (j === i ? (k === 0 ? [v, s[1]] : [s[0], v]) : s)) });
@@ -63,54 +64,54 @@ export default function PieceFix({ id, onDone, onCancel }: any) {
   }
 
   return (
-    <div className="h-fix">
-      <div className="h-fix-head">
+    <div className={cx("h-fix")}>
+      <div className={cx("h-fix-head")}>
         <b>Ajustar peça</b>
-        <span className="muted small">
+        <span className={cx("muted small")}>
           O ajuste fica salvo para esta peça e vale nos próximos gear.txt e no histórico.
           {o.noLevel ? " O gear.txt trouxe nível 0." : ""}
           {o.autoFix?.includes("main") ? ` O principal veio zerado e foi calculado como ${o.main.value}.` : ""}
         </span>
       </div>
-      <div className="h-fix-grid">
+      <div className={cx("h-fix-grid")}>
         <label>Set
-          <select value={d.set} onChange={(e) => setD({ ...d, set: e.target.value })}>
+          <Select value={d.set} onChange={(e) => setD({ ...d, set: e.target.value })}>
             {sets.map((s) => <option key={s} value={s}>{SET_PT[s] || `${s} (novo)`}</option>)}
-          </select>
+          </Select>
         </label>
         <label>Nível
-          <input type="number" min={1} max={100} placeholder="?" value={d.level} onChange={(e) => setD({ ...d, level: e.target.value })} />
+          <Input type="number" min={1} max={100} placeholder="?" value={d.level} onChange={(e) => setD({ ...d, level: e.target.value })} />
         </label>
         <label>Aprimor.
-          <select value={d.enhance} onChange={(e) => setD({ ...d, enhance: e.target.value })}>
+          <Select value={d.enhance} onChange={(e) => setD({ ...d, enhance: e.target.value })}>
             {Array.from({ length: 16 }, (_, i) => <option key={i} value={i}>+{i}</option>)}
-          </select>
+          </Select>
         </label>
-        <label className="wide">Principal
-          <span className="h-fix-pair">
-            <select value={d.main.type} onChange={(e) => setD({ ...d, main: { ...d.main, type: e.target.value } })} disabled={MAINS[o.slot].length === 1}>
+        <label className={cx("wide")}>Principal
+          <span className={cx("h-fix-pair")}>
+            <Select value={d.main.type} onChange={(e) => setD({ ...d, main: { ...d.main, type: e.target.value } })} disabled={MAINS[o.slot].length === 1}>
               {MAINS[o.slot].map((k) => <option key={k} value={k}>{STAT_PT[k]}</option>)}
-            </select>
-            <input type="number" min={0} step="any" value={d.main.value} onChange={(e) => setD({ ...d, main: { ...d.main, value: e.target.value } })} />
+            </Select>
+            <Input type="number" min={0} step="any" value={d.main.value} onChange={(e) => setD({ ...d, main: { ...d.main, value: e.target.value } })} />
           </span>
         </label>
         {d.subs.map(([k, v], i) => (
-          <label key={i} className="wide">Substatus {i + 1}
-            <span className="h-fix-pair">
-              <select value={k} onChange={(e) => setSub(i, 0, e.target.value)}>
+          <label key={i} className={cx("wide")}>Substatus {i + 1}
+            <span className={cx("h-fix-pair")}>
+              <Select value={k} onChange={(e) => setSub(i, 0, e.target.value)}>
                 <option value="">—</option>
                 {SUB_KEYS.filter((s) => s !== d.main.type).map((s) => <option key={s} value={s}>{STAT_PT[s]}</option>)}
-              </select>
-              <input type="number" min={0} step="any" value={v} onChange={(e) => setSub(i, 1, e.target.value)} disabled={!k} />
+              </Select>
+              <Input type="number" min={0} step="any" value={v} onChange={(e) => setSub(i, 1, e.target.value)} disabled={!k} />
             </span>
           </label>
         ))}
       </div>
-      {error && <p className="err">{error}</p>}
-      <div className="row h-fix-foot">
-        <button className="primary" disabled={busy} onClick={save}>{busy ? "Salvando..." : "Salvar ajuste"}</button>
-        {info.fix && <button disabled={busy} onClick={undo} title="Volta a peça para o que veio no gear.txt">Desfazer ajuste</button>}
-        <button disabled={busy} onClick={onCancel}>Cancelar</button>
+      {error && <p className={cx("err")}>{error}</p>}
+      <div className={cx("row h-fix-foot")}>
+        <Button variant="primary" disabled={busy} onClick={save}>{busy ? "Salvando..." : "Salvar ajuste"}</Button>
+        {info.fix && <Button disabled={busy} onClick={undo} title="Volta a peça para o que veio no gear.txt">Desfazer ajuste</Button>}
+        <Button disabled={busy} onClick={onCancel}>Cancelar</Button>
       </div>
     </div>
   );

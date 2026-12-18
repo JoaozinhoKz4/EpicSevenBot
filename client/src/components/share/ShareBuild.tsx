@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import { fmt, SET_PT, SLOT_PT, STAT_PT } from "../../constants";
 import { shareApi } from "../../api";
+import styles from "../history/account.module.css";
+import { Button, bindStyles } from "../../ui";
+
+const cx = bindStyles(styles);
 
 /** Campos da build que vão para o link (o servidor confere e corta o resto). */
 const sharePayload = (hero: any, b: any) => ({
@@ -78,10 +82,10 @@ export function ShareActions({ hero, b }: { hero: any; b: any }) {
     }
   }
   return (
-    <div className="share-actions" onClick={(e) => e.stopPropagation()}>
-      <button className="linkish" onClick={share} title="Cria um link público, só de leitura, com esta build">🔗 Compartilhar</button>
-      <button className="linkish" onClick={() => downloadBuildImage(hero, b)} title="Baixa uma imagem PNG da build">🖼 Imagem</button>
-      {msg && <span className="muted small">{msg}</span>}
+    <div className={cx("share-actions")} onClick={(e) => e.stopPropagation()}>
+      <Button className={cx("linkish")} onClick={share} title="Cria um link público, só de leitura, com esta build">🔗 Compartilhar</Button>
+      <Button className={cx("linkish")} onClick={() => downloadBuildImage(hero, b)} title="Baixa uma imagem PNG da build">🖼 Imagem</Button>
+      {msg && <span className={cx("muted small")}>{msg}</span>}
     </div>
   );
 }
@@ -100,36 +104,36 @@ export function SharedBuildPage({ id, onClose }: { id: string; onClose: () => vo
     onClose();
   };
   return (
-    <div className="login-page">
-      <div className="login-card shared-build">
-        <div className="login-brand"><span className="brand-mark" aria-hidden="true">◆</span>Planejador E7</div>
-        {error ? <p className="err">{error}</p> : !b ? <p><span className="spinner" /></p> : (
+    <div className={cx("login-page")}>
+      <div className={cx("login-card shared-build")}>
+        <div className={cx("login-brand")}><span className={cx("brand-mark")} aria-hidden="true">◆</span>Planejador E7</div>
+        {error ? <p className={cx("err")}>{error}</p> : !b ? <p><span className={cx("spinner")} /></p> : (
           <>
-            <h2 className="login-title">{b.hero.name}</h2>
-            <p className="muted small">
+            <h2 className={cx("login-title")}>{b.hero.name}</h2>
+            <p className={cx("muted small")}>
               Build compartilhada por {b.by} em {new Date(b.sharedAt).toLocaleDateString("pt-BR")}
               {b.sets?.length ? ` · ${b.sets.map((s: any) => SET_PT[s.set] || s.set).join(" + ")}` : ""}
             </p>
-            <div className="shared-stats">
+            <div className={cx("shared-stats")}>
               {Object.entries(b.stats).map(([k, v]: [string, any]) => <span key={k}><b>{STAT_PT[k]}</b> {fmt(k, v ?? 0)}</span>)}
             </div>
             {Object.keys(b.damage || {}).length > 0 && (
-              <p className="small">Dano médio: {Object.entries(b.damage).map(([k, d]: [string, any]) => `${k} ${Number(d.expected).toLocaleString("pt-BR")}`).join(" · ")}</p>
+              <p className={cx("small")}>Dano médio: {Object.entries(b.damage).map(([k, d]: [string, any]) => `${k} ${Number(d.expected).toLocaleString("pt-BR")}`).join(" · ")}</p>
             )}
-            <div className="shared-items">
+            <div className={cx("shared-items")}>
               {b.items.map((it: any, i: number) => (
-                <div key={i} className="item">
-                  <div className="slot">{SLOT_PT[it.slot]} <span className="muted small">+{it.enhance} · nv {it.level}{it.reforged ? " · reforjar" : ""}</span></div>
-                  <div className="set">{SET_PT[it.set] || it.set}</div>
-                  <div className="main">{STAT_PT[it.main.type]} {fmt(it.main.type, it.main.value)}</div>
-                  <ul className="subs">{Object.entries(it.subs).map(([k, v]: [string, any]) => <li key={k}>{STAT_PT[k]} {fmt(k, v)}</li>)}</ul>
+                <div key={i} className={cx("item")}>
+                  <div className={cx("slot")}>{SLOT_PT[it.slot]} <span className={cx("muted small")}>+{it.enhance} · nv {it.level}{it.reforged ? " · reforjar" : ""}</span></div>
+                  <div className={cx("set")}>{SET_PT[it.set] || it.set}</div>
+                  <div className={cx("main")}>{STAT_PT[it.main.type]} {fmt(it.main.type, it.main.value)}</div>
+                  <ul className={cx("subs")}>{Object.entries(it.subs).map(([k, v]: [string, any]) => <li key={k}>{STAT_PT[k]} {fmt(k, v)}</li>)}</ul>
                 </div>
               ))}
             </div>
-            <button className="linkish" onClick={() => downloadBuildImage(b.hero, b)}>🖼 Baixar imagem</button>
+            <Button className={cx("linkish")} onClick={() => downloadBuildImage(b.hero, b)}>🖼 Baixar imagem</Button>
           </>
         )}
-        <button className="primary login-go" onClick={close}>Abrir o Planejador</button>
+        <Button variant="primary" className={cx("login-go")} onClick={close}>Abrir o Planejador</Button>
       </div>
     </div>
   );

@@ -106,10 +106,6 @@ main.home { max-width: 1080px; }
 @media (max-width: 760px) { .mg-body { grid-template-columns: 1fr; } }
 .mg-share { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding: 10px; border: 1px dashed var(--line); border-radius: var(--radius); }
 .mg-share textarea { font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px; resize: vertical; word-break: break-all; }
-/* Senha: redefinição pelo link e "Trocar senha" */
-.login-title { margin: 4px 0 0; font-size: 18px; }
-.pw-card { width: min(420px, 100%); }
-.pw-card .login-field { margin-top: 10px; }
 .rc-card { width: min(520px, 100%); }
 .rc-q { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; }
 .rc-q legend { padding: 0 4px; font-size: 14px; }
@@ -162,3 +158,6 @@ main.home { max-width: 1080px; }
 .tabs button { display: inline-flex; align-items: center; gap: 6px; transition: color .15s ease, background .15s ease; }
 .tab-ico { font-size: 12px; opacity: .7; }
 .tabs button.on .tab-ico { color: var(--accent); opacity: 1; }
+.user-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 10px 4px 4px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel2); }
+.user-ava { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #0b1020; font-weight: 700; font-size: 12px; }

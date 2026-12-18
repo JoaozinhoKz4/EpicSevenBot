@@ -15,6 +15,8 @@ import Login from "./components/history/Login";
 import {
   ChangePasswordModal, ConfirmEmail, confirmEmailTokenFromUrl, EmailModal, RecoverPassword, ResetPassword, resetTokenFromUrl, setPasswordMin,
 } from "./components/history/Password";
+import { accountCx } from "./components/history/styles";
+import { Spinner } from "./ui";
 import { SharedBuildPage, sharedBuildFromUrl } from "./components/share/ShareBuild";
 import AdminTab from "./components/admin/AdminTab";
 import { PauseAnimationsButton } from "./components/SpineStage";
@@ -215,7 +217,7 @@ export default function App() {
       />
     );
   }
-  if (!auth) return <div className="app login-wait"><span className="spinner" /></div>;
+  if (!auth) return <div className={accountCx("app login-wait")}><Spinner /></div>;
   if (!auth.user && !auth.offline && recover != null) {
     return <RecoverPassword initialName={recover} mailEnabled={!!auth.mailEnabled} onToken={(token) => { setRecover(null); setResetToken(token); }} onCancel={() => setRecover(null)} />;
   }
