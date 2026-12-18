@@ -1,7 +1,8 @@
 // Compartilhar build (Fase 3): link público só de leitura (/?build=ID) e imagem PNG da build.
 // A imagem é desenhada num <canvas> no próprio navegador: não depende de biblioteca nem do servidor.
 import { useEffect, useState } from "react";
-import { api, fmt, SET_PT, SLOT_PT, STAT_PT } from "../../constants";
+import { fmt, SET_PT, SLOT_PT, STAT_PT } from "../../constants";
+import { shareApi } from "../../api";
 
 /** Campos da build que vão para o link (o servidor confere e corta o resto). */
 const sharePayload = (hero: any, b: any) => ({
@@ -68,7 +69,7 @@ export function ShareActions({ hero, b }: { hero: any; b: any }) {
     e.stopPropagation();
     setMsg("");
     try {
-      const r = await api("/api/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sharePayload(hero, b)) });
+      const r = await shareApi.create(sharePayload(hero, b));
       const url = `${window.location.origin}${r.path}`;
       await navigator.clipboard?.writeText(url).catch(() => {});
       setMsg(`Link copiado: ${url}`);
@@ -90,7 +91,7 @@ export function SharedBuildPage({ id, onClose }: { id: string; onClose: () => vo
   const [b, setB] = useState<any>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    api(`/api/share/${encodeURIComponent(id)}`).then(setB).catch((e) => setError(e.message));
+    shareApi.get(id).then(setB).catch((e) => setError(e.message));
   }, [id]);
   const close = () => {
     const url = new URL(window.location.href);

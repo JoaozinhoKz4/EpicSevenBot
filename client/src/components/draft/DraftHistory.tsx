@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api } from "../../constants";
 import { ProgressBar } from "../../ui";
+import { rtaApi } from "../../api";
 
 const fmt = (d) => new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 const pct = (x) => (x == null ? "—" : `${Math.round(x * 100)}%`);
-const json = (method, body) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 function Mini({ code, heroes, banned, onClick, title }: any) {
@@ -24,7 +23,7 @@ function Mini({ code, heroes, banned, onClick, title }: any) {
 /** Marcar o resultado do draft que acabou de terminar (fica no histórico da conta). */
 export function DraftResult({ draft, onChange }: any) {
   if (!draft) return null;
-  const set = (result) => api(`/api/rta/drafts/${draft.id}`, json("PATCH", { result: draft.result === result ? null : result }))
+  const set = (result) => rtaApi.patchDraft(draft.id, { result: draft.result === result ? null : result })
     .then((r) => onChange?.(r.draft)).catch(() => {});
   return (
     <div className="row dh-result">
@@ -95,7 +94,7 @@ function MatchForm({ heroes, onSaved, onCancel }: any) {
   const save = () => {
     setBusy(true);
     setError("");
-    api("/api/rta/drafts", json("POST", { picks, postban, first, result, note }))
+    rtaApi.saveDraft({ picks, postban, first, result, note })
       .then(() => onSaved())
       .catch((e) => setError(e.message))
       .finally(() => setBusy(false));
@@ -231,15 +230,14 @@ export default function DraftHistory({ heroes, refreshKey }: any) {
   const [view, setView] = useState("list");
 
   const load = useCallback(() => {
-    const q = season ? `?season=${encodeURIComponent(season)}` : "";
-    return api(`/api/rta/drafts${q}`).then((d) => { setData(d); setError(""); }).catch((e) => setError(e.message));
+    return rtaApi.drafts(season).then((d) => { setData(d); setError(""); }).catch((e) => setError(e.message));
   }, [season]);
   useEffect(() => { load(); }, [load, refreshKey]);
 
-  const patch = (id, body) => api(`/api/rta/drafts/${id}`, json("PATCH", body)).then(load).catch((e) => setError(e.message));
+  const patch = (id, body) => rtaApi.patchDraft(id, body).then(load).catch((e) => setError(e.message));
   const remove = (id) => {
     if (!window.confirm("Apagar esta partida do histórico?")) return;
-    api(`/api/rta/drafts/${id}`, { method: "DELETE" }).then(load).catch((e) => setError(e.message));
+    rtaApi.removeDraft(id).then(load).catch((e) => setError(e.message));
   };
   const editNote = (d) => {
     const note = window.prompt("Nota da partida:", d.note || "");

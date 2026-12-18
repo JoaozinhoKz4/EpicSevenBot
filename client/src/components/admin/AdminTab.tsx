@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { api } from "../../constants";
 import { ProgressBar } from "../../ui";
+import { adminApi } from "../../api";
 
 const PERIODS = [
   { days: 7, label: "7 dias" },
@@ -47,7 +47,7 @@ function Metrics() {
 
   useEffect(() => {
     setError("");
-    api(`/api/admin/metrics?days=${days}`).then(setData).catch((e) => setError(e.message));
+    adminApi.metrics(days).then(setData).catch((e) => setError(e.message));
   }, [days]);
 
   const rows = (data?.heroes || []).filter((h) => !filter || h.name.toLowerCase().includes(filter.toLowerCase()));
@@ -105,13 +105,13 @@ function Metrics() {
 function Users({ me }: any) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
-  const load = useCallback(() => api("/api/admin/users").then(setData).catch((e) => setError(e.message)), []);
+  const load = useCallback(() => adminApi.users().then(setData).catch((e) => setError(e.message)), []);
   useEffect(() => { load(); }, [load]);
 
   const change = async (key, body) => {
     setError("");
     try {
-      await api(`/api/admin/users/${encodeURIComponent(key)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      await adminApi.updateUser(key, body);
       load();
     } catch (e) {
       setError(e.message);
@@ -120,7 +120,7 @@ function Users({ me }: any) {
   const logoutAll = async (key) => {
     setError("");
     try {
-      await api(`/api/admin/users/${encodeURIComponent(key)}/logout`, { method: "POST" });
+      await adminApi.logoutUser(key);
       load();
     } catch (e) {
       setError(e.message);
@@ -134,7 +134,7 @@ function Users({ me }: any) {
     setError("");
     setCopied(false);
     try {
-      const r = await api(`/api/admin/users/${encodeURIComponent(u.key)}/reset-link`, { method: "POST" });
+      const r = await adminApi.resetLink(u.key);
       setLink({ ...r, url: `${window.location.origin}${r.path}` });
     } catch (e) {
       setError(e.message);

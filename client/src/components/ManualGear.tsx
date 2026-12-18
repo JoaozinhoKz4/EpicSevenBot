@@ -3,8 +3,9 @@
 // digitada. Fica salvo no servidor e vale em todas as abas, junto com o gear.txt.
 // Qualquer parte do app abre com openManualGear(código?).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { SET_PT, SLOT_PT, STAT_PT, api, fmt } from "../constants";
+import { SET_PT, SLOT_PT, STAT_PT, fmt } from "../constants";
 import { ICON } from "./draft/draftLogic";
+import { catalogApi, manualGearApi } from "../api";
 
 const OPEN_EVENT = "e7-open-manual-gear";
 export const openManualGear = (code = null) => window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: code }));
@@ -53,8 +54,7 @@ function InventoryPicker({ slot, rules, onPick, current }: any) {
   const [main, setMain] = useState("");
   const [data, setData] = useState(null);
   useEffect(() => {
-    const q = new URLSearchParams({ ...(set ? { set } : {}), ...(main ? { main } : {}) });
-    api(`/api/manual-gear-inventory/${slot}?${q}`).then(setData).catch(() => setData({ total: 0, items: [] }));
+    manualGearApi.inventory(slot, { set, main }).then(setData).catch(() => setData({ total: 0, items: [] }));
   }, [slot, set, main]);
   return (
     <div className="mg-inv">
@@ -168,14 +168,14 @@ export function ManualGearModal({ onSaved }: any) {
   const [share, setShare] = useState(null); // null | {mode: "export"|"import", text}
   const imported = useRef(null); // peças vindas de um código, aplicadas ao abrir o herói
 
-  const reload = useCallback(() => api("/api/manual-gear").then(setList).catch((e) => setMsg({ err: e.message })), []);
+  const reload = useCallback(() => manualGearApi.list().then(setList).catch((e) => setMsg({ err: e.message })), []);
 
   useEffect(() => {
     const fn = (e) => {
       setOpen(true);
       setMsg(null);
       reload();
-      api("/api/heroes").then(setHeroes).catch(() => {});
+      catalogApi.heroes().then(setHeroes).catch(() => {});
       if (e.detail) setCode(e.detail);
     };
     window.addEventListener(OPEN_EVENT, fn);
@@ -185,7 +185,7 @@ export function ManualGearModal({ onSaved }: any) {
   // Carrega o herói escolhido.
   useEffect(() => {
     if (!open || !code) return;
-    api(`/api/manual-gear/${code}`).then((r) => {
+    manualGearApi.get(code).then((r) => {
       setOwned(r.saved ? r.saved.owned !== false : true);
       const imp = imported.current?.code === code ? imported.current.pieces : null;
       imported.current = null;
@@ -218,7 +218,7 @@ export function ManualGearModal({ onSaved }: any) {
     setMsg(null);
     try {
       const items = Object.fromEntries(SLOTS.map((s) => [s, pieces[s]?.mode === "ref" && !pieces[s].ref ? null : toBody(pieces[s])]));
-      const r = await api(`/api/manual-gear/${code}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ owned, items }) });
+      const r = await manualGearApi.save(code, { owned, items });
       onSaved?.(r.gear);
       setMsg({ ok: `Salvo. ${r.name} já conta como seu, com ${Object.keys(r.equipped || {}).length} peça(s), em todas as abas.` });
       reload();
@@ -231,7 +231,7 @@ export function ManualGearModal({ onSaved }: any) {
   async function doExport() {
     setMsg(null);
     try {
-      const r = await api(`/api/manual-gear/${code}/export`);
+      const r = await manualGearApi.exportText(code);
       setShare({ mode: "export", text: r.text });
       navigator.clipboard?.writeText(r.text).then(() => setMsg({ ok: "Código copiado. Ele leva a build salva (salve antes se mudou algo)." })).catch(() => {});
     } catch (e) {
@@ -241,7 +241,7 @@ export function ManualGearModal({ onSaved }: any) {
   async function doImport() {
     setMsg(null);
     try {
-      const r = await api("/api/manual-gear-import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: share?.text || "" }) });
+      const r = await manualGearApi.importText(share?.text || "");
       imported.current = { code: r.code, pieces: r.pieces };
       if (r.code === code) {
         imported.current = null;
@@ -257,7 +257,7 @@ export function ManualGearModal({ onSaved }: any) {
   async function remove() {
     setBusy(true);
     try {
-      const r = await api(`/api/manual-gear/${code}`, { method: "DELETE" });
+      const r = await manualGearApi.remove(code);
       onSaved?.(r.gear);
       setMsg({ ok: "Cadastro manual apagado." });
       setCode(null);

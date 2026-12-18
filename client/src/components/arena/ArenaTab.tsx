@@ -3,17 +3,17 @@
 // números não são públicos fora do cliente. Então a aba junta o que você copia do guia, as suas lutas,
 // os dados de GvG para os trios que estão dentro da defesa e a leitura dos kits.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, revealInPane } from "../../constants";
+import { revealInPane } from "../../constants";
 import { ArtifactOptions, HeroFilter, Matchup, RateBar, Team } from "../gvg/GvgTab";
 import { bestFourth, keyOf, OWN_WEIGHT, rankAttacks } from "./arenaRank";
 import { HeroIcon } from "../../ui";
+import { arenaApi, catalogApi } from "../../api";
 
 const SEL_KEY = "e7arena-sel";
 const pct = (v, d = 1) => (v == null ? "–" : `${(v * 100).toFixed(d).replace(".", ",")}%`);
 const fmtInt = (n) => (n == null ? "–" : Number(n).toLocaleString("pt-BR"));
 const fmtWhen = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "–");
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const json = (body, method = "POST") => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 function Have({ codes, owned }: any) {
   if (!owned.size) return null;
@@ -56,7 +56,7 @@ function RecordForm({ def, pickHeroes, preset, onSaved }: any) {
     setBusy(true);
     setErr("");
     try {
-      const r = await api("/api/arena/records", json({ defId: def.id, attack: heroes, kind, rate, battles, result, text }));
+      const r = await arenaApi.saveRecord({ defId: def.id, attack: heroes, kind, rate, battles, result, text });
       onSaved(r);
       setHeroes([]); setRate(""); setBattles(""); setResult(null); setText("");
     } catch (e) {
@@ -228,11 +228,11 @@ function DefenseDetail({ def, data, owned, pickHeroes, hero, onPayload, onDelete
 
   async function quick(codes, result) {
     try {
-      onPayload(await api("/api/arena/records", json({ defId: def.id, attack: codes, kind: "luta", result })));
+      onPayload(await arenaApi.saveRecord({ defId: def.id, attack: codes, kind: "luta", result }));
     } catch { /* o formulário mostra os erros */ }
   }
   async function del(id) {
-    onPayload(await api(`/api/arena/records/${encodeURIComponent(id)}`, { method: "DELETE" }));
+    onPayload(await arenaApi.removeRecord(id));
   }
   return (
     <div className="g-detail">
@@ -310,10 +310,10 @@ export default function ArenaTab({ gear }: any) {
   const detailRef = useRef(null);
   const owned = useMemo(() => new Set(gear?.owned || []), [gear]);
 
-  const reload = useCallback(() => api("/api/arena").then(setData).catch((e) => setError(e.message)), []);
+  const reload = useCallback(() => arenaApi.get().then(setData).catch((e) => setError(e.message)), []);
   useEffect(() => {
     reload();
-    api("/api/heroes").then(setAllHeroes).catch(() => {});
+    catalogApi.heroes().then(setAllHeroes).catch(() => {});
   }, [reload]);
   useEffect(() => {
     try { if (sel) localStorage.setItem(SEL_KEY, sel); } catch { /* armazenamento indisponível */ }
@@ -347,7 +347,7 @@ export default function ArenaTab({ gear }: any) {
     setBusy(true);
     setFormErr("");
     try {
-      const r = await api("/api/arena/defenses", json({ heroes: newDef }));
+      const r = await arenaApi.saveDefense(newDef);
       setData(r);
       setNewDef([]);
       open(r.id);
@@ -361,7 +361,7 @@ export default function ArenaTab({ gear }: any) {
     const def = data.defenses.find((d) => d.id === id);
     const n = data.records.filter((r) => r.defId === id).length;
     if (n && !window.confirm(`Apagar essa defesa e ${plural(n, "registro", "registros")}?`)) return;
-    const r = await api(`/api/arena/defenses/${encodeURIComponent(id)}`, { method: "DELETE" });
+    const r = await arenaApi.removeDefense(id);
     setData(r);
     if (sel === id || !def) setSel(r.defenses[0]?.id || null);
   }

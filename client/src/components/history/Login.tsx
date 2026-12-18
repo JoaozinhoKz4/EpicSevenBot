@@ -1,6 +1,6 @@
 // Tela de entrada: login e criação de conta (as contas ficam no banco do servidor).
 import { useState } from "react";
-import { api } from "../../constants";
+import { authApi } from "../../api";
 
 export default function Login({ hasUsers, onDone, onForgot }: any) {
   const [mode, setMode] = useState(hasUsers ? "login" : "register");
@@ -17,11 +17,7 @@ export default function Login({ hasUsers, onDone, onForgot }: any) {
     if (reg && password !== password2) return setError("As senhas não são iguais.");
     setBusy(true);
     try {
-      const r = await api(`/api/auth/${reg ? "register" : "login"}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, password }),
-      });
+      const r = await (reg ? authApi.register(name, password) : authApi.login(name, password));
       onDone(r.user);
     } catch (err) {
       setError(err.message);

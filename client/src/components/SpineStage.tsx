@@ -3,6 +3,7 @@
 // palco aparece. Os arquivos de cada herói vêm do backend local (/api/spine/...), que guarda cache.
 // Cada palco usa um contexto WebGL: só existe enquanto está visível na tela, e há um teto.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { catalogApi } from "../api";
 
 const MAX_LIVE = 8;
 const PAUSE_KEY = "e7anim-pausadas";
@@ -30,8 +31,8 @@ function loadRuntime() {
 
 function loadManifest() {
   if (!manifestLoad) {
-    manifestLoad = fetch("/api/spine/manifest")
-      .then((r) => (r.ok ? r.json() : {}))
+    manifestLoad = catalogApi
+      .spineManifest()
       .catch(() => ({}))
       .then((m) => {
         if (!Object.keys(m).length) setTimeout(() => { manifestLoad = null; }, 30000); // tenta de novo depois

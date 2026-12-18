@@ -1,7 +1,8 @@
 // Comparar builds (Fase 3): a build atual do herói contra a referência do Samuh e contra a build anterior
 // do histórico, peça a peça (set, principal e diferença de cada sub) e nos status finais.
 import { useEffect, useState } from "react";
-import { api, fmt, SET_PT, SLOT_PT, STAT_PT } from "../constants";
+import { fmt, SET_PT, SLOT_PT, STAT_PT } from "../constants";
+import { gearApi } from "../api";
 
 const sign = (k: string, d: number) => `${d > 0 ? "+" : "−"}${fmt(k, Math.abs(d))}`;
 
@@ -39,7 +40,7 @@ export function CompareModal({ code, name, onClose }: { code: string; name: stri
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    api(`/api/compare/${encodeURIComponent(code)}`).then(setData).catch((e) => setError(e.message));
+    gearApi.compare(code).then(setData).catch((e) => setError(e.message));
   }, [code]);
   return (
     <div className="modal" onClick={(e) => e.target === e.currentTarget && onClose()}>

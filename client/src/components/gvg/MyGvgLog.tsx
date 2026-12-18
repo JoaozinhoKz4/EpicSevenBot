@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api } from "../../constants";
 import { HeroFilter } from "./GvgTab";
 import { HeroIcon } from "../../ui";
+import { gvgApi } from "../../api";
 
 const fmt = (d) => new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 const Team = ({ codes, heroesByCode }: any) => (
@@ -20,9 +20,7 @@ function DefenseForm({ pickHeroes, onSaved }: any) {
     setBusy(true);
     setError("");
     try {
-      const r = await api("/api/gvg/defenses", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ heroes, attackers, result, text }),
-      });
+      const r = await gvgApi.saveDefense({ heroes, attackers, result, text });
       setAttackers([]);
       setResult("");
       setText("");
@@ -53,11 +51,11 @@ function DefenseForm({ pickHeroes, onSaved }: any) {
 export default function MyGvgLog({ pickHeroes, heroesByCode, notes, onNotes, onSelectDefense }: any) {
   const [defs, setDefs] = useState(null);
   const [error, setError] = useState("");
-  const load = useCallback(() => api("/api/gvg/defenses").then(setDefs).catch((e) => setError(e.message)), []);
+  const load = useCallback(() => gvgApi.defenses().then(setDefs).catch((e) => setError(e.message)), []);
   useEffect(() => { load(); }, [load]);
 
-  const removeDef = (id) => api(`/api/gvg/defenses/${id}`, { method: "DELETE" }).then(setDefs).catch((e) => setError(e.message));
-  const removeNote = (id) => api(`/api/gvg/notes/${encodeURIComponent(id)}`, { method: "DELETE" }).then((r) => onNotes(r.notes)).catch((e) => setError(e.message));
+  const removeDef = (id) => gvgApi.removeDefense(id).then(setDefs).catch((e) => setError(e.message));
+  const removeNote = (id) => gvgApi.removeNote(id).then((r) => onNotes(r.notes)).catch((e) => setError(e.message));
 
   const attacks = useMemo(() => [...notes].sort((a, b) => String(b.at).localeCompare(String(a.at))), [notes]);
   const atkStats = useMemo(() => {

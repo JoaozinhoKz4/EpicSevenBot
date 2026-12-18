@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { SET_PT, SLOT_PT, api } from "../constants";
+import { SET_PT, SLOT_PT } from "../constants";
+import { gearApi } from "../api";
 
 export default function GearUpload({ gear, onLoaded }: any) {
   const input = useRef(null);
@@ -11,11 +12,7 @@ export default function GearUpload({ gear, onLoaded }: any) {
     if (!file) return;
     setStatus("loading");
     try {
-      const g = await api("/api/gear", {
-        method: "POST",
-        body: await file.arrayBuffer(),
-        headers: { "X-File-Name": encodeURIComponent(file.name), "Content-Type": "application/octet-stream" },
-      });
+      const g = await gearApi.upload(file);
       onLoaded(g);
       setStatus("");
       setHist(g.history || null);

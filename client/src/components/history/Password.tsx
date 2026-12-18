@@ -2,10 +2,9 @@
 // perguntas sobre o gear da conta), confirmação de e-mail (?confirm-email=TOKEN) e as janelas "Trocar senha"
 // e "E-mail" para quem está logado.
 import { useEffect, useState } from "react";
-import { api, fmt, SET_PT, SLOT_PT, STAT_PT } from "../../constants";
+import { fmt, SET_PT, SLOT_PT, STAT_PT } from "../../constants";
+import { authApi } from "../../api";
 
-const post = (path: string, body: any) =>
-  api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 /** Tamanho mínimo de senha nova: vem do servidor (/api/auth/me, PASSWORD_MIN) e começa no padrão dele. */
 export let PASSWORD_MIN = 8;
@@ -33,7 +32,7 @@ export function ResetPassword({ token, onDone, onCancel }: { token: string; onDo
   const [error, setError] = useState("");
 
   useEffect(() => {
-    post("/api/auth/reset/check", { token }).then(setInfo).catch((e) => setCheckError(e.message));
+    authApi.resetCheck(token).then(setInfo).catch((e) => setCheckError(e.message));
   }, [token]);
 
   async function submit(e: React.FormEvent) {
@@ -42,7 +41,7 @@ export function ResetPassword({ token, onDone, onCancel }: { token: string; onDo
     if (password !== password2) return setError("As senhas não são iguais.");
     setBusy(true);
     try {
-      const r = await post("/api/auth/reset", { token, password });
+      const r = await authApi.reset(token, password);
       clearResetFromUrl();
       onDone(r.user);
     } catch (err: any) {
@@ -102,7 +101,7 @@ export function ChangePasswordModal({ onClose }: { onClose: () => void }) {
     if (password !== password2) return setError("As senhas novas não são iguais.");
     setBusy(true);
     try {
-      const r = await post("/api/auth/password", { current, password });
+      const r = await authApi.changePassword(current, password);
       setDone(r.otherSessionsClosed || 0);
     } catch (err: any) {
       setError(err.message);
@@ -185,7 +184,7 @@ export function RecoverPassword({ initialName = "", mailEnabled = false, onToken
     setError("");
     setBusy(true);
     try {
-      const q = await post("/api/auth/recover/start", { name });
+      const q = await authApi.recoverStart(name);
       setQuiz(q);
       setPicks(q.questions.map(() => -1));
     } catch (err: any) {
@@ -201,7 +200,7 @@ export function RecoverPassword({ initialName = "", mailEnabled = false, onToken
     setError("");
     setBusy(true);
     try {
-      const r = await post("/api/auth/recover/email", { login: name });
+      const r = await authApi.recoverEmail(name);
       setSent(r.message);
     } catch (err: any) {
       setError(err.message);
@@ -215,7 +214,7 @@ export function RecoverPassword({ initialName = "", mailEnabled = false, onToken
     setError("");
     setBusy(true);
     try {
-      const r = await post("/api/auth/recover/answer", { id: quiz.id, answers: picks });
+      const r = await authApi.recoverAnswer(quiz.id, picks);
       onToken(r.token);
     } catch (err: any) {
       setQuiz(null);
@@ -317,7 +316,7 @@ export function ConfirmEmail({ token, onDone }: { token: string; onDone: () => v
     const url = new URL(window.location.href);
     url.searchParams.delete("confirm-email");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-    post("/api/auth/email/confirm", { token })
+    authApi.confirmEmail(token)
       .then((r) => setResult({ ok: true, text: `E-mail ${r.email} confirmado na conta ${r.name}. Agora dá para recuperar a senha por ele.` }))
       .catch((e) => setResult({ ok: false, text: e.message }));
   }, [token]);
@@ -342,7 +341,7 @@ export function EmailModal({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
 
-  const load = () => api("/api/auth/account").then(setInfo).catch((e) => setError(e.message));
+  const load = () => authApi.account().then(setInfo).catch((e) => setError(e.message));
   useEffect(() => {
     load();
   }, []);
@@ -352,7 +351,7 @@ export function EmailModal({ onClose }: { onClose: () => void }) {
     setMsg("");
     setBusy(true);
     try {
-      const r = await post(path, body);
+      const r = await authApi.post(path, body);
       setMsg(ok(r));
       setPassword("");
       setEmail("");
@@ -366,9 +365,9 @@ export function EmailModal({ onClose }: { onClose: () => void }) {
 
   const save = (e: React.FormEvent) => {
     e.preventDefault();
-    run("/api/auth/email", { email, password }, (r) => `Mandamos um link para ${r.pendingEmail}. Abra em até ${r.hours} h para confirmar.`);
+    run("email", { email, password }, (r) => `Mandamos um link para ${r.pendingEmail}. Abra em até ${r.hours} h para confirmar.`);
   };
-  const remove = () => run("/api/auth/email/remove", { password }, () => "E-mail removido da conta.");
+  const remove = () => run("email/remove", { password }, () => "E-mail removido da conta.");
 
   return (
     <div className="modal" onClick={(e) => e.target === e.currentTarget && onClose()}>

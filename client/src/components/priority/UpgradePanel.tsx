@@ -1,7 +1,8 @@
 // Sugestão de upgrade de gear (Fase 3): o que aprimorar, reforjar e vender pensando nos heróis prioritários.
 // O cálculo roda o otimizador para vários heróis, então só acontece quando a pessoa pede (botão).
 import { useState } from "react";
-import { api, fmt, SET_PT, SLOT_PT, STAT_PT } from "../../constants";
+import { fmt, SET_PT, SLOT_PT, STAT_PT } from "../../constants";
+import { gearApi } from "../../api";
 
 function PieceLine({ p, extra }: { p: any; extra?: string }) {
   return (
@@ -21,7 +22,7 @@ export function UpgradePanel() {
     setBusy(true);
     setError("");
     try {
-      setData(await api("/api/upgrade"));
+      setData(await gearApi.upgrade());
     } catch (e: any) {
       setError(e.message);
     } finally {

@@ -2,10 +2,11 @@
 // Menu de heróis à esquerda; à direita, as builds do herói ao longo do tempo, com o que fazer
 // para voltar cada uma no jogo (onde cada peça está hoje).
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PCT_STATS, SET_PT, SLOT_PT, STATS, STAT_PT, api, fmt } from "../../constants";
+import { PCT_STATS, SET_PT, SLOT_PT, STATS, STAT_PT, fmt } from "../../constants";
 import { SetIcon, SlotIcon, StatIcon } from "../Icons";
 import { openManualGear } from "../ManualGear";
 import PieceFix from "./PieceFix";
+import { historyApi } from "../../api";
 
 const FOUR = new Set(["attack", "speed", "destruction", "lifesteal", "counter", "rage", "revenge", "injury", "protection", "reversal", "riposte", "warfare", "weakening"]);
 const SEL_KEY = "e7history-hero";
@@ -155,7 +156,7 @@ function HeroTimeline({ id, refreshKey, onChanged }: any) {
     if (!id) return;
     let alive = true;
     setError("");
-    api(`/api/history/hero/${encodeURIComponent(id)}`).then((d) => alive && setData(d)).catch((e) => alive && setError(e.message));
+    historyApi.hero(id).then((d) => alive && setData(d)).catch((e) => alive && setError(e.message));
     return () => { alive = false; };
   }, [id, refreshKey]);
   if (!id) return <p className="muted">Escolha um herói na lista para ver as builds dele ao longo do tempo.</p>;
@@ -211,11 +212,7 @@ function Uploads({ snapshots, onChange }: any) {
   async function send() {
     setBusy(true);
     try {
-      const r = await api("/api/history/import", {
-        method: "POST",
-        body: await file.arrayBuffer(),
-        headers: { "X-File-Name": encodeURIComponent(file.name), "X-File-Date": String(new Date(date).getTime()), "Content-Type": "application/octet-stream" },
-      });
+      const r = await historyApi.importFile(file, new Date(date).getTime());
       setMsg(r.duplicate ? `Esse arquivo já está no histórico (${dateTxt(r.entry.date, true)}).` : "✓ Arquivo antigo adicionado ao histórico.");
       setFile(null);
       onChange();
@@ -226,7 +223,7 @@ function Uploads({ snapshots, onChange }: any) {
     }
   }
   async function remove(id) {
-    await api(`/api/history/${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
+    await historyApi.remove(id).catch(() => {});
     setConfirm(null);
     onChange();
   }
@@ -276,7 +273,7 @@ export default function HistoryTab({ active, gear, onGear }: any) {
 
   useEffect(() => {
     if (!active) return;
-    api("/api/history").then((d) => { setData(d); setError(""); }).catch((e) => setError(e.message));
+    historyApi.list().then((d) => { setData(d); setError(""); }).catch((e) => setError(e.message));
   }, [active, gear, tick]);
 
   useEffect(() => {

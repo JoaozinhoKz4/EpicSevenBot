@@ -3,6 +3,7 @@
 import {
   BadRequestException, Body, Controller, Get, HttpException, HttpStatus, Injectable, Logger, NotFoundException, OnApplicationBootstrap, Post, Req, Res,
 } from "@nestjs/common";
+import type { AccountInfo, AuthMe, AuthResult } from "../../../shared/api.js";
 import { InjectDataSource } from "@nestjs/typeorm";
 import type { Response } from "express";
 import { DataSource, In, IsNull, LessThan, MoreThan, Not } from "typeorm";
@@ -415,13 +416,13 @@ export class AuthController {
 
   @Public()
   @Get("me")
-  async me(@CurrentUser() u: AuthUser | null) {
+  async me(@CurrentUser() u: AuthUser | null): Promise<AuthMe> {
     return { user: u ? { name: u.name, role: u.role } : null, hasUsers: await this.auth.hasUsers(), mailEnabled: mailEnabled(), passwordMin: PASSWORD_MIN };
   }
 
   @Public()
   @Post("register")
-  async register(@Body() body: any, @Res({ passthrough: true }) res: Response) {
+  async register(@Body() body: any, @Res({ passthrough: true }) res: Response): Promise<AuthResult> {
     const { token, user } = await this.auth.register(body?.name, body?.password);
     setSessionCookie(res, token);
     return { user: { name: user.name, role: user.role } };
@@ -429,7 +430,7 @@ export class AuthController {
 
   @Public()
   @Post("login")
-  async login(@Body() body: any, @Res({ passthrough: true }) res: Response) {
+  async login(@Body() body: any, @Res({ passthrough: true }) res: Response): Promise<AuthResult> {
     const { token, user } = await this.auth.login(body?.name, body?.password);
     setSessionCookie(res, token);
     return { user: { name: user.name, role: user.role } };
@@ -471,7 +472,7 @@ export class AuthController {
   }
 
   @Get("account")
-  account(@CurrentUser() u: AuthUser) {
+  account(@CurrentUser() u: AuthUser): Promise<AccountInfo> {
     return this.auth.account(u);
   }
 

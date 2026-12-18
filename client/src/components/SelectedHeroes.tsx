@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import SpineStage from "./SpineStage";
-import { MAIN_OPTS, SET_PT, SLOT_PT, STATS, STAT_PT, api, fmt, mainsText, setsText } from "../constants";
+import { MAIN_OPTS, SET_PT, SLOT_PT, STATS, STAT_PT, fmt, mainsText, setsText } from "../constants";
 import ExtrasEditor, { bonusText } from "./ExtrasEditor";
 import { openManualGear } from "./ManualGear";
+import { gearApi } from "../api";
 
 export default function SelectedHeroes({ targets, setTargets, owned }: any) {
   const [open, setOpen] = useState(null);
@@ -14,7 +15,7 @@ export default function SelectedHeroes({ targets, setTargets, owned }: any) {
   useEffect(() => {
     let alive = true;
     for (const code of codes ? codes.split(",") : []) {
-      api(`/api/extras/${encodeURIComponent(code)}`).then((x) => alive && setExtrasInfo((m) => ({ ...m, [code]: x }))).catch(() => {});
+      gearApi.extras(code).then((x) => alive && setExtrasInfo((m) => ({ ...m, [code]: x }))).catch(() => {});
     }
     return () => { alive = false; };
   }, [codes]);
@@ -23,7 +24,7 @@ export default function SelectedHeroes({ targets, setTargets, owned }: any) {
   async function extrasSaved(code, info) {
     setExtrasInfo((m) => ({ ...m, [code]: info }));
     try {
-      const fresh = await api(`/api/target/${encodeURIComponent(code)}`);
+      const fresh = await gearApi.target(code);
       setTargets((ts) => ts.map((t) => (t.code === code ? { ...t, bonus: fresh.bonus, base: fresh.base, extras: fresh.extras || null } : t)));
     } catch { /* mantém o que estava */ }
   }

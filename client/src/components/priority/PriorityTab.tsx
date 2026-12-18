@@ -2,7 +2,7 @@
 // pelo uso no RTA, em PVE e na GvG. Dá para escolher o foco (Geral, PVE, RTA ou GvG): a faixa sai da
 // nota daquele modo e as mudanças manuais ficam separadas por foco. O herói escolhido aparece animado no palco ao lado dos detalhes.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, revealInPane } from "../../constants";
+import { revealInPane } from "../../constants";
 import SpineStage from "../SpineStage";
 import { spotlight } from "../Spotlight";
 import { SetsInUse, StatStrip } from "../Results";
@@ -11,6 +11,7 @@ import { UpgradePanel } from "./UpgradePanel";
 import { openGearImport } from "../GearImport";
 import { className, elementName } from "../draft/draftLogic";
 import { HeroIcon, ProgressBar } from "../../ui";
+import { priorityApi } from "../../api";
 
 const OVERRIDE_KEY = "e7prioridade-manual";
 const HIDE_LOW_KEY = "e7prioridade-esconder3";
@@ -171,7 +172,7 @@ export default function PriorityTab({ active, gear }: any) {
   const [updating, setUpdating] = useState(false);
 
   const load = useCallback(() => {
-    api("/api/priority").then((d) => { setData(d); setError(""); }).catch((e) => setError(e.message));
+    priorityApi.get().then((d) => { setData(d); setError(""); }).catch((e) => setError(e.message));
   }, []);
 
   // Recarrega ao abrir a aba e quando outro gear é enviado.
@@ -241,7 +242,7 @@ export default function PriorityTab({ active, gear }: any) {
   async function updatePve() {
     setUpdating(true);
     try {
-      await api("/api/pve/update", { method: "POST" });
+      await priorityApi.updatePve();
       load();
     } catch (e) {
       setError(e.message);
