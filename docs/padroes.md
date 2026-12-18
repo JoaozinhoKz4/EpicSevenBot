@@ -16,10 +16,23 @@ Guia do que se espera em código novo. As etapas 5 a 9 do plano de padronizaçã
 - Valor que vem do servidor (ex.: cor de um elemento novo) vira uma regra numa folha de estilo gerada
   (veja `registerElementColor` em `components/draft/draftLogic.ts`), não estilo inline.
 
-### Componentes
-- Componentes base (botão, campo, modal, abas, tooltip, barra de progresso, ícone de herói...) ficam em `src/ui/`
-  e são feitos sobre o **Radix UI Primitives**, que dá acessibilidade (teclado, foco, ARIA) sem impor visual.
-- Telas usam os componentes de `src/ui/` em vez de `<button>`, `<select>` e `<dialog>` soltos.
+### Componentes (src/ui)
+Feitos sobre o **Radix UI Primitives** (pacote `radix-ui`), que dá acessibilidade (teclado, foco, ARIA) sem
+impor visual; o visual vem do CSS Module de cada um. Importe sempre de `src/ui` (`import { Button } from "../../ui"`).
+
+- `Button` (`variant`: default, primary, ghost, danger; `size`: md, sm, icon; `active` para alternância) e
+  `IconButton` (exige `label`).
+- `Input`, `Select` (o `<select>` nativo, de propósito: no celular abre o seletor do sistema), `Checkbox`, `Switch`.
+- `Modal` (Radix Dialog), `Tabs` (Radix Tabs), `Tooltip` (Radix Tooltip; o `TooltipProvider` já está no `main.tsx`).
+- `Card` (seção com título, número do passo e ações), `Badge`, `Spinner`, `EmptyState`.
+- `ProgressBar` (Radix Progress): `value` de 0 a 100, `tone`, `size` (xs, sm, lg com texto), `minVisible`,
+  `striped`. `className` muda o trilho e `fillClassName` muda a parte preenchida.
+- `HeroIcon` e `ArtifactIcon`: tamanho por `size` (vai nos atributos width/height); sem imagem mostram um
+  espaço reservado em SVG.
+
+Telas usam esses componentes em vez de `<button>`, `<select>` e `<dialog>` soltos (a migração das telas antigas é a
+etapa 8). Para ajustar um componente numa tela, passe `className` com uma classe da tela; não crie variações
+copiando o componente.
 
 ### Tipos
 - TypeScript com `strict: false` por enquanto; `strict: true` entra no fim da etapa 8.

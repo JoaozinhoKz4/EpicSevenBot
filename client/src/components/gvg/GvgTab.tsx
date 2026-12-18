@@ -3,9 +3,10 @@
 // com os heróis da conta. O botão Sync baixa os dados de novo do E7GW e do EpicSevenBuilds.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, revealInPane } from "../../constants";
-import { ICON, applyMeta, elementName } from "../draft/draftLogic";
+import { applyMeta, elementName } from "../draft/draftLogic";
 import { analyzeMatchup } from "./matchup";
 import MyGvgLog from "./MyGvgLog";
+import { ArtifactIcon, HeroIcon, ProgressBar } from "../../ui";
 
 const MODE_KEY = "e7gvg-modo";
 const MINE_KEY = "e7gvg-so-meus";
@@ -41,18 +42,6 @@ function writeLs(key, v) {
   try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* armazenamento indisponível */ }
 }
 
-export function Icon({ code, size = 34, dim = false, title }: any) {
-  const [err, setErr] = useState(false);
-  if (!code || err) return <span className="d-icon empty" style={{ width: size, height: size }} title={title}>?</span>;
-  return <img className={`d-icon ${dim ? "dim" : ""}`} src={ICON(code)} alt="" width={size} height={size} loading="lazy" title={title} onError={() => setErr(true)} />;
-}
-
-function ArtIcon({ code, size = 18 }: any) {
-  const [err, setErr] = useState(false);
-  if (!code || err) return <span className="g-art-ico none" style={{ width: size, height: size }}>◆</span>;
-  return <img className="g-art-ico" src={`/api/artifact-icon/${encodeURIComponent(code)}`} alt="" width={size} height={size} loading="lazy" onError={() => setErr(true)} />;
-}
-
 /** Chip de artefato. `opt` vem de data.artifacts[código do herói]. */
 export function ArtChip({ opt, level, compact }: any) {
   if (!opt) return null;
@@ -63,7 +52,7 @@ export function ArtChip({ opt, level, compact }: any) {
   ].filter(Boolean).join(" · ");
   return (
     <span className={`g-art ${compact ? "compact" : ""} ${opt.mine ? "mine" : ""}`} title={`${opt.name}${opt.pt ? ` (${opt.pt})` : ""}${why ? `\n${why}` : ""}`}>
-      <ArtIcon code={opt.code} size={compact ? 16 : 18} />
+      <ArtifactIcon code={opt.code} size={compact ? 16 : 18} />
       <span className="g-art-name">{opt.name}</span>
       {level != null && <span className="g-art-lv">+{level}</span>}
     </span>
@@ -81,7 +70,7 @@ export function Team({ team, owned, size = 34, names = false, arts = null, chose
         const pick = chosen?.[h.code] ? opts.find((o) => o.name === chosen[h.code]) || { name: chosen[h.code], code: null, gvg: 0, samuh: 0 } : opts[0];
         return (
           <span key={`${h.name}-${i}`} className={`g-hero ${missing ? "missing" : ""}`}>
-            <Icon code={h.code} size={size} dim={missing} title={`${h.name}${missing ? " (não está na sua conta)" : ""}`} />
+            <HeroIcon code={h.code} size={size} dim={missing} title={`${h.name}${missing ? " (não está na sua conta)" : ""}`} />
             {names && <span className="g-hero-name">{h.name}</span>}
             {arts && pick && <ArtChip opt={pick} compact />}
           </span>
@@ -99,10 +88,10 @@ function Have({ team, owned }: any) {
 
 export function RateBar({ rate, battles }: any) {
   const low = battles < LOW_SAMPLE;
-  const cls = rate >= 0.95 ? "good" : rate >= 0.85 ? "mid" : "low";
+  const cls = rate >= 0.95 ? "good" : rate >= 0.85 ? "mid" : "bad";
   return (
     <span className={`g-rate ${low ? "lowsample" : ""}`} title={low ? "Pouca amostra: confira antes de confiar" : `${pct(rate, 2)} de vitória`}>
-      <span className="g-rate-track"><span className={`g-rate-fill ${cls}`} style={{ width: `${Math.max(3, rate * 100)}%` }} /></span>
+      <ProgressBar className="g-rate-track" tone={cls} striped={low} value={rate * 100} minVisible={3} label="Taxa de vitória" />
       <span className="g-rate-n">{pct(rate)}</span>
     </span>
   );
@@ -131,7 +120,7 @@ export function HeroFilter({ heroes, value, onChange, max = 3, placeholder }: an
       <div className="g-filter-box">
         {value.map((c) => (
           <span key={c} className="g-pick">
-            <Icon code={c} size={22} />
+            <HeroIcon code={c} size={22} />
             {byCode.get(c)?.name || c}
             <button className="g-x" onClick={() => onChange(value.filter((x) => x !== c))} title="Tirar">×</button>
           </span>
@@ -155,7 +144,7 @@ export function HeroFilter({ heroes, value, onChange, max = 3, placeholder }: an
         <div className="g-sugg">
           {sugg.map((h) => (
             <button key={h.code} onMouseDown={(e) => e.preventDefault()} onClick={() => add(h.code)}>
-              <Icon code={h.code} size={24} /> <span className="grow">{h.name}</span>
+              <HeroIcon code={h.code} size={24} /> <span className="grow">{h.name}</span>
               {h.inGvg > 0 && <span className="muted small">{plural(h.inGvg, "defesa", "defesas")}</span>}
             </button>
           ))}
@@ -204,7 +193,7 @@ export function ArtifactOptions({ team, arts, chosen, setChosen }: any) {
         const opts = arts[h.code] || [];
         return (
           <div key={`${h.name}-${i}`} className="g-artopt">
-            <div className="g-artopt-head"><Icon code={h.code} size={26} /> <b>{h.name}</b></div>
+            <div className="g-artopt-head"><HeroIcon code={h.code} size={26} /> <b>{h.name}</b></div>
             {opts.length ? (
               <div className="g-artopt-list">
                 {opts.map((o) => {
@@ -217,7 +206,7 @@ export function ArtifactOptions({ team, arts, chosen, setChosen }: any) {
                       onClick={() => setChosen?.({ ...chosen, [h.code]: on ? undefined : o.name })}
                       title={setChosen ? (on ? "Tirar da nota" : "Usar esse na nota") : ""}
                     >
-                      <ArtIcon code={o.code} size={22} />
+                      <ArtifactIcon code={o.code} size={22} />
                       <span className="grow">
                         <span className="g-artopt-name">{o.name}</span>
                         <span className="muted small">
@@ -254,7 +243,7 @@ function NoteCard({ n, heroesByCode, arts, owned, onDelete, showTeam }: any) {
       {!showTeam && n.artifacts && (
         <div className="g-note-arts">
           {Object.entries(n.artifacts).map(([code, name]) => (
-            <span key={code} className="g-note-art"><Icon code={code} size={18} /> <ArtChip opt={(arts[code] || []).find((o) => o.name === name) || { name, code: null }} compact /></span>
+            <span key={code} className="g-note-art"><HeroIcon code={code} size={18} /> <ArtChip opt={(arts[code] || []).find((o) => o.name === name) || { name, code: null }} compact /></span>
           ))}
         </div>
       )}
@@ -271,9 +260,9 @@ export function Matchup({ attack, defense, kits }: any) {
   const Line = ({ x, kind }: any) => (
     <li className={`g-mu-line ${kind}`}>
       <span className="g-mu-icons">
-        {(kind === "threat" ? x.d : x.a).map((c) => <Icon key={c} code={c} size={22} />)}
+        {(kind === "threat" ? x.d : x.a).map((c) => <HeroIcon key={c} code={c} size={22} />)}
         {x.a.length > 0 && x.d.length > 0 && <span className="g-mu-arrow">→</span>}
-        {(kind === "threat" ? x.a : x.d).map((c) => <Icon key={c} code={c} size={22} />)}
+        {(kind === "threat" ? x.a : x.d).map((c) => <HeroIcon key={c} code={c} size={22} />)}
       </span>
       <span>{x.text}</span>
     </li>
@@ -292,7 +281,7 @@ export function Matchup({ attack, defense, kits }: any) {
       </div>
       {m.focus && (
         <p className="g-mu-focus">
-          <Icon code={m.focus.code} size={26} /> <b>Mate primeiro: {m.focus.name}</b> <span className="muted small">({m.focus.why.join(", ")})</span>
+          <HeroIcon code={m.focus.code} size={26} /> <b>Mate primeiro: {m.focus.name}</b> <span className="muted small">({m.focus.why.join(", ")})</span>
         </p>
       )}
       <div className="g-mu-grid">
@@ -456,7 +445,7 @@ function CommunityCard({ c, owned, arts, defense, kits }: any) {
           <div className="g-loadout">
             {c.loadout.map((l, i) => (
               <div key={i} className="g-load">
-                <Icon code={l.code} size={30} dim={owned.size > 0 && l.code && !owned.has(l.code)} />
+                <HeroIcon code={l.code} size={30} dim={owned.size > 0 && l.code && !owned.has(l.code)} />
                 <span className="g-load-txt">
                   <b>{l.name}</b>
                   <span className="muted small">
@@ -627,7 +616,7 @@ function AttackerDetail({ attacker, data, owned, onSelect }: any) {
   return (
     <div className="g-detail">
       <div className="g-detail-head">
-        <span className="g-team named"><span className="g-hero"><Icon code={attacker.code} size={60} /><span className="g-hero-name">{attacker.name}</span></span></span>
+        <span className="g-team named"><span className="g-hero"><HeroIcon code={attacker.code} size={60} /><span className="g-hero-name">{attacker.name}</span></span></span>
         <div className="g-detail-stats">
           <span className="chip">Vitórias: <b>{fmtInt(attacker.w)}</b></span>
           <span className="chip">Aproveitamento: <b>{pct(attacker.rate)}</b></span>
@@ -675,7 +664,7 @@ function SyncBar({ data, sync, onSync }: any) {
       <span className="grow" />
       {running && (
         <span className="g-sync-prog small" title={sync.step}>
-          <span className="g-sync-track"><span style={{ width: `${pctDone}%` }} /></span>
+          <ProgressBar className="g-sync-track" size="xs" value={pctDone} label="Progresso do Sync" />
           {sync.done}/{sync.total || "?"} · {sync.step}
         </span>
       )}
@@ -945,7 +934,7 @@ export default function GvgTab({ gear }: any) {
               {attackers.map((a, i) => (
                 <button key={a.code} className={`g-row att ${a.code === attSel ? "on" : ""}`} onClick={() => setAttSel(a.code)}>
                   <span className="g-rank">{i + 1}</span>
-                  <Icon code={a.code} size={32} dim={hasGear && !owned.has(a.code)} />
+                  <HeroIcon className="g-att-ico" code={a.code} size={32} dim={hasGear && !owned.has(a.code)} />
                   <span className="g-att-name">{a.name}</span>
                   <span className="g-row-nums">
                     <span>{fmtInt(a.w)} vitórias</span>

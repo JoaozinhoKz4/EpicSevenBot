@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../constants";
+import { ProgressBar } from "../../ui";
 
 const PERIODS = [
   { days: 7, label: "7 dias" },
@@ -29,7 +30,7 @@ function TopList({ title, hint, list, field }: any) {
           <li key={h.code}>
             <img src={`/api/icon/${h.code}`} alt="" loading="lazy" />
             <span className="adm-name" title={h.code}>{h.name}</span>
-            <span className="adm-bar"><i style={{ width: `${(h[field] / max) * 100}%` }} /></span>
+            <ProgressBar className="adm-bar" value={max ? (h[field] / max) * 100 : 0} label={h.name} />
             <b>{h[field]}</b>
           </li>
         ))}

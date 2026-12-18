@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../constants";
-import { HeroFilter, Icon } from "./GvgTab";
+import { HeroFilter } from "./GvgTab";
+import { HeroIcon } from "../../ui";
 
 const fmt = (d) => new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 const Team = ({ codes, heroesByCode }: any) => (
-  <span className="gl-team">{(codes || []).map((c) => <Icon key={c} code={c} size={28} title={heroesByCode.get(c)?.name || c} />)}</span>
+  <span className="gl-team">{(codes || []).map((c) => <HeroIcon key={c} code={c} size={28} title={heroesByCode.get(c)?.name || c} />)}</span>
 );
 
 /** Registrar uma defesa sua (o seu time na torre, quem atacou e se segurou). */

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../constants";
+import { ProgressBar } from "../../ui";
 
 const fmt = (d) => new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 const pct = (x) => (x == null ? "—" : `${Math.round(x * 100)}%`);
@@ -207,7 +208,7 @@ function HeroTable({ stats, heroes }: any) {
                 <td className="muted">{h.pending || ""}</td>
                 {mode === "mine" && <td className="muted">{h.postbanned || ""}</td>}
                 <td>
-                  <span className="dh-bar"><span style={{ width: `${Math.round((h.winRate ?? 0) * 100)}%` }} className={h.winRate >= 0.5 ? "good" : "bad"} /></span>
+                  <ProgressBar className="dh-bar" size="xs" tone={h.winRate >= 0.5 ? "good" : "bad"} value={(h.winRate ?? 0) * 100} label="Taxa de vitória" />
                   <b>{pct(h.winRate)}</b>
                 </td>
               </tr>
