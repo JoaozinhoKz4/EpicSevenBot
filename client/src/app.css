@@ -125,3 +125,26 @@ main.home { max-width: 1080px; }
 /* Herói sem status base (ou com status provisório do E7GW) no seletor. */
 .nodata-tag { padding: 0 4px; border-radius: 4px; background: #b4432f; color: #fff; font-size: 10px; }
 .nodata-tag.soft { background: var(--panel2); color: inherit; border: 1px solid var(--line); }
+
+/* Fase 3: compartilhar, comparar e sugestão de upgrade. */
+.share-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.shared-build { max-width: 820px; }
+.shared-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; font-size: 14px; }
+.shared-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 10px 0; }
+.cmp-card { max-width: 900px; width: 95vw; max-height: 90vh; overflow: auto; }
+.cmp-side h3 { margin: 14px 0 6px; }
+.cmp-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; margin-bottom: 6px; }
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cmp-table th, .cmp-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cmp-table tr.same td { opacity: 0.6; }
+.cmp-table .diff-cell { font-weight: 600; }
+.cmp-sub { margin-right: 8px; white-space: nowrap; }
+.up { color: #3fa66b; }
+.down { color: #d0604b; }
+.upgrade-panel { margin: 24px 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius); }
+.upgrade-panel ul { padding-left: 18px; }
+.up-piece { margin: 3px 0; font-size: 14px; }
+@media (max-width: 640px) {
+  .cmp-table { font-size: 12px; }
+  .cmp-table th:nth-child(4), .cmp-table td:nth-child(4) { min-width: 120px; }
+}

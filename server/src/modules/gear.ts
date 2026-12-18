@@ -12,6 +12,7 @@ import {
 } from "../domain/manualGear.js";
 import { describeEquipped, optimizeMany } from "../domain/optimizer.js";
 import { reforgeCandidates } from "../domain/reforge.js";
+import { compareHero } from "../domain/compare.js";
 import { type AppRequest, State } from "../common/auth.js";
 import { rule } from "../common/errors.js";
 import { BUILT_MIN_PIECES, heroName, type UserState, UserStateService } from "../common/user-state.service.js";
@@ -98,6 +99,14 @@ export class GearController {
    * Peças lv85 +15 que dá para reforjar agora, da que mais ganha para a que menos ganha, com o antes e o
    * depois de cada status. `?stats=atk,chc,chd` limita a nota aos status que importam para quem vai usar.
    */
+  /** Build atual do herói contra a referência do Samuh e contra a build anterior do histórico. */
+  @Get("compare/:code")
+  compare(@State() s: UserState, @Param("code") code: string) {
+    const r = compareHero(code, this.gear.equippedByCode(s)[code] || [], s.user.key);
+    if (!r) throw new NotFoundException("Herói sem status base para comparar.");
+    return r;
+  }
+
   @Get("reforge")
   reforge(@State() s: UserState, @Query("stats") stats?: string, @Query("limit") limit?: string) {
     const useful = stats ? new Set(String(stats).split(",").map((x) => x.trim()).filter(Boolean)) : undefined;

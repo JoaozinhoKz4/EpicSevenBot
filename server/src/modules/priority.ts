@@ -1,5 +1,5 @@
 // Prioridade de build (RTA + PVE) com os heróis e o gear da conta.
-import { Controller, Get, Post } from "@nestjs/common";
+import { Controller, Get, Post, Query } from "@nestjs/common";
 import { loadHeroes } from "../domain/data.js";
 import { extrasBonus, extrasLabel, heroBase, loadExtras } from "../domain/extras.js";
 import { loadGvg } from "../domain/gvg/index.js";
@@ -10,6 +10,7 @@ import { MODES as PVE_MODES } from "../domain/pve/scrape.js";
 import { loadPve, pveStatus, startPveUpdate } from "../domain/pve/store.js";
 import { loadSeason, status as rtaStatus } from "../domain/rta/store.js";
 import { compute, derived } from "../domain/stats.js";
+import { suggestUpgrades } from "../domain/upgrade.js";
 import { State } from "../common/auth.js";
 import type { UserState } from "../common/user-state.service.js";
 
@@ -49,6 +50,22 @@ function currentBuilds(s: UserState, catalog: any) {
 
 @Controller("api")
 export class PriorityController {
+  /**
+   * Sugestão de upgrade de gear: o que aprimorar, reforjar e vender pensando nos heróis prioritários.
+   * `?heroes=c1,c2` escolhe os heróis; sem isso, usa os 5 de maior nota na aba Prioridades.
+   */
+  @Get("upgrade")
+  upgrade(@State() s: UserState, @Query("heroes") heroes?: string) {
+    let codes = String(heroes || "").split(",").map((c) => c.trim()).filter(Boolean).slice(0, 8);
+    if (!codes.length) {
+      let gvg = null;
+      try { gvg = loadGvg(); } catch { /* sem dados de GvG */ }
+      const list: any[] = buildPriority({ owned: s.gear.state.owned, geared: s.gear.state.geared, catalog: loadHeroes(), rta: loadSeason(null), pve: loadPve(), gvg });
+      codes = list.sort((a, b) => b.score - a.score).slice(0, 5).map((h) => h.code);
+    }
+    return suggestUpgrades(s.gear.state.items || [], { heroes: codes });
+  }
+
   @Get("priority")
   priority(@State() s: UserState) {
     const rta = loadSeason(null);

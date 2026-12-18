@@ -86,6 +86,20 @@ export class RateHit {
   @CreateDateColumn({ type: "timestamptz" }) at: Date;
 }
 
+/**
+ * Build compartilhada por link (Fase 3): uma cópia congelada da build (herói, peças, status, dano), aberta por
+ * qualquer pessoa com o link, sem login. O id é aleatório e longo; apagar a conta apaga os links dela.
+ */
+@Entity("shared_builds")
+export class SharedBuild {
+  @PrimaryColumn({ type: "varchar", length: 32 }) id: string;
+  @Index() @Column({ type: "uuid" }) userId: string;
+  @ManyToOne(() => User, { onDelete: "CASCADE" }) @JoinColumn({ name: "userId" }) user: Relation<User>;
+  @Column({ type: "jsonb" }) payload: any;
+  @CreateDateColumn({ type: "timestamptz" }) createdAt: Date;
+  @Column({ type: "integer", default: 0 }) views: number;
+}
+
 /** gear.txt atual da conta (o export do Fribbels, como foi enviado). */
 @Entity("gear_files")
 export class GearFile {
@@ -257,6 +271,6 @@ export class UsageEvent {
 }
 
 export const ENTITIES = [
-  User, Session, PasswordReset, PasswordRecovery, RateHit, GearFile, UserHero, HeroExtras, ManualHero, ItemFix, HistorySnapshot,
+  User, Session, PasswordReset, PasswordRecovery, RateHit, SharedBuild, GearFile, UserHero, HeroExtras, ManualHero, ItemFix, HistorySnapshot,
   RtaDraft, GvgAttack, GvgDefense, ArenaDefense, ArenaRecord, UsageEvent,
 ];

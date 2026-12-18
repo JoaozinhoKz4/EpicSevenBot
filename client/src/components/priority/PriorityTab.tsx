@@ -7,6 +7,7 @@ import SpineStage from "../SpineStage";
 import { spotlight } from "../Spotlight";
 import { SetsInUse, StatStrip } from "../Results";
 import ExtrasEditor from "../ExtrasEditor";
+import { UpgradePanel } from "./UpgradePanel";
 import { openGearImport } from "../GearImport";
 import { ICON, className, elementColor, elementName } from "../draft/draftLogic";
 
@@ -388,6 +389,7 @@ export default function PriorityTab({ active, gear }: any) {
             </div>
           </div>
         )}
+        <UpgradePanel />
       </main>
     </>
   );

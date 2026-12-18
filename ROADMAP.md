@@ -12,11 +12,9 @@ forem entrando.
    Falta o bônus de enhance das skills (não há fonte atualizada) e escolher a defesa do alvo na tela.
 4. ~~**Heróis novos sem dados**~~ — feito (Fase 2): busca diária automática e aviso no seletor de heróis.
 5. **Prioridades: Salão das Provações e Advento** — encontrar fontes de dados e somar à nota de PVE.
-6. **Comparar com outras contas/builds** — comparar a build de um herói com a build de referência do Samuh e com o
-   próprio histórico, mostrando o que mudou peça a peça.
-7. **Sugestão de upgrade de gear** — apontar quais peças do inventário mais melhorariam os heróis prioritários
-   (o que enhancer, o que vender).
-8. **Exportar/compartilhar build** — link ou imagem de uma build para mandar para outras pessoas.
+6. ~~**Comparar com outras contas/builds**~~ — feito (Fase 3): botão Comparar (referência do Samuh e build anterior).
+7. ~~**Sugestão de upgrade de gear**~~ — feito (Fase 3): aprimorar, reforjar e vender, na aba Prioridades.
+8. ~~**Exportar/compartilhar build**~~ — feito (Fase 3): link público só de leitura e imagem PNG.
 
 ## Melhorias
 
