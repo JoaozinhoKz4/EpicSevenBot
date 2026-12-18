@@ -16,19 +16,11 @@ body { overflow: hidden; }
 ::-webkit-scrollbar-thumb { background: #3a4152; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background: #4d566c; background-clip: padding-box; border: 2px solid transparent; }
 
-/* Prioridades: o texto longo sobre PVE vira um "saiba mais" */
-.p-note summary { cursor: pointer; width: fit-content; }
-.p-note[open] summary { margin-bottom: 4px; }
-.p-note p { margin: 0; }
-
 /* Builds: placeholder dos resultados e opções */
 .b-empty { display: grid; gap: 4px; }
 .b-empty p { margin: 0; }
 .b-left { display: grid; gap: 16px; min-width: 0; }
 .b-right { min-width: 0; }
-
-/* Prioridades: faixas de heróis */
-.p-tiers { display: grid; gap: 12px; min-width: 0; }
 
 /* -------- Modo "cabe na tela": janelas largas e altas o bastante -------- */
 @media (min-width: 1100px) and (min-height: 600px) {
@@ -40,12 +32,6 @@ body { overflow: hidden; }
   /* Prioridades: detalhes à esquerda e faixas à direita, cada um com seu scroll */
   .view.fit main.priority { display: flex; flex-direction: column; gap: 12px; }
   .view.fit main.priority > * { flex: none; }
-  .view.fit main.priority > .p-board { flex: 1; min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
-  .view.fit .p-side { position: static; padding-right: 4px; }
-  .view.fit .p-lists { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-  .view.fit .p-lists > * { flex: none; }
-  .view.fit .p-tiers { flex: 1; display: grid; gap: 12px; align-content: start; padding-right: 4px; }
-  .view.fit .p-note[open] p { max-height: 22vh; overflow-y: auto; }
 
   /* Builds: escolha dos heróis + opções à esquerda, resultados à direita */
   .view.fit main.builds { max-width: 1680px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 16px; }
@@ -67,3 +53,6 @@ body { overflow: hidden; }
   /* Builds: o seletor tem altura limitada para os heróis escolhidos aparecerem logo abaixo */
   .view.fit .b-heroes .hero-grid { max-height: min(290px, 34vh); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 }
+
+/* Prioridades: largura da aba (o resto está em components/priority/priority.module.css) */
+main.priority { max-width: 1320px; }

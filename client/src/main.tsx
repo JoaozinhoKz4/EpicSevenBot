@@ -3,7 +3,6 @@ import { StrictMode } from "react";
 import "./ui/tokens.css";
 import "./styles.css";
 import "./spine.css";
-import "./priority.css";
 import "./app.css";
 import "./history.css";
 import "./admin.css";

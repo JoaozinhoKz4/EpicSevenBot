@@ -5,6 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { PCT_STATS, STAT_PT } from "../constants";
 import { CLASS_PT } from "./draft/draftLogic";
 import { catalogApi, gearApi } from "../api";
+import styles from "./ExtrasEditor.module.css";
+import { Button, Input, Select, bindStyles } from "../ui";
+
+const cx = bindStyles(styles);
 
 let artifactsPromise = null;
 const loadArtifacts = () => (artifactsPromise ||= catalogApi.artifacts().catch((e) => { artifactsPromise = null; throw e; }));
@@ -39,8 +43,8 @@ const fromSaved = (s) => ({
 
 function Num({ value, onChange, suffix, title }: any) {
   return (
-    <span className={`x-num-in ${suffix ? "pct" : ""}`} title={title}>
-      <input type="number" step="any" value={value ?? ""} onChange={(e) => onChange(e.target.value)} />
+    <span className={cx(`x-num-in ${suffix ? "pct" : ""}`)} title={title}>
+      <Input type="number" step="any" value={value ?? ""} onChange={(e) => onChange(e.target.value)} />
       {suffix && <i>{suffix}</i>}
     </span>
   );
@@ -95,8 +99,8 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
     }, delay);
   }
 
-  if (error && !info) return <p className="err small">{error}</p>;
-  if (!info) return <p className="muted small">Carregando artefatos...</p>;
+  if (error && !info) return <p className={cx("err small")}>{error}</p>;
+  if (!info) return <p className={cx("muted small")}>Carregando artefatos...</p>;
 
   const role = info.role;
   const mine = arts.filter((a) => a.role === role);
@@ -111,83 +115,83 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
   const hasAny = Boolean(info.selected);
 
   const main = (
-    <div className="x-col">
+    <div className={cx("x-col")}>
       <h5>Artefato, imprint e EE</h5>
-      <label className="x-field">
-        <span className="x-label">Artefato</span>
-        <select value={sel.artifact} onChange={(e) => save({ ...sel, artifact: e.target.value })}>
+      <label className={cx("x-field")}>
+        <span className={cx("x-label")}>Artefato</span>
+        <Select value={sel.artifact} onChange={(e) => save({ ...sel, artifact: e.target.value })}>
           <option value="">Nenhum</option>
           {mine.length > 0 && <optgroup label={`Da classe (${CLASS_PT[role] || role})`}>{mine.map(opt)}</optgroup>}
           {any.length > 0 && <optgroup label="Qualquer classe">{any.map(opt)}</optgroup>}
           {other.length > 0 && <optgroup label="Outras classes">{other.map(opt)}</optgroup>}
-        </select>
+        </Select>
       </label>
       {suggest && sel.artifact !== suggest && arts.some((a) => a.name === suggest) && (
-        <button type="button" className="x-suggest" onClick={() => save({ ...sel, artifact: suggest })}>
+        <Button type="button" className={cx("x-suggest")} onClick={() => save({ ...sel, artifact: suggest })}>
           Usar o da referência: {suggest}
-        </button>
+        </Button>
       )}
-      <label className="x-field x-inline">
-        <span className="x-label">Nível</span>
-        <select value={sel.artifactLevel} disabled={!sel.artifact} onChange={(e) => save({ ...sel, artifactLevel: Number(e.target.value) })}>
+      <label className={cx("x-field x-inline")}>
+        <span className={cx("x-label")}>Nível</span>
+        <Select value={sel.artifactLevel} disabled={!sel.artifact} onChange={(e) => save({ ...sel, artifactLevel: Number(e.target.value) })}>
           {Array.from({ length: 31 }, (_, i) => 30 - i).map((n) => <option key={n} value={n}>+{n}</option>)}
-        </select>
+        </Select>
       </label>
       <hr />
-      <label className="x-field">
-        <span className="x-label">Imprint</span>
+      <label className={cx("x-field")}>
+        <span className={cx("x-label")}>Imprint</span>
         {info.imprint ? (
-          <select value={sel.imprint} onChange={(e) => save({ ...sel, imprint: e.target.value })}>
+          <Select value={sel.imprint} onChange={(e) => save({ ...sel, imprint: e.target.value })}>
             <option value="">Nenhum</option>
             {info.imprint.grades.map((g) => (
               <option key={g.grade} value={g.grade}>
                 {g.grade} · {g.key ? `${statName(g.key)} +${fmtVal(g.key, g.value)}` : `Ataque duplo +${g.value}% (não entra nos status)`}
               </option>
             ))}
-          </select>
+          </Select>
         ) : (
-          <span className="muted small">Sem dados de imprint para este herói.</span>
+          <span className={cx("muted small")}>Sem dados de imprint para este herói.</span>
         )}
       </label>
       <hr />
-      <label className="x-field">
-        <span className="x-label" title="Equipamento exclusivo">EE</span>
+      <label className={cx("x-field")}>
+        <span className={cx("x-label")} title="Equipamento exclusivo">EE</span>
         {ee ? (
-          <span className="x-ee">
+          <span className={cx("x-ee")}>
             <Num value={sel.ee} suffix={isPct(ee.key) ? "%" : ""} title={`Faixa do EE: ${ee.min} a ${ee.max}`} onChange={(v) => save({ ...sel, ee: v }, 600)} />
-            <span className="muted small">{statName(ee.key)}, de {fmtVal(ee.key, ee.min)} a {fmtVal(ee.key, ee.max)}</span>
+            <span className={cx("muted small")}>{statName(ee.key)}, de {fmtVal(ee.key, ee.min)} a {fmtVal(ee.key, ee.max)}</span>
           </span>
         ) : (
-          <span className="muted small">Este herói não tem EE com status.</span>
+          <span className={cx("muted small")}>Este herói não tem EE com status.</span>
         )}
       </label>
       <hr />
-      <label className="x-field">
-        <span className="x-label">Estrelas</span>
-        <select value={sel.stars} onChange={(e) => save({ ...sel, stars: Number(e.target.value) })}>
+      <label className={cx("x-field")}>
+        <span className={cx("x-label")}>Estrelas</span>
+        <Select value={sel.stars} onChange={(e) => save({ ...sel, stars: Number(e.target.value) })}>
           <option value={6}>6★ despertado (nível 60)</option>
           <option value={5}>5★ despertado (nível 50)</option>
-        </select>
+        </Select>
       </label>
     </div>
   );
 
   const extra = (
-    <div className="x-col">
+    <div className={cx("x-col")}>
       <h5>Outros bônus fora do gear</h5>
-      <div className="x-grid">
+      <div className={cx("x-grid")}>
         {MANUAL_ROWS.map(([label, flat, pct]) => (
-          <div key={flat} className="x-grid-row">
+          <div key={flat} className={cx("x-grid-row")}>
             <span>{label}</span>
             <Num value={sel.manual[flat]} suffix={isPct(flat) ? "%" : ""} onChange={(v) => setManual(flat, v)} />
             {pct ? <Num value={sel.manual[pct]} suffix="%" onChange={(v) => setManual(pct, v)} /> : <span />}
           </div>
         ))}
       </div>
-      <h5>Multiplicadores finais <span className="muted small">(ex.: artefato da Lethe)</span></h5>
-      <div className="x-grid">
+      <h5>Multiplicadores finais <span className={cx("muted small")}>(ex.: artefato da Lethe)</span></h5>
+      <div className={cx("x-grid")}>
         {FINAL_ROWS.map(([label, k]) => (
-          <div key={k} className="x-grid-row">
+          <div key={k} className={cx("x-grid-row")}>
             <span>{label}</span>
             <Num value={sel.final[k]} suffix="%" onChange={(v) => setFinal(k, v)} />
             <span />
@@ -198,34 +202,34 @@ export default function ExtrasEditor({ code, onSaved, suggest = null, fallback =
   );
 
   return (
-    <div className={`x-editor ${compact ? "compact" : ""}`}>
-      <div className="x-cols">
+    <div className={cx(`x-editor ${compact ? "compact" : ""}`)}>
+      <div className={cx("x-cols")}>
         {main}
         {compact ? (
-          <details className="x-more" open={nExtra > 0 || undefined}>
-            <summary className="small">Outros bônus e multiplicadores{nExtra ? ` (${nExtra})` : ""}</summary>
+          <details className={cx("x-more")} open={nExtra > 0 || undefined}>
+            <summary className={cx("small")}>Outros bônus e multiplicadores{nExtra ? ` (${nExtra})` : ""}</summary>
             {extra}
           </details>
         ) : extra}
       </div>
-      <div className="x-sum small">
+      <div className={cx("x-sum small")}>
         {bonus ? (
-          <><span className="muted">Soma:</span> {bonus}</>
+          <><span className={cx("muted")}>Soma:</span> {bonus}</>
         ) : hasAny ? (
-          <span className="muted">Nenhum bônus de status.</span>
+          <span className={cx("muted")}>Nenhum bônus de status.</span>
         ) : fallback ? (
-          <span className="muted">Nada salvo ainda. Por enquanto vale o bônus da build de referência: {fallback}</span>
+          <span className={cx("muted")}>Nada salvo ainda. Por enquanto vale o bônus da build de referência: {fallback}</span>
         ) : (
-          <span className="muted">Nada escolhido ainda.</span>
+          <span className={cx("muted")}>Nada escolhido ainda.</span>
         )}
         {hasAny && (
-          <button type="button" className="icon x-clear" title="Apaga artefato, imprint, EE e bônus deste herói" onClick={() => save({ ...EMPTY, manual: {}, final: {} })}>
+          <Button type="button" size="icon" className={cx("x-clear")} title="Apaga artefato, imprint, EE e bônus deste herói" onClick={() => save({ ...EMPTY, manual: {}, final: {} })}>
             Limpar
-          </button>
+          </Button>
         )}
-        {state && <span className={`x-state ${state}`}>{state === "salvo" ? "✓ salvo" : "salvando..."}</span>}
+        {state && <span className={cx(`x-state ${state}`)}>{state === "salvo" ? "✓ salvo" : "salvando..."}</span>}
       </div>
-      {error && <p className="err small">{error}</p>}
+      {error && <p className={cx("err small")}>{error}</p>}
     </div>
   );
 }

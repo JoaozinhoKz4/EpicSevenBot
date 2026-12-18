@@ -73,7 +73,6 @@ main.home { max-width: 1080px; }
 .x-pill.set { border-style: solid; border-color: #2f6b4c; color: var(--good); }
 .x-pill.on { background: #1d2c44; }
 .hero-extras { border-top: 1px solid var(--line); padding: 12px; background: var(--panel); border-radius: 0 0 var(--radius) var(--radius); animation: modal-fade .2s ease; }
-.x-note { margin: 8px 0 0; }
 
 /* Gear manual */
 .mg-card { width: min(1100px, 100%); }
@@ -156,3 +155,10 @@ main.home { max-width: 1080px; }
   .cmp-table { font-size: 12px; }
   .cmp-table th:nth-child(4), .cmp-table td:nth-child(4) { min-width: 120px; }
 }
+
+/* Cabeçalho: marca e ícones das abas */
+.brand { display: inline-flex; align-items: center; gap: 8px; letter-spacing: .01em; }
+.brand-mark { color: var(--accent); font-size: 14px; text-shadow: 0 0 10px #6aa8ff88; }
+.tabs button { display: inline-flex; align-items: center; gap: 6px; transition: color .15s ease, background .15s ease; }
+.tab-ico { font-size: 12px; opacity: .7; }
+.tabs button.on .tab-ico { color: var(--accent); opacity: 1; }
