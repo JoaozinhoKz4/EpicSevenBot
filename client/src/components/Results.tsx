@@ -89,6 +89,12 @@ function HeroResult({ h }: any) {
         {h.combos ? ` · ${h.combos.toLocaleString("pt-BR")} combinações em ${h.seconds}s` : ""}
       </div>
       {(h.warnings || []).map((w) => <div key={w} className="warn">⚠ {w}</div>)}
+      {h.reforge?.length > 0 && (
+        <div className="reforge-tip">
+          🔨 Para a melhor build, reforje: {h.reforge.map((r: any) => SLOT_PT[r.slot]).join(", ")}. As peças marcadas abaixo
+          já aparecem com os valores de lv90 (rolls estimados como no Fribbels).
+        </div>
+      )}
       {h.error && !h.builds?.length && <div className="err">{h.error}</div>}
       <ImprintBar imp={h.imprint} canToggle={Boolean(h.noImprint)} on={withImprint} setOn={setWithImprint} />
       {eq ? (
@@ -203,6 +209,15 @@ function BuildCard({ b, kind, refStats, eq, eqIds, open, onToggle }: any) {
                       {ref && <><td /><td /></>}
                     </tr>
                   ))}
+                  {/* Dano por skill (multiplicadores do Fribbels, alvo com 1500 de defesa): média com a chance de crítico. */}
+                  {Object.entries(b.damage || {}).map(([sk, d]: [string, any]) => (
+                    <tr key={sk} className="dmg-row" title={`Normal ${n(d.normal)}${d.crit != null ? ` · crítico ${n(d.crit)}` : ""} · ${d.targets > 1 ? `${d.targets} alvos` : "1 alvo"}. Alvo com 1500 de defesa, sem o bônus de enhance da skill: serve para comparar builds.`}>
+                      <td>Dano {sk}</td>
+                      <td>{n(d.expected)}</td>
+                      {showEq && <td className="muted">{n(eq.damage?.[sk]?.expected)} <Diff s="dmg" a={d.expected} b={eq.damage?.[sk]?.expected} /></td>}
+                      {ref && <><td /><td /></>}
+                    </tr>
+                  ))}
                   {showEq && (
                     <tr className="score-row">
                       <td>Nota</td><td>{b.score}{ref ? "%" : ""}</td>
@@ -220,11 +235,15 @@ function BuildCard({ b, kind, refStats, eq, eqIds, open, onToggle }: any) {
               const here = isEq || eqIds?.has(it.id);
               return (
                 <div key={it.id} className={`item ${showEq ? (here ? "same" : "swap") : ""}`}>
-                  <div className="slot"><SlotIcon slot={it.slot} />{SLOT_PT[it.slot]} <span className="muted small">+{it.enhance} · nv {it.level}</span></div>
+                  <div className="slot"><SlotIcon slot={it.slot} />{SLOT_PT[it.slot]} <span className="muted small">+{it.enhance} · nv {it.level}</span>
+                    {it.reforged && <span className="reforge-badge" title="Valores depois de reforjar (hoje a peça é lv85)">reforjar</span>}</div>
                   <div className="set"><SetIcon set={it.set} size={18} />{SET_PT[it.set] || it.set}</div>
                   <div className="main"><StatIcon stat={it.main.type} />{STAT_PT[it.main.type]} {val(it.main.type, it.main.value)}</div>
                   <ul className="subs">
-                    {Object.entries(it.subs).map(([k, v]) => <li key={k}><StatIcon stat={k} size={14} />{STAT_PT[k]} {val(k, v)}</li>)}
+                    {Object.entries(it.subs).map(([k, v]) => (
+                      <li key={k}><StatIcon stat={k} size={14} />{STAT_PT[k]} {val(k, v)}
+                        {it.reforged?.gain?.[k] ? <span className="reforge-gain"> (+{val(k, it.reforged.gain[k])})</span> : null}</li>
+                    ))}
                   </ul>
                   {showEq && here ? <div className="eq same">Já está neste herói</div>
                     : !isEq && it.equippedBy ? <div className="eq">Equipado em: {it.equippedBy}</div>

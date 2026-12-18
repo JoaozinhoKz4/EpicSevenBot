@@ -22,6 +22,7 @@ O `.env` não vai para o Git. Variáveis principais:
 | `RESET_HOURS`, `PUBLIC_URL` | Validade dos links de redefinição de senha e endereço do site usado no link gerado pelo servidor |
 | `GEAR_RECOVERY`, `RECOVERY_MAX_TRIES`, `RECOVERY_WINDOW_HOURS` | "Esqueci minha senha" pelo gear: liga/desliga (padrão ligado), tentativas por conta (3) e janela em horas (24) |
 | `RESEND_API_KEY`, `MAIL_FROM` | Envio de e-mail pela API do Resend (recuperação de senha). Sem a chave, a opção por e-mail fica desligada. `MAIL_FROM` precisa ser de um domínio verificado no Resend; `onboarding@resend.dev` serve para testes, mas só entrega para o dono da conta do Resend |
+| `HEROES_AUTO_SYNC`, `HEROES_SYNC_HOURS` | Busca automática de heróis novos (lista + status do E7GW): liga/desliga (padrão ligada) e intervalo em horas (24) |
 | `PASSWORD_MIN` | Tamanho mínimo de senha nova (padrão 8) |
 | `TZ` | Fuso horário do backend (padrão `America/Sao_Paulo`) |
 | `WEB_PORT`, `DB_PORT` | Porta pública do site e porta local do Postgres (só 127.0.0.1) |

@@ -12,6 +12,7 @@ import { requireUserContext } from "./domain/context.js";
 import { ensureData } from "./domain/data.js";
 import { autoUpdatePve } from "./domain/pve/store.js";
 import { autoUpdate } from "./domain/rta/store.js";
+import { autoSyncHeroes } from "./domain/gvg/sync.js";
 
 const PORT = Number(process.env.PORT || 8777);
 // No Docker o backend escuta em 0.0.0.0; rodando direto na máquina, só nela.
@@ -40,6 +41,7 @@ async function bootstrap() {
   log.log(`Backend rodando em http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}`);
   autoUpdate(); // dados de RTA em segundo plano
   autoUpdatePve(); // estatísticas de PVE
+  autoSyncHeroes(); // heróis novos (lista + status base do E7GW), uma vez por dia
 }
 
 bootstrap().catch((e) => {

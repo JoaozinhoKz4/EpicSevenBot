@@ -127,10 +127,13 @@ function parseItem(raw, idx, heroNames) {
     }
     const mainType = fixes.includes("main") ? main.type : normStat(main.type);
     const subs: Record<string, any> = {};
+    // Rolls de cada sub, quando o export traz (o Fribbels às vezes traz): a reforja usa no lugar da estimativa.
+    const rolls: Record<string, number> = {};
     for (const s of raw.substats || raw.subs || []) {
       let k;
       try { k = normStat(s.type); } catch { continue; }
       subs[k] = (subs[k] || 0) + normValue(k, s.value);
+      if (Number(s.rolls) > 0) rolls[k] = (rolls[k] || 0) + Number(s.rolls);
     }
     return {
       id: String(raw.id ?? raw.ingameId ?? `i${idx}`),
@@ -143,6 +146,9 @@ function parseItem(raw, idx, heroNames) {
       equippedBy: equippedBy(raw, heroNames),
       equippedId: (() => { const id = raw.ingameEquippedId ?? raw.equippedById; return id == null || ["", "0", "undefined", "null"].includes(String(id)) ? null : String(id); })(),
       locked: Boolean(raw.locked ?? raw.l ?? false),
+      // Nome da peça (a reforja reconhece a arma da Gaveleet, que não pode ser reforjada) e rolls, se vierem.
+      ...(raw.name ? { name: String(raw.name) } : {}),
+      ...(Object.keys(rolls).length ? { rolls } : {}),
       // Corrigido na leitura (peça que o gear.txt trouxe incompleta): vale conferir no jogo.
       ...(fixes.length || !Number(raw.level) ? { autoFix: fixes, noLevel: !Number(raw.level) } : {}),
     };

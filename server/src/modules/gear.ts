@@ -11,6 +11,7 @@ import {
   MANUAL_PREFIX, deleteManualHero, exportCode, importCode, loadManual, manualPayload, manualRules, pruneManual, saveManualHero,
 } from "../domain/manualGear.js";
 import { describeEquipped, optimizeMany } from "../domain/optimizer.js";
+import { reforgeCandidates } from "../domain/reforge.js";
 import { type AppRequest, State } from "../common/auth.js";
 import { rule } from "../common/errors.js";
 import { BUILT_MIN_PIECES, heroName, type UserState, UserStateService } from "../common/user-state.service.js";
@@ -91,6 +92,22 @@ export class GearController {
   @Get("gear")
   get(@State() s: UserState) {
     return this.gear.summary(s);
+  }
+
+  /**
+   * Peças lv85 +15 que dá para reforjar agora, da que mais ganha para a que menos ganha, com o antes e o
+   * depois de cada status. `?stats=atk,chc,chd` limita a nota aos status que importam para quem vai usar.
+   */
+  @Get("reforge")
+  reforge(@State() s: UserState, @Query("stats") stats?: string, @Query("limit") limit?: string) {
+    const useful = stats ? new Set(String(stats).split(",").map((x) => x.trim()).filter(Boolean)) : undefined;
+    const list = reforgeCandidates(s.gear.state.items || [], useful);
+    return {
+      total: list.length,
+      items: list.slice(0, Math.min(200, Number(limit) || 50)).map(({ item, score }) => ({
+        ...pieceView(item), equippedBy: item.equippedBy || null, score, reforged: item.reforged,
+      })),
+    };
   }
 
   @Post("gear")

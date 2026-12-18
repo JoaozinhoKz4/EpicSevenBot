@@ -6,12 +6,11 @@ forem entrando.
 ## Próximas funcionalidades
 
 1. ~~**Recuperação de senha por e-mail**~~ — feito (Fase 1): e-mail opcional com confirmação e link pelo Resend.
-2. **Reforja de peças lv85** — simular a reforja (+ valores de reforja nos subs) para o otimizador considerar o gear
-   reforjado e sugerir quais peças vale reforjar.
-3. **Dano por skill** — fórmulas de dano das skills de cada herói (multiplicadores, escalonamento com vida/defesa/
-   velocidade) para comparar builds pelo dano real, e não só pelos atributos.
-4. **Heróis novos sem dados** — automatizar a busca dos status base de heróis que o Fribbels ainda não tem (E7GW)
-   e avisar na tela quando um herói estiver sem dados.
+2. ~~**Reforja de peças lv85**~~ — feito (Fase 2): opção no otimizador e `GET /api/reforge`. A lista na tela fica
+   para a sugestão de upgrade (item 7).
+3. ~~**Dano por skill**~~ — feito (Fase 2): multiplicadores do Fribbels, dano em cada build e ordenação por dano.
+   Falta o bônus de enhance das skills (não há fonte atualizada) e escolher a defesa do alvo na tela.
+4. ~~**Heróis novos sem dados**~~ — feito (Fase 2): busca diária automática e aviso no seletor de heróis.
 5. **Prioridades: Salão das Provações e Advento** — encontrar fontes de dados e somar à nota de PVE.
 6. **Comparar com outras contas/builds** — comparar a build de um herói com a build de referência do Samuh e com o
    próprio histórico, mostrando o que mudou peça a peça.

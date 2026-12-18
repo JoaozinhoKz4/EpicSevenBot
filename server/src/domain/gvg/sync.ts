@@ -219,6 +219,35 @@ export function startSync(onSaved) {
   return true;
 }
 
+/**
+ * Busca automática de heróis novos (Fase 2 do roadmap): ao subir e depois a cada hora, se o catálogo tiver
+ * mais de HEROES_SYNC_HOURS (padrão 24 h), roda a parte "Heróis e tipos" do Sync sozinha. Assim, herói
+ * lançado hoje ganha os status do E7GW sem ninguém apertar o ⟳ Sync. HEROES_AUTO_SYNC=false desliga.
+ * Usa a mesma trava do Sync manual, então os dois nunca rodam juntos.
+ */
+export function autoSyncHeroes() {
+  if (process.env.HEROES_AUTO_SYNC === "false") return;
+  const every = Math.max(1, Number(process.env.HEROES_SYNC_HOURS) || 24) * 3600e3;
+  const run = async () => {
+    const cat = loadCatalog();
+    const last = cat.source === "sync" ? Date.parse(cat.collected || "") || 0 : 0;
+    if (job.running || Date.now() - last < every) return;
+    Object.assign(job, { running: true, step: "Heróis (automático)", done: 0, total: 2, error: null, warnings: [], startedAt: new Date().toISOString(), finishedAt: null });
+    try {
+      const r = await syncHeroes();
+      if (r.added.length) console.log(`Heróis novos no catálogo: ${r.added.join(", ")}`);
+      Object.assign(job, { warnings: r.warnings });
+    } catch (e) {
+      console.warn("Busca automática de heróis falhou:", e.message);
+      Object.assign(job, { error: e.message });
+    } finally {
+      Object.assign(job, { running: false, finishedAt: new Date().toISOString() });
+    }
+  };
+  setTimeout(run, 60e3).unref(); // um minuto depois de subir, para não atrasar a subida
+  setInterval(run, 3600e3).unref();
+}
+
 // Consulta de uma defesa fora do top 50 (ou um trio digitado): baixa só aquela página e guarda.
 function readLookups() {
   try {

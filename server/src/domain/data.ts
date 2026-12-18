@@ -6,6 +6,7 @@ import { normSet, normSlot, normStat, setNeed } from "./gear.js";
 import { loadCatalog, resetCatalog } from "./heroes.js";
 
 import { DATA_DIR } from "./paths.js";
+import { resetSkills } from "./damage.js";
 export { DATA_DIR };
 const SOURCES = {
   "herodata.json": "http://e7-optimizer-game-data.s3-accelerate.amazonaws.com/herodata.json",
@@ -61,12 +62,14 @@ export async function updateData() {
     }
   }
   heroesCache = samuhCache = null;
+  resetSkills(); // multiplicadores de dano vêm do mesmo herodata
   resetCatalog();
   return out;
 }
 
 export function resetHeroes() {
   heroesCache = samuhCache = null;
+  resetSkills(); // multiplicadores de dano vêm do mesmo herodata
   resetCatalog();
 }
 
@@ -167,6 +170,8 @@ export function heroList() {
   const out: any[] = Object.values(heroes).map((h) => ({
     code: h.code, name: h.name, rarity: h.rarity, role: h.role, attribute: h.attribute, icon: h.icon,
     hasRef: Boolean(samuh[h.code]),
+    // Status base que veio do E7GW (o Fribbels ainda não tem o herói): a tela avisa que é provisório.
+    ...(h.fromCatalog ? { baseFrom: "e7gw" } : {}),
   }));
   // Heróis que só existem no catálogo (sem status ainda) ou na base do Samuh (mais novos que os dados do Fribbels).
   const catalog = loadCatalog().heroes;
@@ -177,6 +182,8 @@ export function heroList() {
     out.push({
       code, name: c?.name || samuh[code]?.nome || code, rarity: c?.rarity ?? null, role: c?.cls || null, attribute: c?.element || null,
       icon: `/api/icon/${code}`, hasRef: Boolean(samuh[code]),
+      // Sem status base em lugar nenhum (nem Fribbels, nem E7GW, nem Samuh): o otimizador não consegue montar build.
+      ...(samuh[code] ? {} : { noData: true }),
     });
   }
   for (const h of out) if (catalog[h.code]?.isNew) h.isNew = true;

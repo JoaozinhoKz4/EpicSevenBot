@@ -51,7 +51,7 @@ function loadSaved() {
 function BuildsTab({ gear }: any) {
   const [heroes, setHeroes] = useState([]);
   const [targets, setTargets] = useState(loadSaved);
-  const [options, setOptions] = useState({ minEnhance: 15, forceSets: true, top: 5 });
+  const [options, setOptions] = useState({ minEnhance: 15, forceSets: true, top: 5, reforge: false, rankBy: "" });
   const [results, setResults] = useState(null);
   const [running, setRunning] = useState(false);
   const [adding, setAdding] = useState(0);
@@ -132,6 +132,19 @@ function BuildsTab({ gear }: any) {
             <label>
               <input type="checkbox" checked={options.forceSets} onChange={(e) => setOptions({ ...options, forceSets: e.target.checked })} />{" "}
               Usar os sets da referência
+            </label>
+            <label title="Considera as peças lv85 +15 como se já estivessem reforjadas (lv90) e mostra quais reforjar.">
+              <input type="checkbox" checked={options.reforge} onChange={(e) => setOptions({ ...options, reforge: e.target.checked })} />{" "}
+              Considerar reforja (lv85 → 90)
+            </label>
+            <label title="Ordena as builds pelo dano médio da skill (com a chance de crítico), contra um alvo com 1500 de defesa.">
+              Ordenar por{" "}
+              <select value={options.rankBy} onChange={(e) => setOptions({ ...options, rankBy: e.target.value })}>
+                <option value="">atributos (referência)</option>
+                <option value="S1">dano da S1</option>
+                <option value="S2">dano da S2</option>
+                <option value="S3">dano da S3</option>
+              </select>
             </label>
             <label>
               Builds por herói{" "}

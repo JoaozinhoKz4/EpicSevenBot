@@ -234,3 +234,36 @@ Importar carrega a build no editor sem salvar; peça igual a uma do seu gear.txt
   conta (tabela `item_fixes`) pelo id da peça e vale nos próximos gear.txt e também nas fotos antigas do histórico.
 - Salvar ajuste de peça ou gear manual cria um registro "✎ Ajuste manual" no histórico, com a data.
 - Código: `server/src/domain/itemFixes.ts`, `client/src/components/history/PieceFix.tsx`.
+
+## Reforja (lv85 → 90)
+
+Na aba Builds, a opção **Considerar reforja** faz o otimizador tratar as peças lv85 +15 como se já estivessem
+reforjadas (lv90): o principal vai para o valor de lv90 e cada sub ganha conforme o número de rolls. A build mostra
+quais peças reforjar (selo "reforjar" e o ganho entre parênteses em cada sub).
+
+O gear.txt não traz os rolls de cada sub, então eles são **estimados** como no Fribbels: cada sub começa com o
+mínimo possível para o valor que tem, e os rolls que faltam para o total da raridade (Épico +15 = 9) vão para o sub
+mais acima do esperado. Quando o export traz os rolls, eles são usados. A arma da Gaveleet não pode ser reforjada.
+`GET /api/reforge` lista as peças que dá para reforjar, da que mais ganha para a que menos ganha (`?stats=spd,chc`
+limita a nota a alguns status).
+
+## Dano por skill
+
+Cada build mostra o **dano médio** de cada skill de dano (S1/S2/S3), já com a chance de crítico, contra um alvo com
+1500 de defesa. A opção **Ordenar por → dano da S1/S2/S3** escolhe as builds pelo dano: o otimizador gera 4 vezes
+mais candidatas pelos atributos, e o dano decide a ordem.
+
+- Multiplicadores: herodata do Fribbels (`rate`, `pow`, escala com vida/defesa/velocidade, penetração, alvos).
+- Fórmula: a mesma do Fribbels e do e7calc, ou seja, (ATQ × rate + escalas) × 1,871 × pow × bônus ÷ (DEF × (1 − pen) / 300 + 1),
+  com crítico limitado a 350%. Contam os sets de Penetração (alvo único), Torrente e Fúria (contra alvo com efeito negativo).
+- Fica de fora o bônus de enhance das skills. Ele é um fator fixo por skill e não muda a ordem entre builds do
+  mesmo herói; os números servem para comparar, e o dano no jogo tende a ser um pouco maior.
+- Herói que o Fribbels ainda não tem (ex.: Psyche e Bunny Girl Maid Cecilia em 12/2026) fica sem dano até ele
+  incluir; o E7GW não publica os multiplicadores.
+
+## Heróis sem dados
+
+O seletor de heróis marca **sem dados** quem ainda não tem status base em lugar nenhum (o otimizador não consegue
+montar build) e **E7GW** quem está com status provisórios do E7GW, porque o Fribbels ainda não tem o herói. A parte
+"Heróis e tipos" do Sync agora roda sozinha um minuto depois da subida e depois uma vez por dia
+(`HEROES_SYNC_HOURS`, padrão 24; `HEROES_AUTO_SYNC=false` desliga).
