@@ -77,7 +77,7 @@ copiando o componente.
   `makeNote` monta a nota e `addNote` grava.
 - `src/common/`: o que vale para todas as rotas (sessão, erros, validação, e-mail).
 - Nomes de arquivo: camelCase no domain (`itemFixes.ts`) e kebab-case quando o arquivo é de infraestrutura do Nest
-  (`user-state.service.ts`). Os exports são nomeados; nada de `export default`.
+  (`user-state.service.ts`). Os exports são nomeados; nada de `export default` (a exceção é `database/cli.ts`, que o CLI do TypeORM exige).
 
 ### Validação e erros
 - Toda rota com corpo recebe um DTO (classe com class-validator), nunca `body: any`. O pipe global
