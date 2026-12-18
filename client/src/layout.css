@@ -27,10 +27,7 @@ body { overflow: hidden; }
 .b-left { display: grid; gap: 16px; min-width: 0; }
 .b-right { min-width: 0; }
 
-/* Draft: a lista de heróis fica abaixo do tabuleiro no modo estreito */
-.d-work { display: grid; gap: 16px; min-width: 0; }
-.d-main { display: grid; gap: 16px; min-width: 0; }
-.d-pool { min-width: 0; }
+/* Prioridades: faixas de heróis */
 .p-tiers { display: grid; gap: 12px; min-width: 0; }
 
 /* -------- Modo "cabe na tela": janelas largas e altas o bastante -------- */
@@ -61,24 +58,12 @@ body { overflow: hidden; }
   .view.fit .b-right { padding-right: 4px; }
   .view.fit .b-right .results { gap: 12px; }
 
-  /* Draft: tabuleiro à esquerda, lista de heróis à direita com a busca fixa no topo */
+  /* Draft: o resto do layout está em components/draft/draft.module.css */
   .view.fit main.draft { max-width: 1680px; display: flex; flex-direction: column; gap: 12px; }
   .view.fit main.draft > * { flex: none; }
-  .view.fit main.draft > .d-work { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(330px, 30%); grid-template-rows: minmax(0, 1fr); gap: 14px; }
-  .view.fit .d-work.solo { grid-template-columns: minmax(0, 1fr); }
-  .view.fit .d-main { align-content: start; padding-right: 4px; }
-  .view.fit .d-pool { display: flex; flex-direction: column; min-height: 0; }
-  .view.fit .d-pool > * { flex: none; }
-  .view.fit .d-pool > .d-grid { flex: 1; align-content: start; margin: 0 -6px; padding: 2px 6px; }
-  .view.fit .d-pool > p { margin: 6px 0; }
-  .view.fit .d-board { grid-template-columns: minmax(210px, 240px) minmax(0, 1fr) minmax(210px, 240px); }
 }
 
 @media (min-width: 1100px) and (min-height: 600px) {
-  /* Busca da lista de heróis do draft ocupa a linha toda na coluna estreita */
-  .view.fit .d-pool > .row > input.grow { flex: 1 1 100%; order: 2; }
-  .view.fit .d-pool > .row > h2 { order: 1; flex: 1; }
-  .view.fit .d-pool > .row > select, .view.fit .d-pool > .row > label { order: 3; }
   /* Builds: o seletor tem altura limitada para os heróis escolhidos aparecerem logo abaixo */
   .view.fit .b-heroes .hero-grid { max-height: min(290px, 34vh); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 }

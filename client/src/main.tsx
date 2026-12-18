@@ -2,7 +2,6 @@ import { StrictMode } from "react";
 // CSS global primeiro: os CSS Modules das telas, importados pelo App, vêm depois.
 import "./ui/tokens.css";
 import "./styles.css";
-import "./draft.css";
 import "./spine.css";
 import "./priority.css";
 import "./app.css";

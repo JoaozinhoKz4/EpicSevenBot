@@ -15,12 +15,6 @@
 .edit-stage { margin: 12px 0 12px 12px; height: 300px; }
 .res-stage { height: 230px; }
 
-.d-stage-wrap { position: relative; }
-.d-stage { width: 100%; height: 190px; }
-.d-stage.empty { display: grid; place-items: center; color: var(--muted); font-size: 12px; border: 1px dashed var(--line); border-radius: 10px; }
-.d-stage-name { position: absolute; left: 8px; bottom: 6px; font-size: 12px; font-weight: 600; text-shadow: 0 1px 3px #000; }
-.d-slot.filled { cursor: pointer; }
-.d-slot.focused { border-color: var(--accent); }
 
 @media (max-width: 700px) {
   .res-hero, .hero-open { grid-template-columns: 1fr; }
