@@ -6,6 +6,8 @@
 // refinamento troca peça a peça usando o inventário inteiro.
 import { SLOTS, STATS, STAT_IDX, setNeed } from "./gear.js";
 import { N, baseVector, bonusVector, derived, finalMultipliers, itemVector, setBonusTable } from "./stats.js";
+import { reforgeItem } from "./reforge.js";
+import { buildDamage } from "./damage.js";
 
 // Quanto vale "um roll" de cada status, para comparar status diferentes.
 const UNIT_FLAT = { spd: 4, chc: 4.5, chd: 6, eff: 6.5, efr: 6.5 };
@@ -316,27 +318,45 @@ export class HeroOptimizer {
 
 /** Otimiza os heróis na ordem dada; itens usados por um herói saem do inventário dos próximos. */
 export function optimizeMany(targets, items, options: any = {}) {
+  // Com options.reforge, as peças lv85 +15 entram como se já estivessem reforjadas (lv90). A peça leva
+  // `reforged` (antes/depois), e a build mostra quais vale reforjar para chegar nos status dela.
+  if (options.reforge) items = items.map((it) => reforgeItem(it) || it);
   const minEnhance = Number(options.minEnhance ?? 15);
   const top = Number(options.top ?? 5);
+  // options.rankBy = "S1" | "S2" | "S3": ordena as builds pelo dano esperado dessa skill. O otimizador
+  // ordena pelos atributos; para ter de onde escolher, ele gera 4x mais candidatas e o dano decide.
+  const rankBy = /^S[123]$/.test(String(options.rankBy || "")) ? String(options.rankBy) : null;
+  const target = options.damageTarget || {};
+  const withDamage = (code, b) => b && { ...b, damage: buildDamage(code, b.stats, b.sets, target) };
   const used = new Set<any>();
   const results = [];
   for (const t of targets) {
     const avail = items.filter((it) => !used.has(it.id) && it.enhance >= minEnhance);
     const head = { code: t.code, name: t.name, target: { sets: t.sets, mains: t.mains, ref: t.ref, source: t.source, artifact: t.artifact } };
-    if (!t.base) { results.push({ ...head, builds: [], error: "Herói sem status base.", warnings: [] }); continue; }
+    if (!t.base) { results.push({ ...head, builds: [], error: "Herói ainda sem status base: o Fribbels e o E7GW não têm os dados dele. O bot tenta de novo sozinho todo dia (ou use o ⟳ Sync da aba GvG).", warnings: [] }); continue; }
     const warnings = [];
-    let res = new HeroOptimizer(t, avail, options).run(top);
+    const want = rankBy ? top * 4 : top;
+    let res = new HeroOptimizer(t, avail, options).run(want);
     if (!res.builds.length && t.sets?.length && options.forceSets !== false) {
-      res = new HeroOptimizer(t, avail, { ...options, forceSets: false }).run(top);
+      res = new HeroOptimizer(t, avail, { ...options, forceSets: false }).run(want);
       warnings.push("Seu inventário não fecha os sets da referência; mostrando builds com sets livres.");
     }
     if (!res.builds.length && Object.values(t.mains || {}).some((m) => m?.length)) {
-      res = new HeroOptimizer({ ...t, mains: {} }, avail, { ...options, forceSets: false }).run(top);
+      res = new HeroOptimizer({ ...t, mains: {} }, avail, { ...options, forceSets: false }).run(want);
       warnings.push("Também liberei os status principais de colar, anel e botas.");
+    }
+    res = { ...res, builds: res.builds.map((b) => withDamage(t.code, b)) };
+    if (rankBy) {
+      const dmg = (b) => b.damage?.[rankBy]?.expected ?? -1;
+      if (res.builds.some((b) => dmg(b) >= 0)) res.builds = [...res.builds].sort((a, b) => dmg(b) - dmg(a));
+      else warnings.push(`Sem dados de dano para a ${rankBy} deste herói; mantive a ordem pelos atributos.`);
+      res.builds = res.builds.slice(0, top);
     }
     if (res.builds.length) for (const it of res.builds[0].items) used.add(it.id);
     const eq = options.equipped?.[t.code];
-    results.push({ ...head, ...res, warnings, equipped: eq?.length ? describeEquipped(t, eq) : null });
+    // Peças da melhor build que precisam ser reforjadas (só aparece com options.reforge).
+    const reforge = (res.builds[0]?.items || []).filter((it) => it.reforged).map((it) => ({ id: it.id, slot: it.slot, score: it.reforged.score }));
+    results.push({ ...head, ...res, warnings, reforge, equipped: eq?.length ? withDamage(t.code, describeEquipped(t, eq)) : null });
   }
   return results;
 }

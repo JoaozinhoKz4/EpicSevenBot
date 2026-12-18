@@ -116,3 +116,12 @@ main.home { max-width: 1080px; }
 .reset-link { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
 .reset-link input { flex: 1; font-family: ui-monospace, monospace; font-size: 12px; }
 .adm-reset { margin: 8px 0 12px; padding: 10px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--panel2); }
+
+/* Reforja (lv85 -> 90): dica na build, selo na peça e ganho em cada sub. */
+.reforge-tip { margin: 6px 0; padding: 6px 10px; border: 1px dashed var(--accent); border-radius: 8px; font-size: 13px; }
+.reforge-badge { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 11px; }
+.reforge-gain { color: var(--accent); font-size: 12px; }
+
+/* Herói sem status base (ou com status provisório do E7GW) no seletor. */
+.nodata-tag { padding: 0 4px; border-radius: 4px; background: #b4432f; color: #fff; font-size: 10px; }
+.nodata-tag.soft { background: var(--panel2); color: inherit; border: 1px solid var(--line); }

@@ -37,6 +37,8 @@ export default function HeroPicker({ heroes, owned, selected, onAdd }: any) {
                 {owned.has(h.code) && <span title="Na sua conta">✓</span>}
                 {h.hasRef && <span title="Tem build do Samuh">★</span>}
                 {h.isNew && <span className="new-tag" title="Herói novo (lançamento recente)">novo</span>}
+                {h.noData && <span className="nodata-tag" title="Ainda sem status base (Fribbels e E7GW). O bot busca de novo sozinho todo dia; até lá não dá para montar build.">sem dados</span>}
+                {h.baseFrom === "e7gw" && <span className="nodata-tag soft" title="Status base do E7GW: o Fribbels ainda não tem este herói. Pode mudar quando ele incluir.">E7GW</span>}
               </span>
             </button>
           );
