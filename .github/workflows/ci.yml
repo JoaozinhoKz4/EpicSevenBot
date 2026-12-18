@@ -25,5 +25,16 @@ jobs:
 
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
       - run: npm run build
+
+      # Dados externos (herodata, builds do Samuh...) que os testes usam. O cache troca toda semana,
+      # para não baixar de novo a cada push sem ficar com dados velhos por muito tempo.
+      - id: week
+        run: echo "n=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: data
+          key: e7-data-${{ steps.week.outputs.n }}
+      - run: npm run data:download
+
+      - run: npm test
