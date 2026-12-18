@@ -27,13 +27,20 @@ async function download(url, dest) {
 }
 
 /** Na primeira execução baixa os dados que faltarem. */
-export async function ensureData() {
+/**
+ * Baixa para DATA_DIR os dados que faltam. Com bestEffort, uma falha nos obrigatórios vira só um aviso
+ * (usado no CI: o site do Samuh recusa downloads vindos dos servidores do GitHub, com HTTP 403).
+ */
+export async function ensureData({ bestEffort = false } = {}) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   for (const [name, url] of Object.entries(SOURCES)) {
     const dest = path.join(DATA_DIR, name);
     if (!fs.existsSync(dest)) {
       console.log(`Baixando ${name}...`);
-      await download(url, dest);
+      await download(url, dest).catch((e) => {
+        if (!bestEffort) throw e;
+        console.warn(`Não baixei ${name}: ${e.message}`);
+      });
     }
   }
   for (const [name, url] of Object.entries(OPTIONAL)) {

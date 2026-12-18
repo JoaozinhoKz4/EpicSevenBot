@@ -35,6 +35,8 @@ jobs:
         with:
           path: data
           key: e7-data-${{ steps.week.outputs.n }}
-      - run: npm run data:download
+      # --best-effort: o site do Samuh recusa (HTTP 403) downloads dos servidores do GitHub; o teste que
+      # depende dele é pulado no CI e roda localmente.
+      - run: npm run data:download -- --best-effort
 
       - run: npm test

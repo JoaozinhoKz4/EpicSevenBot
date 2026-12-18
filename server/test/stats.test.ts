@@ -8,7 +8,10 @@ import { parseGear } from "../src/domain/gear.js";
 import { compute } from "../src/domain/stats.js";
 import { optimizeMany } from "../src/domain/optimizer.js";
 
-test("status batem com as builds do Samuh (até 1%)", () => {
+// Sem samuh-builds.json (ex.: no CI, cujo download o site do Samuh bloqueia), este teste é pulado.
+const noSamuh = !fs.existsSync(path.join(DATA_DIR, "samuh-builds.json")) && "sem data/samuh-builds.json";
+
+test("status batem com as builds do Samuh (até 1%)", { skip: noSamuh }, () => {
   let total = 0, ok = 0;
   for (const p of Object.values(loadSamuh())) {
     for (const c of p.copias) {
