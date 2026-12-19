@@ -74,6 +74,7 @@ describe("API de contas (Postgres)", { skip }, () => {
   test("cadastro, login e senha mínima", async () => {
     const a = client();
     assert.equal((await a("/api/auth/register", { name: "Curta", password: "1234" })).status, 400);
+    assert.equal((await a("/api/auth/register", { name: "Ana Lú", password: "senha-forte-1" })).status, 400);
     const r = await a("/api/auth/register", { name: "Alice", password: "senha-forte-1" });
     assert.equal(r.status, 201);
     assert.equal(r.data.user.role, "user"); // nem a primeira conta vira admin sozinha

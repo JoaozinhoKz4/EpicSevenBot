@@ -11,6 +11,8 @@ export default function Login({ hasUsers, onDone, onForgot }: any) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const reg = mode === "register";
+  // Mesma regra do servidor (ACCOUNT_NAME_RE). Só no cadastro: contas antigas com acento continuam entrando.
+  const nameBad = reg && name.trim() !== "" && !/^[A-Za-z0-9]+$/.test(name.trim());
 
   async function submit(e) {
     e.preventDefault();
@@ -69,7 +71,16 @@ export default function Login({ hasUsers, onDone, onForgot }: any) {
         </p>
         <label className={cx("login-field")}>
           <span>Nome</span>
-          <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" maxLength={30} required />
+          <Input
+            autoFocus
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="username"
+            maxLength={30}
+            aria-invalid={nameBad || undefined}
+            required
+          />
+          {reg && <small className={cx(nameBad ? "err" : "muted")}>Só letras sem acento e números, sem espaços (ex.: Joao123).</small>}
         </label>
         <label className={cx("login-field")}>
           <span>Senha</span>
@@ -88,7 +99,7 @@ export default function Login({ hasUsers, onDone, onForgot }: any) {
           </label>
         )}
         {error && <p className={cx("err")}>{error}</p>}
-        <Button type="submit" variant="primary" className={cx("login-go")} disabled={busy || !name.trim() || !password}>
+        <Button type="submit" variant="primary" className={cx("login-go")} disabled={busy || !name.trim() || !password || nameBad}>
           {busy ? (
             <>
               <span className={cx("spinner")} /> Aguarde...
