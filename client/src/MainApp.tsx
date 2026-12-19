@@ -8,7 +8,7 @@ import GvgTab from "./components/gvg/GvgTab";
 import ArenaTab from "./components/arena/ArenaTab";
 import HistoryTab from "./components/history/HistoryTab";
 import { ChangePasswordModal, EmailModal } from "./components/history/Password";
-import { Button } from "./ui";
+import { Button, Menu, MenuItem, MenuLabel, MenuSeparator } from "./ui";
 import AdminTab from "./components/admin/AdminTab";
 import { PauseAnimationsButton } from "./components/SpineStage";
 import { SpotlightLayer } from "./components/Spotlight";
@@ -16,28 +16,46 @@ import { gearApi } from "./api";
 import { ADMIN_TAB, TABS, TAB_KEY, cx, loadTab } from "./appShell";
 import { BuildsTab } from "./BuildsTab";
 
+/** Nome da conta no cabeçalho: ao clicar abre o menu com senha, e-mail de recuperação e sair. */
 export function UserChip({ user, onLogout }: any) {
   const [pwOpen, setPwOpen] = useState(false);
   const [mailOpen, setMailOpen] = useState(false);
   if (!user) return null;
   return (
-    <span className={cx("user-chip")} title={`Conectado como ${user.name}`}>
-      <span className={cx("user-ava")} aria-hidden="true">
-        {user.name.slice(0, 1).toUpperCase()}
-      </span>
-      <b>{user.name}</b>
-      <Button className={cx("linkish")} onClick={() => setPwOpen(true)} title="Trocar a senha da conta">
-        Senha
-      </Button>
-      <Button className={cx("linkish")} onClick={() => setMailOpen(true)} title="E-mail para recuperar a senha">
-        E-mail
-      </Button>
-      <Button className={cx("linkish")} onClick={onLogout}>
-        Sair
-      </Button>
+    <>
+      <Menu
+        label="Menu da conta"
+        trigger={
+          <button type="button" className={cx("user-chip")} title={`Conectado como ${user.name}`}>
+            <span className={cx("user-ava")} aria-hidden="true">
+              {user.name.slice(0, 1).toUpperCase()}
+            </span>
+            <b>{user.name}</b>
+            <span className={cx("user-caret")} aria-hidden="true">
+              ▾
+            </span>
+          </button>
+        }
+      >
+        <MenuLabel>
+          Conectado como <b>{user.name}</b>
+          {user.role === "admin" && " · admin"}
+        </MenuLabel>
+        <MenuSeparator />
+        <MenuItem icon="🔑" hint="Pede a senha atual" onSelect={() => setPwOpen(true)}>
+          Trocar senha
+        </MenuItem>
+        <MenuItem icon="✉" hint="Para recuperar a senha se esquecer" onSelect={() => setMailOpen(true)}>
+          E-mail de recuperação
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem icon="⎋" tone="danger" onSelect={onLogout}>
+          Sair
+        </MenuItem>
+      </Menu>
       {pwOpen && <ChangePasswordModal onClose={() => setPwOpen(false)} />}
       {mailOpen && <EmailModal onClose={() => setMailOpen(false)} />}
-    </span>
+    </>
   );
 }
 

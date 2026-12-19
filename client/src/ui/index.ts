@@ -5,6 +5,7 @@ export { Switch } from "./Switch";
 export { Modal } from "./Modal";
 export { Tabs, type TabItem } from "./Tabs";
 export { Tooltip, TooltipProvider } from "./Tooltip";
+export { Menu, MenuItem, MenuLabel, MenuSeparator } from "./Menu";
 export { Card } from "./Card";
 export { Badge, type BadgeTone } from "./Badge";
 export { ProgressBar, type ProgressTone } from "./ProgressBar";
