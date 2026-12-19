@@ -47,6 +47,8 @@ test("Psyche entra na base de heróis com o tipo Éter", () => {
   assert.equal(h.role, "knight");
   assert.equal(h.base.hp, 7332);
   const l = heroList();
-  assert.ok(l.find((x) => x.code === "c2188" && x.isNew));
+  // Não confere isNew: a marca de "herói novo" sai quando a fonte atualiza (sync diário), e o teste
+  // não pode depender de quão recente é o cache em DATA_DIR.
+  assert.ok(l.find((x) => x.code === "c2188" && x.attribute === "aether"));
   assert.ok(l.find((x) => x.code === "c6023" && x.attribute === "dark")); // anunciado, sem status ainda
 });
