@@ -352,14 +352,17 @@ export class AuthService implements OnApplicationBootstrap {
     await this.users.update(u.id, { pendingEmail: clean, emailTokenHash: hashResetToken(token), emailTokenExpiresAt: expiresAt });
     const url = `${publicUrl()}/?confirm-email=${token}`;
     const sent = await sendMail(
-      linkMail(
-        clean,
-        "Confirme seu e-mail no Planejador E7",
-        `Olá, ${u.name}! Confirme este e-mail para poder recuperar a senha da sua conta no Planejador E7.`,
-        "Confirmar e-mail",
+      linkMail(clean, "Confirme seu e-mail no Planejador E7", {
+        title: "Confirme seu e-mail",
+        intro: [
+          `Olá, ${u.name}!`,
+          "Você cadastrou este e-mail na sua conta do Planejador E7. Confirme para poder usá-lo se um dia esquecer a senha.",
+        ],
+        label: "Confirmar e-mail",
         url,
-        `O link vale ${RESET_HOURS} h. Se não foi você, ignore esta mensagem.`,
-      ),
+        notes: [`O link vale ${RESET_HOURS} h.`, "Depois de confirmar, os links de redefinição de senha passam a chegar aqui."],
+        outro: "Não foi você? Ignore esta mensagem: o e-mail não será ligado a nenhuma conta.",
+      }),
     );
     if (!sent) throw new BadRequestException("Não foi possível enviar o e-mail de confirmação agora. Tente de novo mais tarde.");
     this.log.log(`"${u.name}" pediu para confirmar um e-mail novo.`);
@@ -434,14 +437,21 @@ export class AuthService implements OnApplicationBootstrap {
       if (allowed) {
         const reset = await issueResetToken(this.db, u.id, null);
         await sendMail(
-          linkMail(
-            u.email,
-            "Redefinir a senha do Planejador E7",
-            `Olá, ${u.name}! Recebemos um pedido para redefinir a senha da sua conta.`,
-            "Redefinir senha",
-            `${publicUrl()}${reset.path}`,
-            `O link vale ${RESET_HOURS} h e serve uma vez só. Se não foi você, ignore esta mensagem: a senha atual continua valendo.`,
-          ),
+          linkMail(u.email, "Redefinir a senha do Planejador E7", {
+            title: "Redefinir sua senha",
+            intro: [
+              `Olá, ${u.name}!`,
+              "Recebemos um pedido para trocar a senha da sua conta. Clique no botão abaixo, escolha a senha nova e você já entra no site.",
+            ],
+            label: "Escolher nova senha",
+            url: `${publicUrl()}${reset.path}`,
+            notes: [
+              `O link vale ${RESET_HOURS} h e funciona uma vez só.`,
+              "Ao trocar a senha, a conta sai dos outros aparelhos em que estava conectada.",
+              `O seu login continua sendo o nome da conta: ${u.name}.`,
+            ],
+            outro: "Não pediu isso? Ignore esta mensagem: a sua senha atual continua valendo e ninguém consegue trocá-la sem este link.",
+          }),
         );
         this.log.log(`Link de redefinição enviado por e-mail para "${u.name}".`);
       }

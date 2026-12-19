@@ -20,7 +20,8 @@ O `.env` não vai para o Git. Variáveis principais:
 | `COOKIE_SECURE` | `true` quando o site estiver em HTTPS |
 | `RESET_HOURS`, `PUBLIC_URL` | Validade dos links de redefinição de senha e endereço do site usado no link gerado pelo servidor |
 | `GEAR_RECOVERY`, `RECOVERY_MAX_TRIES`, `RECOVERY_WINDOW_HOURS` | "Esqueci minha senha" pelo gear: liga/desliga (padrão ligado), tentativas por conta (3) e janela em horas (24) |
-| `RESEND_API_KEY`, `MAIL_FROM` | Envio de e-mail pela API do Resend (recuperação de senha). Sem a chave, a opção por e-mail fica desligada. `MAIL_FROM` precisa ser de um domínio verificado no Resend; `onboarding@resend.dev` serve para testes, mas só entrega para o dono da conta do Resend |
+| `BREVO_API_KEY` | Envio de e-mail pela API do Brevo (tem prioridade sobre o Resend). O `MAIL_FROM` pode ser um e-mail comum, como um Gmail, verificado em Brevo > Senders: não precisa de domínio próprio. Por sair de servidores que não são do Google, um remetente `@gmail.com` tem mais chance de cair no spam |
+| `RESEND_API_KEY`, `MAIL_FROM` | Envio de e-mail pela API do Resend (recuperação de senha). Sem nenhuma das duas chaves, a opção por e-mail fica desligada. `MAIL_FROM` precisa ser de um domínio verificado no Resend; `onboarding@resend.dev` serve para testes, mas só entrega para o dono da conta do Resend |
 | `HEROES_AUTO_SYNC`, `HEROES_SYNC_HOURS` | Busca automática de heróis novos (lista + status do E7GW): liga/desliga (padrão ligada) e intervalo em horas (24) |
 | `PASSWORD_MIN` | Tamanho mínimo de senha nova (padrão 8) |
 | `TZ` | Fuso horário do backend (padrão `America/Sao_Paulo`) |
@@ -36,7 +37,7 @@ na mesma porta, sem nginx.
 
 1. No painel do Render: **New > Blueprint**, escolha o repositório e confirme. Ele pede os valores marcados como
    `sync: false`:
-   - `RESEND_API_KEY` e `MAIL_FROM`: os mesmos do `.env` (sem a chave, a recuperação por e-mail fica desligada).
+   - `BREVO_API_KEY` (ou `RESEND_API_KEY`) e `MAIL_FROM`: os mesmos do `.env` (sem chave, a recuperação por e-mail fica desligada).
    - `PUBLIC_URL`: pode ficar vazio; o backend usa o endereço `https://<serviço>.onrender.com` do Render.
 2. Espere o primeiro deploy. As migrations criam as tabelas vazias.
 3. Leve os dados do banco local (veja abaixo) e reinicie o serviço (**Manual Deploy > Restart service**), porque o
