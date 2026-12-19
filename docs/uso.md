@@ -11,8 +11,9 @@ usando como alvo as builds equipadas do Samuh (epicseven.takinhaflix.com/samuh).
 
 - Cada conta tem os seus heróis, o seu gear, o seu histórico, os seus drafts de RTA e os seus registros de GvG e Arena.
   Sem login, só a tela de entrada e os dados públicos (heróis, ícones) respondem.
-- Perfis `user` e `admin`. A primeira conta criada vira admin (sem nenhum admin, a conta mais antiga vira).
-  `ADMIN_USERS` também dá admin.
+- Perfis `user` e `admin`. Toda conta nasce `user`; só um admin logado promove outra conta, na aba Admin.
+  Não existe admin automático (primeira conta, conta mais antiga ou variável de ambiente). Num banco novo, sem
+  nenhum admin, traga os dados de um banco que já tenha um (veja "Levar os dados do banco local" em deploy.md).
 - A aba **Admin** só aparece para admins (as rotas `/api/admin/*` respondem 403 para os outros):
   - **Métricas de heróis** (7, 30, 90 dias ou tudo): mais usados, mais pickados (drafts concluídos), mais buildados
     (builds geradas no otimizador) e mais montados nas contas (4+ peças no gear atual), além da tabela com todos os heróis.

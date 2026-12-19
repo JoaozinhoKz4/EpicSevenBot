@@ -17,7 +17,7 @@ import { InjectDataSource } from "@nestjs/typeorm";
 import type { NextFunction, Request, Response } from "express";
 import { catchError, from, mergeMap, type Observable } from "rxjs";
 import { DataSource } from "typeorm";
-import { envAdmins, SESSION_DAYS } from "../domain/accounts.js";
+import { SESSION_DAYS } from "../domain/accounts.js";
 import { runWithUserData } from "../domain/context.js";
 import { Session } from "../database/entities.js";
 import { type AuthUser, type UserState, UserStateService } from "./user-state.service.js";
@@ -55,7 +55,8 @@ export const setSessionCookie = (res: Response, token: string) =>
 export const clearSessionCookie = (res: Response) =>
   res.setHeader("Set-Cookie", `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure()}`);
 
-export const roleOf = (key: string, role: string): "user" | "admin" => (envAdmins().has(key) || role === "admin" ? "admin" : "user");
+/** O perfil vem só do banco: admin é quem outro admin promoveu na aba Admin (nada de variável de ambiente). */
+export const roleOf = (_key: string, role: string): "user" | "admin" => (role === "admin" ? "admin" : "user");
 
 /** Lê a sessão do cookie e, se houver conta, roda o resto da requisição com os dados dela. */
 @Injectable()

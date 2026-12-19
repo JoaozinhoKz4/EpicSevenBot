@@ -16,7 +16,6 @@ O `.env` não vai para o Git. Variáveis principais:
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Usuário, senha e banco do Postgres |
 | `DATABASE_URL` | Conexão para rodar o backend, as migrations ou o `legacy:import` fora do Docker (no Docker o compose monta sozinho) |
 | `DATABASE_SSL` | `true` para banco gerenciado que exige SSL |
-| `ADMIN_USERS` | Contas que sempre são admin (nomes separados por vírgula) |
 | `ALLOW_REGISTRATION` | `false` desliga a criação de contas novas |
 | `COOKIE_SECURE` | `true` quando o site estiver em HTTPS |
 | `RESET_HOURS`, `PUBLIC_URL` | Validade dos links de redefinição de senha e endereço do site usado no link gerado pelo servidor |

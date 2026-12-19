@@ -76,7 +76,8 @@ describe("API de contas (Postgres)", { skip }, () => {
     assert.equal((await a("/api/auth/register", { name: "Curta", password: "1234" })).status, 400);
     const r = await a("/api/auth/register", { name: "Alice", password: "senha-forte-1" });
     assert.equal(r.status, 201);
-    assert.equal(r.data.user.role, "admin"); // primeira conta vira admin
+    assert.equal(r.data.user.role, "user"); // nem a primeira conta vira admin sozinha
+    assert.equal((await a("/api/admin/users")).status, 403);
     const me = await a("/api/auth/me");
     assert.equal(me.data.user.name, "Alice");
     assert.equal(me.data.passwordMin, 8);

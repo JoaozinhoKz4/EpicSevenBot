@@ -51,12 +51,3 @@ export function normalizeEmail(email) {
   if (e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) throw new Error("E-mail inválido.");
   return e;
 }
-
-/** Contas que sempre são admin (variável ADMIN_USERS, nomes separados por vírgula). */
-export const envAdmins = () =>
-  new Set<any>(
-    String(process.env.ADMIN_USERS || "")
-      .split(",")
-      .map((n) => userKey(n))
-      .filter(Boolean),
-  );
