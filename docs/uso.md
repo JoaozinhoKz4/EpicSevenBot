@@ -11,6 +11,8 @@ usando como alvo as builds equipadas do Samuh (epicseven.takinhaflix.com/samuh).
 
 - Cada conta tem os seus heróis, o seu gear, o seu histórico, os seus drafts de RTA e os seus registros de GvG e Arena.
   Sem login, só a tela de entrada e os dados públicos (heróis, ícones) respondem.
+- Nome de conta novo: de 2 a 30 caracteres, só letras sem acento e números (sem espaços nem caracteres especiais).
+  Contas criadas antes dessa regra, com acento ou espaço, continuam entrando normalmente.
 - Perfis `user` e `admin`. Toda conta nasce `user`; só um admin logado promove outra conta, na aba Admin.
   Não existe admin automático (primeira conta, conta mais antiga ou variável de ambiente). Num banco novo, sem
   nenhum admin, traga os dados de um banco que já tenha um (veja "Levar os dados do banco local" em deploy.md).

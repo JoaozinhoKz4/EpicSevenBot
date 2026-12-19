@@ -11,10 +11,12 @@ test("senha com scrypt confere só com a senha certa", () => {
 });
 
 test("validação do cadastro", () => {
-  assert.equal(checkInput("  João  ", "12345678"), "João");
+  assert.equal(checkInput("  Joao123  ", "12345678"), "Joao123");
   assert.throws(() => checkInput("a", "12345678"), /2 a 30/);
+  // Nome novo: só letras sem acento e números (contas antigas, como "Joãozinho", não passam por aqui).
+  for (const bad of ["João", "Jo ao", "jo.ao", "jo_ao", "jo-ao", "joao!"]) assert.throws(() => checkInput(bad, "12345678"), /sem acento/);
   // Senha nova: mínimo PASSWORD_MIN (padrão 8).
-  assert.throws(() => checkInput("João", "1234"), /8 caracteres/);
+  assert.throws(() => checkInput("Joao", "1234"), /8 caracteres/);
 });
 
 test("e-mail: normaliza e recusa formato inválido", () => {

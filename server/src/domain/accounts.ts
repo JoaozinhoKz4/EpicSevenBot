@@ -26,11 +26,19 @@ export function checkPassword(pw, salt, hash) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-/** Valida nome e senha do cadastro. Lança erro com a mensagem em português; devolve o nome limpo. */
+/** Nome de conta novo: só letras sem acento (A-Z) e números, sem espaços nem caracteres especiais. */
+export const ACCOUNT_NAME_RE = /^[A-Za-z0-9]+$/;
+export const ACCOUNT_NAME_RULE = "Use só letras sem acento e números no nome, sem espaços nem caracteres especiais.";
+
+/**
+ * Valida nome e senha do cadastro. Lança erro com a mensagem em português; devolve o nome limpo.
+ * A regra do nome vale só para contas novas: contas antigas (ex.: com acento) continuam entrando, porque o login
+ * compara pela chave normalizada (userKey) e não passa por aqui.
+ */
 export function checkInput(name, password) {
   name = String(name || "").trim();
   if (name.length < 2 || name.length > 30) throw new Error("O nome precisa ter de 2 a 30 caracteres.");
-  if (!/^[\p{L}\p{N} _.-]+$/u.test(name)) throw new Error("Use só letras, números, espaço, ponto, _ ou - no nome.");
+  if (!ACCOUNT_NAME_RE.test(name)) throw new Error(ACCOUNT_NAME_RULE);
   checkNewPassword(password);
   return name;
 }
