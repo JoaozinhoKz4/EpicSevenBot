@@ -29,6 +29,41 @@ O `.env` não vai para o Git. Variáveis principais:
 
 | `BACKUP_DIR`, `BACKUP_KEEP`, `BACKUP_INTERVAL_HOURS` | Pasta dos backups no host, quantos manter (14) e intervalo em horas (24) |
 
+## Render
+
+O `render.yaml` da raiz é um Blueprint: cria um Web Service (Docker, `Dockerfile` da raiz, plano free) e um
+PostgreSQL 17 (plano free), os dois na região Virginia. Na imagem da raiz o backend serve a API e o build do React
+na mesma porta, sem nginx.
+
+1. No painel do Render: **New > Blueprint**, escolha o repositório e confirme. Ele pede os valores marcados como
+   `sync: false`:
+   - `RESEND_API_KEY` e `MAIL_FROM`: os mesmos do `.env` (sem a chave, a recuperação por e-mail fica desligada).
+   - `PUBLIC_URL`: pode ficar vazio; o backend usa o endereço `https://<serviço>.onrender.com` do Render.
+2. Espere o primeiro deploy. As migrations criam as tabelas vazias.
+3. Leve os dados do banco local (veja abaixo) e reinicie o serviço (**Manual Deploy > Restart service**), porque o
+   backend guarda em memória o estado das contas.
+
+### Levar os dados do banco local
+
+O banco do Blueprint só aceita conexões de dentro do Render. Para restaurar da sua máquina, em **e7bot-db >
+Networking** adicione o seu IP e copie a *External Database URL*. Com o Postgres local rodando
+(`DB_PORT=5433 docker compose up -d db`):
+
+```bash
+docker compose exec -T db sh -c 'pg_dump --format=custom --no-owner --no-privileges -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > backups/e7bot-render.dump
+docker run --rm -i postgres:17-alpine pg_restore --clean --if-exists --no-owner --no-privileges -d "<External Database URL>" < backups/e7bot-render.dump
+```
+
+Depois tire o seu IP da lista de novo. Os erros de `pg_restore` sobre objetos que não existiam são normais no `--clean`.
+
+### Limites do plano free
+
+- O serviço dorme depois de 15 minutos sem acesso; a primeira visita depois disso demora cerca de um minuto.
+- O disco é apagado a cada reinício: herodata, builds do Samuh, RTA, PVE e ícones são baixados de novo na subida.
+  Com `DATA_BEST_EFFORT=true`, uma fonte fora do ar só gera aviso no log; reinicie o serviço ou chame `POST /api/update-data` logado como admin para tentar de novo.
+- O Postgres free do Render expira 30 dias depois de criado (o Render avisa antes). Faça backup (abaixo) e,
+  para manter, mude o banco para um plano pago.
+
 ## Backup e restauração do banco
 
 O serviço `backup` do docker-compose roda `scripts/db-backup.sh`. Ele faz um `pg_dump` ao subir e depois a cada

@@ -17,7 +17,7 @@ export const hashResetToken = (token: string) =>
 export const resetPath = (token: string) => `/?reset=${token}`;
 
 /** Endereço público do site, para o comando no servidor montar o link completo. */
-export const publicUrl = () => String(process.env.PUBLIC_URL || `http://localhost:${process.env.WEB_PORT || 8080}`).replace(/\/+$/, "");
+export const publicUrl = () => String(process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${process.env.WEB_PORT || 8080}`).replace(/\/+$/, "");
 
 export async function issueResetToken(db: DataSource, userId: string, createdBy: string | null = null) {
   const repo = db.getRepository(PasswordReset);
