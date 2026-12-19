@@ -22,7 +22,9 @@ const CLIENT_DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 async function bootstrap() {
   const log = new Logger("E7");
   requireUserContext();
-  await ensureData(); // herodata, builds do Samuh e artefatos (cache em DATA_DIR)
+  // herodata, builds do Samuh e artefatos (cache em DATA_DIR). Com DATA_BEST_EFFORT=true (Render), uma fonte fora do ar
+  // só gera aviso; o admin baixa de novo depois em POST /api/update-data.
+  await ensureData({ bestEffort: process.env.DATA_BEST_EFFORT === "true" });
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false });
   app.set("trust proxy", true);
