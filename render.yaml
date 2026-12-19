@@ -40,6 +40,8 @@ services:
       # PUBLIC_URL é opcional: sem ele o backend usa RENDER_EXTERNAL_URL (https://<serviço>.onrender.com).
       - key: PUBLIC_URL
         sync: false
+      - key: BREVO_API_KEY
+        sync: false
       - key: RESEND_API_KEY
         sync: false
       - key: MAIL_FROM

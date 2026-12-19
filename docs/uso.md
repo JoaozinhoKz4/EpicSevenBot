@@ -30,7 +30,7 @@ Há três caminhos: o e-mail confirmado na conta (opcional), provar a posse da c
   pertence a uma conta só. Depois, em "Esqueci minha senha" → **Por e-mail**, basta digitar o nome da conta ou o
   e-mail, e chega um link de redefinição (o mesmo do admin, com validade de `RESET_HOURS`). A resposta na tela é sempre
   a mesma, exista a conta ou não, e cada conta recebe no máximo 3 desses e-mails por hora. O envio usa o Resend
-  (`RESEND_API_KEY`, veja [deploy.md](deploy.md)); sem a chave, essa opção some da tela.
+  (`BREVO_API_KEY` ou `RESEND_API_KEY`, veja [deploy.md](deploy.md)); sem a chave, essa opção some da tela.
 - **Esqueci minha senha (pelo gear):** na tela de entrada, a pessoa informa a conta e responde 2 perguntas do tipo
   "qual bota está equipada em Arby?", escolhendo entre 4 peças do mesmo slot da própria conta (de preferência com
   o mesmo principal). As perguntas saem do último gear.txt importado na conta. Acertando as duas, segue para a tela
