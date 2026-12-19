@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkInput, checkPassword, envAdmins, hashPassword, newSalt, normalizeEmail } from "../src/domain/accounts.js";
+import { checkInput, checkPassword, hashPassword, newSalt, normalizeEmail } from "../src/domain/accounts.js";
 import { draftKey, draftStats, draftSummary, manualDraft } from "../src/domain/rta/drafts.js";
 
 test("senha com scrypt confere só com a senha certa", () => {
@@ -21,12 +21,6 @@ test("e-mail: normaliza e recusa formato inválido", () => {
   assert.equal(normalizeEmail("  Ana@Exemplo.COM "), "ana@exemplo.com");
   for (const bad of ["", "ana", "ana@", "ana@exemplo", "a b@exemplo.com", "@exemplo.com"])
     assert.throws(() => normalizeEmail(bad), /inválido/);
-});
-
-test("ADMIN_USERS vira chaves de usuário", () => {
-  process.env.ADMIN_USERS = "João Lima, Ana";
-  assert.deepEqual([...envAdmins()], ["joao_lima", "ana"]);
-  delete process.env.ADMIN_USERS;
 });
 
 test("draft concluído: resumo e chave iguais para o mesmo draft", () => {

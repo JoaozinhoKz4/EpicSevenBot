@@ -1,5 +1,6 @@
-// Contas e sessões (TypeORM). Perfis "user" e "admin": a primeira conta criada vira admin; ADMIN_USERS
-// também dá admin. Admin pode bloquear contas, trocar perfis e encerrar sessões (aba Admin).
+// Contas e sessões (TypeORM). Perfis "user" e "admin": toda conta nasce "user" e só um admin logado promove outra
+// conta (aba Admin, PATCH /api/admin/users/:key). Não há admin automático (primeira conta, conta mais antiga ou
+// variável de ambiente). Admin pode bloquear contas, trocar perfis e encerrar sessões.
 import {
   BadRequestException,
   Body,
@@ -23,7 +24,6 @@ import {
   checkInput,
   checkNewPassword,
   checkPassword,
-  envAdmins,
   hashPassword,
   newSalt,
   newToken,
@@ -107,21 +107,10 @@ export class AuthService implements OnApplicationBootstrap {
   }
 
   async onApplicationBootstrap() {
-    await this.ensureAdmin();
     await this.sessions.delete({ expiresAt: LessThan(new Date()) });
     await this.resets.delete({ expiresAt: LessThan(new Date(Date.now() - 7 * 864e5)) });
     await this.recoveries.delete({ createdAt: LessThan(new Date(Date.now() - 7 * 864e5)) });
     await pruneRateHits(this.db);
-  }
-
-  /** Sem nenhum admin (contas antigas, de antes dos perfis), a conta mais antiga vira admin. */
-  async ensureAdmin() {
-    const all = await this.users.find({ order: { createdAt: "ASC" } });
-    if (!all.length || all.some((u) => !u.disabled && roleOf(u.key, u.role) === "admin")) return;
-    const first = all.find((u) => !u.disabled);
-    if (!first) return;
-    await this.users.update(first.id, { role: "admin" });
-    this.log.log(`Nenhum admin encontrado: a conta "${first.name}" virou admin.`);
   }
 
   private async newSession(user: User) {
@@ -147,7 +136,7 @@ export class AuthService implements OnApplicationBootstrap {
     if (await this.users.exist({ where: { key } })) throw new BadRequestException("Já existe uma conta com esse nome.");
     const salt = newSalt();
     const u = await this.users.save(
-      this.users.create({ key, name, salt, hash: hashPassword(password, salt), role: count ? "user" : "admin", lastLoginAt: new Date() }),
+      this.users.create({ key, name, salt, hash: hashPassword(password, salt), role: "user", lastLoginAt: new Date() }),
     );
     return { token: await this.newSession(u), user: this.view(u) };
   }
@@ -509,7 +498,6 @@ export class AuthService implements OnApplicationBootstrap {
       key: u.key,
       name: u.name,
       role: roleOf(u.key, u.role),
-      roleFromEnv: envAdmins().has(u.key),
       disabled: u.disabled,
       createdAt: u.createdAt?.getTime() || null,
       lastLoginAt: u.lastLoginAt?.getTime() || null,
@@ -535,10 +523,7 @@ export class AuthService implements OnApplicationBootstrap {
     if (!u) throw new NotFoundException("Conta não encontrada.");
     if (u.id === actor.id && (role === "user" || disabled === true))
       throw new BadRequestException("Você não pode tirar o seu próprio acesso de admin.");
-    if (role != null) {
-      if (!ROLES.includes(role)) throw new BadRequestException("Perfil inválido.");
-      if (role === "user" && envAdmins().has(u.key)) throw new BadRequestException("Essa conta é admin pelo ADMIN_USERS do servidor.");
-    }
+    if (role != null && !ROLES.includes(role)) throw new BadRequestException("Perfil inválido.");
     const nextRole = (role ?? u.role) as User["role"];
     const nextDisabled = disabled ?? u.disabled;
     const stillAdmin = !nextDisabled && roleOf(u.key, nextRole) === "admin";

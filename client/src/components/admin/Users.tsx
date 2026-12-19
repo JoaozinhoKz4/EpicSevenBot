@@ -111,12 +111,7 @@ export function Users({ me }: any) {
                     {self && <span className={cx("muted small")}> (você)</span>}
                   </td>
                   <td>
-                    <Select
-                      value={u.role}
-                      disabled={self || u.roleFromEnv}
-                      title={u.roleFromEnv ? "Admin pelo ADMIN_USERS do servidor" : ""}
-                      onChange={(e) => change(u.key, { role: e.target.value })}
-                    >
+                    <Select value={u.role} disabled={self} onChange={(e) => change(u.key, { role: e.target.value })}>
                       <option value="user">Usuário</option>
                       <option value="admin">Admin</option>
                     </Select>
